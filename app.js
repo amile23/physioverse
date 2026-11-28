@@ -1,0 +1,1089 @@
+// PhysioVerse — Chapter 01 "The First Breath" game shell.
+import { UI, DEPTHS, SCENARIOS, SYSTEMS, CINEMATIC, ZONES, ENDING, SIMS, FACTS, REACT, VOICES } from "./content.js";
+import { diagram } from "./diagrams.js";
+import { AudioSys } from "./audio.js";
+import { LIB } from "./script3d.js";
+
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const L = (id, en) => ({ id, en });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a) => a[(Math.random() * a.length) | 0];
+const ANCH = [0.05, 0.28, 0.5, 0.7, 0.92];
+const KEY = "physioverse.ch01.v1";
+const X = {
+  loadOxy: L("Memuat model Oxy…", "Loading the Oxy model…"), loadWorld: L("Membangun jaringan tubuh…", "Building body tissue…"), noGL: L("Grafis 3D tidak tersedia di perangkat ini. Petualangan tetap bisa dimainkan dengan tampilan sederhana.", "3D graphics aren’t available on this device. The adventure still works in a simple view."),
+  pickSystem: L("Pilih sistem tubuh", "Choose a body system"), soon: L("Segera", "Soon"), open: L("Tersedia", "Available"),
+  pickDepth: L("Pilih kedalaman belajar", "Choose your learning depth"), depthNote: L("Kamu memilih sendiri dan bisa menggantinya kapan saja tanpa menghapus progres. Foundation tampil ramah anak; semakin tinggi, tampilan 3D semakin realistis.", "You choose, and you can change it any time without losing progress. Foundation looks kid-friendly; higher depths look more realistic in 3D."),
+  depthLook: [L("Kartun ramah anak", "Kid-friendly cartoon"), L("Semi-realistis", "Semi-realistic"), L("Realistis", "Realistic")],
+  saveGo: L("Simpan & lanjut", "Save & continue"),
+  introGoals: L("Tujuan belajar", "Learning goals"), goals: L("Membedakan ventilasi, difusi, dan pengangkutan oleh darah; mengenali struktur jalan napas dari hidung sampai kapiler.", "Tell apart ventilation, diffusion and blood transport; recognise airway structures from the nose to the capillary."),
+  startFresh: L("Mulai dari awal", "Start from the beginning"), resumeAt: L("Lanjutkan dari", "Resume at"),
+  rules: L("Tanpa XP, nyawa, atau timer. Puzzle boleh dilewati dan cerita tetap lanjut.", "No XP, lives or timers. Puzzles can be skipped and the story carries on."),
+  missionDone: L("Misi ini sudah pernah dikerjakan.", "You’ve done this mission before."), again: L("Kerjakan lagi", "Do it again"),
+  item: L("Butir", "Item"), of: L("dari", "of"), finish: L("Selesai", "Done"), nextItem: L("Butir berikutnya", "Next item"),
+  correct: L("Tepat!", "Correct!"), notYet: L("Belum tepat.", "Not quite."), partial: L("Sebagian tepat.", "Partly right."),
+  t1ok: L("Jawaban tepat, tetapi alasannya perlu diperbaiki.", "The answer is right, but the reasoning needs revision."), t2ok: L("Alasanmu tepat, tetapi periksa kembali jawabannya.", "Your reasoning is right; check the answer again."), bothNo: L("Bandingkan lagi bukti visual di layar.", "Compare the visual evidence on screen again."),
+  deferred: L("Evaluasi ditunda. Kamu tetap dapat mengamati prosesnya.", "Assessment deferred. You can still observe the process."),
+  independent: L("bukti mandiri", "independent evidence"), assisted: L("terbimbing", "assisted"), needs_review: L("perlu review", "needs review"), deferredS: L("ditunda", "deferred"), none: L("belum", "not yet"),
+  revealed: L("Contoh jawaban dibuka: butir ini tidak dihitung sebagai bukti mandiri.", "Example answer shown: this item won’t count as independent evidence."),
+  choose: L("— pilih —", "— choose —"), reset: L("Ulang", "Reset"), tapOrder: L("Ketuk berurutan:", "Tap in order:"), yourOrder: L("Urutanmu", "Your order"),
+  numHint: L("Masukkan angka (boleh pakai koma).", "Enter a number (comma decimals ok)."), reasonQ: L("Alasan", "Reasoning"), readAloud: L("Bacakan", "Read aloud"),
+  pauseT: L("Petualangan dijeda", "Adventure paused"), saved: L("Checkpoint tersimpan.", "Checkpoint saved."), saveHome: L("Simpan & ke Beranda", "Save & go Home"),
+  study: L("Materi zona", "Zone notes"), misc: L("Miskonsepsi yang sering muncul", "Common misconceptions"), concepts: L("Konsep", "Concepts"), discovered: L("Tercatat di jurnal", "Logged in the journal"),
+  atlasSub: L("Jelajahi tiap zona tanpa memindahkan Oxy. Membuka materi hanya mencatat paparan, bukan penguasaan.", "Explore each zone without moving Oxy. Opening material logs exposure, not mastery."),
+  position: L("Posisi kamera di zona", "Camera position in zone"), openLab: L("Buka di Lab", "Open in Lab"),
+  labSub: L("Model pedagogis yang disederhanakan. Ubah satu faktor, bandingkan dengan baseline, simpan hasil.", "Simplified teaching models. Change one factor, compare with the baseline, save the result."),
+  guided: L("Terpandu", "Guided"), free: L("Bebas", "Free"), hyp: L("Hipotesismu: hasil utama akan…", "Your hypothesis: the main result will…"),
+  up: L("naik", "rise"), down: L("turun", "fall"), same: L("tetap", "stay the same"), run: L("Jalankan & simpan", "Run & save"), base: L("Kembali ke baseline", "Back to baseline"),
+  runs: L("Hasil tersimpan", "Saved runs"), noRuns: L("Belum ada run. Ubah variabel lalu jalankan.", "No runs yet. Change a variable and run."), copyCsv: L("Salin CSV", "Copy CSV"), copied: L("Disalin ke clipboard.", "Copied to clipboard."), copyFail: L("Tidak bisa menyalin di sini; pilih teks secara manual.", "Couldn’t copy here; select the text manually."),
+  hypOk: L("Sesuai hipotesis", "Matches hypothesis"), hypNo: L("Tidak sesuai hipotesis", "Doesn’t match hypothesis"), invalid: L("Input tidak valid: periksa rentang. Run tidak dibuat.", "Invalid input: check the range. No run created."),
+  assumptions: L("Asumsi & batas", "Assumptions & limits"), clear: L("Hapus semua run", "Clear all runs"),
+  reviewSub: L("Kerjakan misi yang ditunda atau perlu diulang. Tanpa streak wajib, tanpa hukuman.", "Work on deferred or needs-review missions. No forced streaks, no penalties."), nothingDue: L("Tidak ada yang ditunda. Kamu bisa mengerjakan tantangan chapter kapan saja.", "Nothing is deferred. You can take the chapter challenge any time."),
+  doIt: L("Kerjakan", "Start"), challenge: L("Tantangan chapter", "Chapter challenge"),
+  progSub: L("Empat dimensi dicatat terpisah: cerita, bukti konsep, penemuan, dan eksperimen.", "Four dimensions kept separate: story, concept evidence, discoveries and experiments."),
+  dimStory: L("Misi naratif", "Story missions"), dimEvidence: L("Bukti konsep", "Concept evidence"), dimDisc: L("Penemuan unik", "Unique discoveries"), dimExp: L("Eksperimen", "Experiments"),
+  mastery: L("Peta penguasaan", "Mastery map"), masteryNote: L("Status “dikuasai” butuh bukti mandiri tambahan dan retensi; tidak diberikan otomatis.", "“Mastered” needs more independent evidence and retention; never given automatically."),
+  exposure: L("paparan", "exposure"), developing: L("berkembang", "developing"), understood: L("dipahami", "understood"),
+  journal: L("Jurnal penemuan", "Discovery journal"), notes: L("Catatan pribadi", "Personal notes"), history: L("Riwayat bukti", "Evidence history"), copySum: L("Salin ringkasan", "Copy summary"),
+  recapT: L("Perjalanan selesai!", "Journey complete!"), recapSub: L("Ringkasan dari data aktualmu. Cerita selesai tidak sama dengan konsep dikuasai.", "A summary of your actual data. Finishing the story isn’t the same as mastering the concepts."),
+  exploreAgain: L("Jelajahi lagi", "Explore again"), playAgain: L("Ulangi petualangan", "Replay adventure"),
+  setT: L("Pengaturan", "Settings"), motion: L("Kurangi gerakan", "Reduce motion"), quality: L("Kualitas grafis", "Graphics quality"), low: L("Rendah", "Low"), med: L("Sedang", "Medium"), high: L("Tinggi", "High"),
+  theme: L("Tema", "Theme"), light: L("Terang", "Light"), dark: L("Gelap", "Dark"),
+  music: L("Musik", "Music"), voice: L("Narasi & suara karakter", "Narration & character voices"), sfx: L("Efek suara", "Sound effects"), on: L("Aktif", "On"), off: L("Mati", "Off"),
+  voiceSrc: L("Sumber suara", "Voice source"), voiceEL: L("Rekaman ElevenLabs", "ElevenLabs recordings"), voiceTTS: L("Suara browser (sementara, sampai rekaman ElevenLabs dimasukkan)", "Browser voice (temporary, until ElevenLabs recordings are added)"),
+  script: L("Naskah suara untuk ElevenLabs", "Voice script for ElevenLabs"), scriptCopy: L("Salin naskah (CSV)", "Copy script (CSV)"),
+  name: L("Nama panggilan", "Nickname"), explorer: L("Penjelajah", "Explorer"),
+  resetP: L("Hapus progres…", "Delete progress…"),
+  wipeT: L("Hapus progres", "Delete progress"), wipeSub: L("Pilih apa yang mau dihapus. Data hanya tersimpan di browser ini.", "Choose what to delete. Data is only stored in this browser."),
+  wipeJ: L("Hapus progres perjalanan", "Delete journey progress"), wipeJd: L("Mulai petualangan dari awal. Posisi cerita, misi, jawaban, dan penemuan dihapus. Nama, pengaturan, catatan, dan percobaan Lab tetap ada.", "Start the adventure over. Story position, missions, answers and discoveries are deleted. Name, settings, notes and Lab runs stay."),
+  wipeA: L("Hapus semua data", "Delete all data"), wipeAd: L("Kembali seperti baru pertama kali: semua progres, catatan, Lab, nama, dan pengaturan dihapus (bahasa & tema tetap).", "Back to a fresh start: all progress, notes, Lab runs, name and settings are deleted (language & theme stay)."),
+  wipeSureJ: L("Yakin hapus progres perjalanan? Ini tidak bisa dibatalkan.", "Delete journey progress? This can't be undone."), wipeSureA: L("Yakin hapus semua data? Ini tidak bisa dibatalkan.", "Delete all data? This can't be undone."),
+  wipedJ: L("Progres perjalanan dihapus. Siap mulai dari awal!", "Journey progress deleted. Ready to start fresh!"), wipedA: L("Semua data dihapus.", "All data deleted."), resetSure: L("Yakin? Semua progres di browser ini dihapus.", "Sure? All progress in this browser will be deleted."), yesDel: L("Ya, hapus", "Yes, delete"), cancel: L("Batal", "Cancel"),
+  privacy: L("Progres disimpan hanya di browser ini (tamu). Tidak ada data kesehatan, mikrofon, atau kamera.", "Progress is stored only in this browser (guest). No health data, microphone or camera."),
+  guest: L("Tamu", "Guest"), zone: L("Zona", "Zone"), act: L("Babak", "Act"), scen: L("Kondisi", "Condition"),
+  dragAtlas: L("Seret untuk melihat sekeliling", "Drag to look around"),
+  bind: L("Ikat O₂", "Bind O₂"), release: L("Lepas O₂", "Release O₂"), breath: L("Bernapas", "Breathing"), swallow: L("Menelan", "Swallowing"), voiceM: L("Bersuara", "Voicing"),
+  nav: { home: L("Beranda", "Home"), adventure: L("Petualangan", "Adventure"), atlas: L("Atlas & Materi", "Atlas & Study"), lab: L("Lab Virtual", "Virtual Lab"), review: L("Review", "Review"), progress: L("Progres & Jurnal", "Progress & Journal") },
+  search: L("Cari zona, struktur, konsep…", "Search zones, structures, concepts…"), noRes: L("Tidak ditemukan. Coba kata lain, mis. “alveolus”.", "Nothing found. Try another word, e.g. “alveolus”."),
+  greet: [L("Selamat pagi", "Good morning"), L("Selamat siang", "Good afternoon"), L("Selamat sore", "Good afternoon"), L("Selamat malam", "Good evening")],
+  heroLine: L("Satu tarikan napas lagi menuju petualangan berikutnya!", "One breath closer to your next adventure!"),
+  contT: L("Lanjutkan Perjalanan", "Continue Journey"), startT: L("Mulai Petualangan", "Start Adventure"), go: L("Mulai", "Start"), seeAll: L("Lihat semua", "See all"),
+  skillsT: L("Bangun Kemampuanmu", "Build Your Skills"), sysT: L("Sistem Tubuh", "Body Systems"),
+  zonesN: L("9 zona", "9 zones"), simsN: L("4 simulasi", "4 simulations"), dueN: L("misi tertunda", "deferred missions"), discN: L("penemuan", "discoveries"),
+  goalT: L("Target Harian", "Your Daily Goal"), goalNote: L("Target opsional, tanpa hukuman.", "Optional goal, never a penalty."), today: L("hari ini", "today"), min: L("menit", "min"), goalGreat: L("Hebat!", "Great job!"), goalKeep: L("Ayo lanjut!", "Keep going!"),
+  recentT: L("Penemuan Terbaru", "Recent Discoveries"), recentNone: L("Buka titik bercahaya di zona untuk mengisi jurnalmu.", "Open glowing points in a zone to fill your journal."),
+  milestone: L("Selesaikan 9 zona untuk membuka Recap Chapter", "Finish 9 zones to unlock the Chapter Recap"),
+  factT: L("Fakta Hari Ini", "Fact of the Day"), friendsT: L("Teman Petualangan", "Adventure Buddies"), daysOn: L("hari belajar", "learning days"),
+  friends: [["oxy", "Oxy", L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#6EC6CA", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#FA897B", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#CCABD8", L("Semua bab", "All chapters")]],
+  promoT: L("Chapter berikutnya", "Next chapter"), promoB: L("Peredaran Darah bersama Ery — sedang disiapkan.", "Circulation with Ery — in preparation."),
+  week: [L("Sen", "Mon"), L("Sel", "Tue"), L("Rab", "Wed"), L("Kam", "Thu"), L("Jum", "Fri"), L("Sab", "Sat"), L("Min", "Sun")],
+  systems: [[L("Pernapasan", "Respiratory"), "Chapter 01", "#6EC6CA", true], [L("Peredaran Darah", "Circulatory"), "Ery", "#FA897B", false], [L("Pencernaan", "Digestive"), "—", "#FFDD94", false], [L("Saraf", "Nervous"), "—", "#CCABD8", false], [L("Otot & Rangka", "Muscles & Bones"), "—", "#86E3CE", false]],
+  tapMe: L("Ketuk Oxy untuk fakta seru!", "Tap Oxy for a fun fact!"),
+};
+
+// ---------- state ----------
+const sysTheme = () => { const v = document.documentElement.getAttribute("data-theme"); return v === "dark" || v === "light" ? v : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; };
+const defaults = () => ({ v: 2, lang: "id", depth: null, scenario: "healthy", theme: sysTheme(), reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, quality: innerWidth < 700 ? "low" : "med", music: true, musicVol: 0.5, voice: true, voiceVol: 0.9, sfx: true, name: "", goalMin: 15, days: {}, cinematicSeen: false, adv: { started: false, zone: 0, beat: 0, completed: [], done: false }, missions: {}, evidence: [], discoveries: {}, runs: [], notes: {}, session: uid() });
+let S;
+try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { S = defaults(); }
+if (S.v < 2) { S.v = 2; S.music = true; S.voice = true; S.sfx = true; S.musicVol ??= 0.5; S.voiceVol ??= 0.9; S.theme ??= sysTheme(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const T = (o) => (o == null ? "" : typeof o === "string" ? o : o[S.lang] ?? o.id);
+const R = { run: 0, zi: 0, beat: 0, dialog: null, panelRender: null, ret: null, cue: null, mission: null, screen: "loading", hsEls: new Map(), labSim: "SIM03", labMode: "guided", labIn: {}, hyp: null, atlasZ: 0, factI: 0, lastAct: Date.now() };
+let world = null;
+const AU = new AudioSys(() => S);
+const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); };
+const depthLevel = () => ({ F: 0, I: 1, A: 2 }[S.depth] ?? 0);
+// Voice script in three depths (Naskah 3Depth): the same resolved text is used for captions, voice and export.
+// Audio id = <dialog id>_<f|i|a>; a recording is only played if that exact file is listed in audio/manifest.json.
+const DK = () => S.depth || "I";
+function lineOf(id, fb, sp) { const d = id && LIB[id], dk = DK(); return { id, t: d?.t?.[dk] || fb, audio: id ? `${id}_${dk.toLowerCase()}` : null, sp: d?.sp || sp, anim: d?.anim || "" }; }
+function cueOxy(ln) { if (ln?.anim) world?.cue(ln.anim); }
+const readMs = (txt, min) => Math.max(min, Math.round(String(txt).length * (S.lang === "en" ? 62 : 66)));
+function applyPrefs() {
+  document.documentElement.dataset.ui = S.theme; document.documentElement.lang = S.lang;
+  document.body.classList.toggle("rm", !!S.reduced); document.body.classList.toggle("kid", S.depth === "F" || !S.depth);
+  world?.setReduced(!!S.reduced); world?.setTheme(S.theme); world?.setStyle(depthLevel());
+  AU.applyVolumes();
+}
+
+// ---------- icons (simple stroke set) ----------
+const IC = {
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
+  atlas: '<path d="M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2z"/><path d="M9 3v16M15 5v16"/>',
+  lab: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  review: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', chev: '<path d="M9 6l6 6-6 6"/>',
+  ear: '<path d="M6 9a6 6 0 1 1 12 0c0 3-2 4-3 6s-1 4-3.5 4A2.5 2.5 0 0 1 9 16.5"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3.5"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  map: '<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>', book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
+  vol: '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  lungs: '<path d="M12 4v8"/><path d="M12 12c-1-2-3-4-5-4-3 0-4 4-4 8 0 3 2 4 4 4s3-1 4-3"/><path d="M12 12c1-2 3-4 5-4 3 0 4 4 4 8 0 3-2 4-4 4s-3-1-4-3"/>',
+  heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>', brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3V4z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z"/>',
+  bone: '<path d="M8 6a2.5 2.5 0 1 0-3 3l9.5 9.5a2.5 2.5 0 1 0 3-3"/><path d="M16 6a2.5 2.5 0 1 1 3 3"/><path d="M8 18a2.5 2.5 0 1 1-3-3"/>', gut: '<path d="M7 4c5 0 6 3 6 5s-4 2-4 5 3 3 6 3 4 2 3 4"/>',
+};
+const I = (n, s = 22) => `<svg class="i" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IC[n] || ""}</svg>`;
+const ZCOL = ["#97CADB", "#FA897B", "#CCABD8", "#E79796", "#6EC6CA", "#08979D", "#8474A1", "#FFC98B", "#E25B45"];
+const zoneThumb = (i) => `background:radial-gradient(circle at 70% 70%, ${ZCOL[i]}, transparent 60%), radial-gradient(circle at 25% 35%, #ffd0d8, transparent 55%), linear-gradient(135deg, ${i === 0 ? "#cfe6fb" : "#f6b3bd"}, ${i === 0 ? "#fde9ef" : "#c0475c"})`;
+
+// ---------- canvas mount & screens ----------
+function mountCanvas(target) {
+  // keep a reference: re-rendering a page replaces its HTML and would otherwise drop the canvas with it
+  const c = (mountCanvas.c ||= document.getElementById("scene")); const parent = target || document.body;
+  if (c.parentElement !== parent) { if (target) target.prepend(c); else document.body.prepend(c); }
+  requestAnimationFrame(() => world?.resize());
+}
+const PAGES = ["home", "atlas", "lab", "review", "progress", "recap"];
+const SCREENS = ["loading", "hud", "cine", ...PAGES];
+function show(id) {
+  R.screen = id; hideBubble();
+  for (const s of SCREENS) $("#" + s).classList.toggle("on", s === id);
+  const pageOnly = ["lab", "review", "progress", "recap"].includes(id);
+  world?.setActive(!pageOnly);
+  if (id !== "hud" && id !== "review" && id !== "atlas") { closePanel(); R.mission = null; }
+  if (id === "hud" || id === "cine") mountCanvas(null);
+  const track = id === "home" || id === "atlas" || id === "review" || id === "progress" ? "home" : id === "lab" ? "lab" : id === "recap" ? "recap" : id === "cine" || id === "hud" ? "adventure" : null; // the user's adventure backsound
+  if (track) AU.music(track);
+  const hash = { home: "", atlas: "atlas", lab: "lab", review: "review", progress: "progress" }[id];
+  if (hash !== undefined && location.hash.slice(1) !== hash) history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
+}
+const fade = (on) => new Promise((r) => { $("#fade").classList.toggle("on", on); setTimeout(r, S.reduced ? 60 : 620); });
+const langSeg = () => `<div class="seg" role="group" aria-label="${T(UI.lang)}"><button data-lang="id" aria-pressed="${S.lang === "id"}">ID</button><button data-lang="en" aria-pressed="${S.lang === "en"}">EN</button></div>`;
+const themeBtn = () => `<button class="btn ico" data-act="theme" aria-label="${T(X.theme)}: ${T(S.theme === "dark" ? X.dark : X.light)}" title="${T(X.theme)}">${I(S.theme === "dark" ? "moon" : "sun")}</button>`;
+function shell(active, content) {
+  const nav = [["home", "home", "#0E8FCB"], ["adventure", "play", "#FA897B"], ["atlas", "atlas", "#8474A1"], ["lab", "lab", "#08979D"], ["review", "review", "#2FB58A"], ["progress", "chart", "#E8A23A"]];
+  const daysOn = Object.values(S.days || {}).filter((v) => v > 0).length;
+  const done = S.adv.completed.length, disc = Object.keys(S.discoveries).length;
+  return `<div class="shell"><aside class="side" aria-label="Navigasi">
+      <div class="logo"><span class="mk"><i></i><i></i><b></b><b></b></span><span><strong>PhysioVerse</strong><small>${T(L("Amati • Prediksi • Jelaskan", "Observe • Predict • Explain"))}</small></span></div>
+      ${nav.map(([k, ic, c]) => `<button class="nav" style="--c:${c}" data-go="${k}" ${active === k ? 'aria-current="page"' : ""}><span class="ni">${I(ic, 19)}</span>${T(X.nav[k])}</button>`).join("")}
+      <div class="promo">${ART.heart()}<b>${T(X.promoT)}</b><p>${T(X.promoB)}</p><span class="chip c">${T(X.soon)}</span></div>
+      <div class="me"><span class="av" style="background-position:33.333% 0"></span><span style="flex:1"><b>${esc(S.name || T(X.explorer))}</b><span>${T(UI.depth)}: ${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</span></span><button class="btn ico ghost" data-act="settings" aria-label="${T(UI.settings)}">${I("gear")}</button></div>
+    </aside>
+    <main class="main"><header class="tb">
+      <div class="search">${I("search", 20)}<input type="search" id="q" placeholder="${T(X.search)}" aria-label="${T(X.search)}" autocomplete="off"><div class="sres" id="sres" role="listbox"></div></div>
+      <span style="flex:1"></span>
+      <span class="stat hidem s1" title="${T(X.dimStory)}">${I("map", 18)} ${done}/9</span><span class="stat hidem s2" title="${T(X.dimDisc)}">${I("spark", 18)} ${disc}</span><span class="stat hidem s3" title="${T(X.daysOn)}">${I("sun", 18)} ${daysOn}</span>
+      ${themeBtn()}${langSeg()}<button class="btn ico hidem" data-act="settings" aria-label="${T(UI.settings)}">${I("gear")}</button>
+    </header><div class="content">${content}</div></main></div>
+    <nav class="bnav">${[["home", "home"], ["adventure", "play"], ["atlas", "atlas"], ["lab", "lab"], ["progress", "chart"]].map(([k, ic]) => `<button data-go="${k}" ${active === k ? 'aria-current="page"' : ""}>${I(ic)}${T(X.nav[k])}</button>`).join("")}</nav>`;
+}
+function bindCommon(root) {
+  $$("[data-lang]", root).forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
+  $$("[data-act=settings]", root).forEach((b) => (b.onclick = openSettings));
+  $$("[data-act=theme]", root).forEach((b) => (b.onclick = () => { S.theme = S.theme === "dark" ? "light" : "dark"; S.themeSet = true; save(); applyPrefs(); rerender(); AU.sfx("click"); }));
+  $$("[data-go]", root).forEach((b) => (b.onclick = () => go(b.dataset.go)));
+  const q = $("#q", root); if (q) bindSearch(q, $("#sres", root));
+}
+function bindSearch(q, box) {
+  const run = () => {
+    const s = q.value.trim().toLowerCase(); if (!s) { box.classList.remove("on"); return; }
+    const out = [];
+    ZONES.forEach((z, zi) => {
+      if ((T(z.name) + " " + T(z.title) + " " + z.id).toLowerCase().includes(s)) out.push({ zi, t: `${z.id} · ${T(z.name)}`, s: T(z.title) });
+      z.hotspots.forEach((h) => { if ((T(h.t) + " " + T(h.b)).toLowerCase().includes(s)) out.push({ zi, h: h.id, t: T(h.t), s: `${z.id} · ${T(z.name)}` }); });
+      z.concepts.forEach((c) => { if (c.toLowerCase().includes(s)) out.push({ zi, t: c, s: `${z.id} · ${T(z.name)}` }); });
+    });
+    box.innerHTML = out.slice(0, 8).map((o, i) => `<button data-sr="${i}">${I(o.h ? "spark" : "map", 20)}<span><b>${esc(o.t)}</b><small>${esc(o.s)}</small></span></button>`).join("") || `<p class="dim" style="padding:8px 12px;margin:0">${T(X.noRes)}</p>`;
+    box.classList.add("on");
+    $$("[data-sr]", box).forEach((b) => (b.onclick = () => { const o = out[+b.dataset.sr]; box.classList.remove("on"); openAtlas(o.zi, o.h); }));
+  };
+  q.oninput = run; q.onkeydown = (e) => { if (e.key === "Escape") { q.value = ""; box.classList.remove("on"); } if (e.key === "Enter") box.querySelector("button")?.click(); };
+  q.onblur = () => setTimeout(() => box.classList.remove("on"), 200);
+}
+function setLang(l) { S.lang = l; save(); applyPrefs(); rerender(); }
+function rerender() {
+  const s = R.screen;
+  if (s === "home") renderHome(); else if (s === "hud") { renderHUD(); if (R.dialog) paintDialog(true); } else if (s === "atlas") renderAtlas(); else if (s === "lab") renderLab(); else if (s === "review") renderReview(); else if (s === "progress") renderProgress(); else if (s === "recap") renderRecap();
+  R.panelRender?.();
+  if ($("#modal").classList.contains("on") && R.modalRender) R.modalRender();
+}
+function go(where) {
+  AU.sfx("click");
+  if (where === "home") return goHome();
+  if (where === "adventure") return S.adv.started && !S.adv.done ? resumeAdventure() : startAdventure();
+  if (where === "start") return startAdventure();
+  if (where === "continue") return resumeAdventure();
+  if (where === "atlas") return openAtlas(R.screen === "hud" ? R.zi : R.atlasZ);
+  if (where === "lab") return openLab(R.screen === "hud" ? ZONES[R.zi].sim : null);
+  if (where === "review") { show("review"); renderReview(); return; }
+  if (where === "progress") { show("progress"); renderProgress(); return; }
+}
+function goHome() {
+  R.run++; closeModal(); R.ret = null; R.dialog = null; AU.stopVoice();
+  show("home"); renderHome();
+  world?.setStyle(0); world?.loadZone("HOME", { mode: "home", s: 0 }); world?.setExpression("delighted"); world?.react("wave");
+}
+
+// ---------- little illustrations (inline SVG, palette colours) ----------
+const ART = {
+  oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#e6f8ff"/><stop offset=".5" stop-color="#5cc2ef"/><stop offset="1" stop-color="#1a86c0"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#0d2238"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#0d2238"/><path d="M37 35q3.5 3 7 0" stroke="#0d2238" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#ff9aa6" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#ff9aa6" opacity=".55"/></svg>`,
+  ery: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="ge" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb3b8"/><stop offset=".55" stop-color="#e8414f"/><stop offset="1" stop-color="#9b1024"/></radialGradient></defs><ellipse cx="40" cy="29" rx="28" ry="22" fill="url(#ge)"/><ellipse cx="40" cy="30" rx="15" ry="10" fill="#c4202f" opacity=".55"/><ellipse cx="34" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><ellipse cx="46" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><path d="M36 34q4 3 8 0" stroke="#2a0610" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M22 16q6-6 14-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>`,
+  nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#CCABD8" stroke="#8474A1" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#3a2a55"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#3a2a55"/><path d="M37 33q3 2.5 6 0" stroke="#3a2a55" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  heart: () => `<svg class="pdeco" viewBox="0 0 90 70" aria-hidden="true"><path d="M45 62S12 42 12 22a15 15 0 0 1 33-8 15 15 0 0 1 33 8c0 20-33 40-33 40z" fill="#FA897B" opacity=".9"/><path d="M24 22a8 8 0 0 1 9-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 40h14l5-9 6 18 5-11h32" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="12" r="3" fill="#FFDD94"/><circle cx="8" cy="10" r="2" fill="#86E3CE"/></svg>`,
+  gift: () => `<svg class="gdeco" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="92" rx="40" ry="6" fill="#000" opacity=".08"/><rect x="22" y="44" width="76" height="46" rx="8" fill="#8474A1"/><rect x="16" y="32" width="88" height="18" rx="7" fill="#CCABD8"/><rect x="53" y="32" width="14" height="58" fill="#FFDD94"/><path d="M60 32c-8-16-26-14-22-4 3 6 22 4 22 4zm0 0c8-16 26-14 22-4-3 6-22 4-22 4z" fill="#FA897B"/><g fill="#fff" opacity=".9"><path d="M38 64a7 7 0 0 0-7 7v4h10v-11z" opacity=".35"/></g><g class="tw"><path d="M100 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFDD94"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#86E3CE"/><circle cx="108" cy="48" r="3" fill="#6EC6CA"/><circle cx="8" cy="52" r="2.5" fill="#FA897B"/></g></svg>`,
+  hero: () => `<svg class="hdeco" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g class="cl"><path d="M-20 300c40-40 90-50 140-30 30-40 100-44 130-6 40-20 90-8 110 36z" fill="var(--cloud1)"/><path d="M560 300c20-34 70-46 110-26 26-30 80-30 100 4 30-8 60 6 70 22z" fill="var(--cloud2)"/></g>
+    <g class="fl1"><circle cx="400" cy="46" r="7" fill="#FFDD94"/><circle cx="414" cy="52" r="5" fill="#FFDD94"/></g>
+    <g class="fl2"><circle cx="700" cy="230" r="9" fill="#86E3CE"/><circle cx="716" cy="236" r="9" fill="#86E3CE"/></g>
+    <g class="fl3"><circle cx="350" cy="250" r="6" fill="#CCABD8"/><circle cx="362" cy="250" r="6" fill="#CCABD8"/><circle cx="356" cy="240" r="5" fill="#CCABD8"/></g>
+    <g class="tw"><path d="M470 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFC98B"/><path d="M760 70l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#FA897B"/><path d="M300 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#6EC6CA"/><circle cx="740" cy="150" r="3" fill="#fff"/><circle cx="520" cy="270" r="3" fill="#fff"/><circle cx="430" cy="120" r="2.5" fill="#fff"/></g>
+    <path class="dash1" d="M330 200c40-30 70 20 110-6" stroke="#6EC6CA" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <path class="dash1" d="M600 40c30 14 50-10 80 6" stroke="#CCABD8" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`,
+};
+
+// ---------- dashboard ----------
+const todayKey = (d = new Date()) => d.toISOString().slice(0, 10);
+function dayFact() { const all = Object.entries(FACTS).filter(([k]) => k !== "HOME").flatMap(([, v]) => v); const n = Math.floor(Date.now() / 864e5); return all[n % all.length]; }
+function renderHome() {
+  const canCont = S.adv.started && !S.adv.done;
+  const zi = canCont ? S.adv.zone : 0, z = ZONES[zi];
+  const hr = new Date().getHours(), g = X.greet[hr < 11 ? 0 : hr < 15 ? 1 : hr < 18 ? 2 : 3];
+  const done = S.adv.completed.length, pct = Math.round((done / ZONES.length) * 100);
+  const due = ZONES.filter((x) => ["deferred", "needs_review"].includes(S.missions[x.id]?.assess)).length;
+  const disc = Object.entries(S.discoveries).sort((a, b) => b[1] - a[1]);
+  const mins = Math.floor((S.days[todayKey()] || 0) / 60), goal = S.goalMin || 15, ring = Math.min(1, mins / goal);
+  const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const week = X.week.map((w, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return { w, on: (S.days[todayKey(d)] || 0) >= goal * 60 }; });
+  const hsName = (k) => { const [zid, hid] = k.split(":"); const zz = ZONES.find((x) => x.id === zid); return { z: zz, h: zz?.hotspots.find((h) => h.id === hid) }; };
+  $("#home").innerHTML = shell("home", `<div class="dash"><div>
+      <section class="hero" aria-label="${T(UI.chapter)}"><div id="heroStage"></div>${ART.hero()}
+        <button class="chip heroChip" data-act="sys">${I("lungs", 18)} ${T(L("Sistem Pernapasan", "Respiratory System"))} ${I("chev", 16)}</button>
+        <div class="heroTxt"><h1>${T(g)},<span>${esc(S.name || T(X.explorer))}!</span></h1><p>${T(X.heroLine)}</p>
+          <button class="btn pri" data-go="${canCont ? "continue" : "start"}">${T(canCont ? X.contT : X.startT)} ${I("arrow", 20)}</button></div>
+      </section>
+      <div class="sec"><h2>${T(X.contT)}</h2><button class="link" data-go="atlas">${T(X.seeAll)}</button></div>
+      <div class="cont"><div class="thumb" style="${zoneThumb(zi)}"><span>${esc(z.id)}</span></div>
+        <div><h3>${esc(T(z.name))} · ${esc(T(z.title))}</h3><div class="meta">${T(X.zone)} ${zi + 1} ${T(X.of)} 9 • ${esc(z.code)}</div><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div></div>
+        <button class="btn pri go" data-go="${canCont ? "continue" : "start"}">${I("play", 20)} ${T(X.go)}</button></div>
+      <div class="sec"><h2>${T(X.skillsT)}</h2></div>
+      <div class="skills">
+        ${[["atlas", X.nav.atlas, T(X.zonesN), "#8474A1", "var(--tL)", "book"], ["lab", X.nav.lab, T(X.simsN), "#FA897B", "var(--tC)", "lab"], ["review", X.nav.review, `${due} ${T(X.dueN)}`, "#2FB58A", "var(--tM)", "review"], ["progress", X.nav.progress, `${disc.length} ${T(X.discN)}`, "#E8A23A", "var(--tY)", "chart"]]
+          .map(([k, t, s, c, bg, ic]) => `<button class="skill" data-go="${k}" style="background:${bg}"><span class="bub" style="background:${c}">${I(ic)}</span><span><b>${T(t)}</b><span>${esc(s)}</span></span><span class="arr">${I("arrow", 18)}</span><i class="sdec" style="color:${c}">${I(ic, 74)}</i></button>`).join("")}
+      </div>
+      <div class="sec"><h2>${T(X.sysT)}</h2></div>
+      <div class="sys">${X.systems.map(([n, sub, c, ok], i) => `<button class="syscard" ${ok ? 'data-go="start"' : "disabled"}><span class="em" style="background:${c}33;color:${c}">${I(["lungs", "heart", "gut", "brain", "bone"][i], 20)}</span><span><b>${T(n)}</b><span>${ok ? esc(sub) : T(X.soon)}</span></span></button>`).join("")}</div>
+    </div>
+    <aside class="rail">
+      <div class="card"><h3>${T(X.goalT)}</h3><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EC6CA"/><stop offset=".5" stop-color="#0E8FCB"/><stop offset="1" stop-color="#CCABD8"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring * 314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="22" font-weight="600" fill="var(--ink)">${mins}/${goal}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">${T(X.min)} · ${T(X.today)}</text></svg>
+        <div><b>${T(ring >= 1 ? X.goalGreat : X.goalKeep)}</b><p class="dim" style="margin:4px 0 0">${T(X.goalNote)}</p></div></div>
+        <div class="week">${week.map((d) => `<div><i class="${d.on ? "on" : ""}"></i>${T(d.w)}</div>`).join("")}</div></div>
+      <div class="card fact"><div class="fh"><span class="av" style="background-position:33.333% 0"></span><h3>${T(X.factT)}</h3><span class="chip y">${I("spark", 14)} ${esc(new Date().toLocaleDateString(S.lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short" }))}</span></div><p>${esc(T(dayFact()))}</p></div>
+      <div class="card friends"><h3>${T(X.friendsT)}</h3><ul>${X.friends.map(([k, n, d, c, ch]) => `<li style="--c:${c}"><span class="fav">${ART[k]()}</span><span style="flex:1;min-width:0"><b>${esc(T(n))} <span class="tag">${esc(T(ch))}</span></b><span class="dim">${esc(T(d))}</span></span></li>`).join("")}</ul></div>
+      <div class="card disc"><h3>${T(X.recentT)}</h3>${disc.length ? `<ul>${disc.slice(0, 5).map(([k], i) => { const { z: zz, h } = hsName(k); return `<li><span class="n">${i + 1}</span><span style="flex:1"><b style="font-size:14px">${esc(T(h?.t))}</b><br><span class="dim">${esc(zz?.id)} · ${esc(T(zz?.name))}</span></span></li>`; }).join("")}</ul>` : `<p class="dim">${T(X.recentNone)}</p>`}</div>
+      <div class="gift">${ART.gift()}<span class="chip l">${I("spark", 16)} Chapter 01</span><b>${T(X.milestone)}</b><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${done}/9</b></div></div>
+    </aside></div>`);
+  bindCommon($("#home"));
+  $("[data-act=sys]", $("#home")).onclick = async () => { const s = await pickSystem(); if (s) startAdventure(true); };
+  mountCanvas($("#heroStage"));
+}
+
+// ---------- modal ----------
+function openModal(render) { R.modalRender = () => { $("#dlg").innerHTML = render(); bindCommon($("#dlg")); R.modalBind?.(); }; R.modalRender(); $("#modal").classList.add("on"); setTimeout(() => $("#dlg").querySelector("button,select,input")?.focus(), 30); }
+function closeModal() { $("#modal").classList.remove("on"); R.modalRender = null; R.modalBind = null; R.modalDismiss = null; }
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" && R.modalDismiss) R.modalDismiss(); });
+function pickSystem() {
+  return new Promise((res) => {
+    R.modalDismiss = () => { closeModal(); res(null); };
+    R.modalBind = () => { $$("[data-sys]", $("#dlg")).forEach((b) => (b.onclick = () => { closeModal(); res(b.dataset.sys); })); $("#dlg [data-x]").onclick = R.modalDismiss; };
+    openModal(() => `<h2>${T(X.pickSystem)}</h2><p class="muted">${T(L("Sistem yang sudah terbit bebas dipilih. Yang belum terbit hanya informasi.", "Published systems are free to choose. Unpublished ones are information only."))}</p>
+      <div class="cards">${SYSTEMS.map((s) => `<button class="pick" ${s.ready ? `data-sys="${s.id}"` : "disabled"}><span class="chip ${s.ready ? "t" : "c"}">${T(s.ready ? X.open : X.soon)}</span><b>${T(s.name)}</b><span>${T(s.who)}</span></button>`).join("")}</div>
+      <div class="row"><button class="btn" data-x>${T(UI.back)}</button></div>`);
+  });
+}
+function pickDepth(required = true) {
+  return new Promise((res) => {
+    let sel = S.depth;
+    R.modalDismiss = required && !S.depth ? null : () => { closeModal(); res(S.depth); };
+    R.modalBind = () => {
+      $$("[data-depth]", $("#dlg")).forEach((b) => (b.onclick = () => { sel = b.dataset.depth; $$("[data-depth]", $("#dlg")).forEach((x) => x.setAttribute("aria-pressed", x.dataset.depth === sel)); $("#dlg [data-ok]").disabled = !sel; }));
+      $("#dlg [data-ok]").onclick = () => { const changed = S.depth && S.depth !== sel; S.depth = sel; save(); applyPrefs(); closeModal(); if (changed) toast(T(L("Kedalaman diganti; bukti lama tetap tersimpan. Tampilan 3D menyesuaikan di zona berikutnya.", "Depth changed; earlier evidence is kept. 3D look updates at the next zone."))); res(sel); };
+      const x = $("#dlg [data-x]"); if (x) x.onclick = () => { closeModal(); res(null); };
+    };
+    openModal(() => `<h2>${T(X.pickDepth)}</h2><p class="muted">${T(X.depthNote)}</p>
+      <div class="cards">${DEPTHS.map((d, i) => `<button class="pick" data-depth="${d.id}" aria-pressed="${sel === d.id}"><span class="chip ${["m", "t", "l"][i]}">${T(X.depthLook[i])}</span><b>${T(d.name)}</b><span>${T(d.desc)}</span></button>`).join("")}</div>
+      <div class="row"><button class="btn pri" data-ok ${sel ? "" : "disabled"}>${T(X.saveGo)}</button><button class="btn" data-x>${T(UI.back)}</button></div>`);
+  });
+}
+function intro() {
+  return new Promise((res) => {
+    R.modalDismiss = () => { closeModal(); res(null); };
+    R.modalBind = () => {
+      $$("[data-scn]", $("#dlg")).forEach((b) => (b.onclick = () => { S.scenario = b.dataset.scn; save(); R.modalRender(); }));
+      $("#dlg [data-chdepth]").onclick = async () => { closeModal(); await pickDepth(false); intro().then(res); };
+      $("#dlg [data-fresh]").onclick = () => { closeModal(); res("fresh"); };
+      const r = $("#dlg [data-resume]"); if (r) r.onclick = () => { closeModal(); res("resume"); };
+      $("#dlg [data-x]").onclick = R.modalDismiss;
+    };
+    openModal(() => {
+      const can = S.adv.started && !S.adv.done && (S.adv.zone > 0 || S.adv.beat > 0); const z = ZONES[S.adv.zone];
+      return `<div class="row" style="align-items:center;gap:16px;margin-bottom:10px"><div class="pt" style="background-position:33.333% 0;width:76px;height:76px"></div><div><span class="chip t">Chapter 01 · Oxy (O₂)</span><h2 style="margin-top:8px">${T(UI.chapter)}</h2></div></div>
+        <p class="muted">${T(L("Oxy adalah nama panggilan untuk satu molekul O₂. Kamu menjadi pengamat aktif: mengikuti lintasannya, membuka struktur, dan menguji penjelasan. Kamu tidak mengendalikan molekul secara fisik.", "Oxy is the nickname for one O₂ molecule. You are an active observer: follow its route, open structures and test explanations. You don’t steer the molecule physically."))}</p>
+        <div class="card" style="margin:14px 0;box-shadow:none"><b>${T(X.introGoals)}</b><p class="muted" style="margin:6px 0 0">${T(X.goals)}</p></div>
+        <div class="row spread"><b>${T(UI.scenario)}</b><button class="chip y" data-chdepth>${T(UI.depth)}: <b>${T(DEPTHS.find((d) => d.id === S.depth)?.name)}</b> ✎</button></div>
+        <div class="cards">${SCENARIOS.map((s) => `<button class="pick" data-scn="${s.id}" aria-pressed="${S.scenario === s.id}"><b>${T(s.name)}</b><span>${T(s.desc)}</span></button>`).join("")}</div>
+        <p class="dim">${T(X.rules)} ${T(UI.sliceNote)}</p>
+        <div class="row">${can ? `<button class="btn pri" data-resume>${I("play", 20)} ${T(X.resumeAt)} ${esc(z.id)} · ${esc(T(z.name))}</button><button class="btn" data-fresh>${T(X.startFresh)}</button>` : `<button class="btn pri" data-fresh>${I("play", 20)} ${T(UI.start)}</button>`}<button class="btn" data-x>${T(UI.back)}</button></div>`;
+    });
+  });
+}
+async function startAdventure(skipSys = false) {
+  if (!skipSys) { const sys = await pickSystem(); if (!sys) return; }
+  if (!S.depth) { const d = await pickDepth(true); if (!d) return; }
+  const how = await intro(); if (!how) return;
+  if (how === "fresh") { S.adv = { started: true, zone: 0, beat: 0, completed: S.adv.completed || [], done: false }; save(); }
+  if (!S.cinematicSeen && how === "fresh") await playCinematic();
+  enterZone(how === "fresh" ? 0 : S.adv.zone, how === "fresh" ? 0 : S.adv.beat);
+}
+async function resumeAdventure() {
+  if (!S.depth) { const d = await pickDepth(true); if (!d) return; }
+  enterZone(S.adv.zone, S.adv.beat);
+}
+
+// ---------- cinematic ----------
+async function playCinematic() {
+  const tok = ++R.run; let skip = false;
+  await fade(true);
+  show("cine"); world?.setStyle(depthLevel());
+  world?.loadZone("Z00", { mode: "cinematic", s: 0.32 }); world?.setExpression("curious");
+  const el = $("#cine");
+  el.innerHTML = `<div class="bars" style="top:0"></div><div class="bars" style="bottom:0"></div>
+    <div class="inset glass" id="cinset"></div><div class="title" id="ctitle"><div><span class="chip t">PhysioVerse · Chapter 01</span><h1>${T(UI.chapter)}</h1><p>${T(L("Sistem Pernapasan", "Respiratory System"))}</p></div></div>
+    <div class="sub" id="csub" aria-live="polite"></div><button class="btn skip" id="cskip">${T(UI.skipCine)} ⏭</button>`;
+  $("#cskip").onclick = () => { skip = true; AU.stopVoice(); };
+  await fade(false);
+  for (const c of CINEMATIC) {
+    if (skip || tok !== R.run) break;
+    world?.setShot(c.shot);
+    if (c.shot === "oxy") { world?.setExpression("curious"); world?.react("wave"); }
+    $("#cinset").style.display = c.shot === "diaphragm" ? "block" : "none";
+    if (c.shot === "diaphragm") $("#cinset").innerHTML = diagram("diaphragm", T, { animate: !S.reduced });
+    $("#ctitle").style.display = c.shot === "title" ? "grid" : "none";
+    const ln = lineOf(c.id.toLowerCase().replace("-", ""), c.t, c.sp), txt = T(ln.t);
+    cueOxy(ln);
+    $("#csub").innerHTML = `<small>${ln.sp === "oxy" ? "Oxy" : T(UI.narrator)}</small>${esc(txt)}`;
+    let ended = false; const t0 = Date.now(), cap = readMs(txt, 11000) + 1500;
+    AU.speak(ln.audio, txt, ln.sp, { onStart: () => ln.sp === "oxy" && world?.setTalking(true), onEnd: () => { ended = true; world?.setTalking(false); } });
+    if (c.shot === "title") AU.sfx("whoosh");
+    while (!skip && tok === R.run && (Date.now() - t0 < 4600 || (!ended && Date.now() - t0 < cap))) await sleep(100);
+  }
+  world?.setShot(null); world?.setTalking(false);
+  S.cinematicSeen = true; save();
+  await fade(true);
+}
+
+// ---------- adventure ----------
+async function enterZone(i, beat = 0) {
+  const tok = ++R.run;
+  R.zi = i; R.beat = beat; R.ret = null; R.dialog = null; R.cue = null; R.mission = null;
+  const Z = ZONES[i];
+  await fade(true); if (tok !== R.run) return;
+  closeModal(); closePanel(); AU.stopVoice();
+  show("hud");
+  world?.setStyle(depthLevel());
+  world?.loadZone(Z.id, { scenario: S.scenario, s: ANCH[beat] });
+  if (Z.id === "Z07") world?.setParams({ rate: S.scenario === "thick" ? 0.5 : 1, grad: 1 });
+  S.adv.started = true; S.adv.zone = i; S.adv.beat = beat;
+  const m = (S.missions[Z.id] ||= { narrative: "not_started", assess: "not_started" });
+  if (m.narrative === "not_started") m.narrative = "in_progress";
+  save();
+  renderHUD();
+  await fade(false); if (tok !== R.run) return;
+  world?.react("wave"); AU.sfx("whoosh");
+  runBeat(beat, tok, true);
+}
+async function runBeat(b, tok, first = false) {
+  const Z = ZONES[R.zi], bt = Z.beats[b];
+  R.beat = b; S.adv.beat = b; save();
+  if (!first) await world?.travelTo(ANCH[b], 3.2);
+  if (tok !== R.run) return;
+  world?.setExpression(bt.ex || "neutral");
+  if (bt.ex === "surprised") world?.react("wow");
+  R.cue = bt.hs || null;
+  if (bt.bind) { await world?.playEvent("bind"); if (tok !== R.run) return; AU.sfx("pop"); }
+  if (b === 0 && S.scenario !== "healthy" && R.zi === 0) await showDialog("narrator", SCENARIOS.find((s) => s.id === S.scenario).line, tok, "scn_" + S.scenario);
+  await showDialog(bt.sp, bt.t, tok, `${Z.id.toLowerCase()}_b${b}`); if (tok !== R.run) return;
+  if (bt.mission) { await missionBeat(Z, tok); if (tok !== R.run) return; }
+  if (bt.transfer) { R.dialog = null; paintDialog(); AU.sfx("whoosh"); await world?.playEvent("transfer"); if (tok !== R.run) return; }
+  if (b < Z.beats.length - 1) runBeat(b + 1, tok); else exitZone(tok);
+}
+function exitZone(tok) {
+  const Z = ZONES[R.zi];
+  S.missions[Z.id].narrative = "completed";
+  if (!S.adv.completed.includes(Z.id)) S.adv.completed.push(Z.id);
+  save();
+  if (R.zi < ZONES.length - 1) enterZone(R.zi + 1, 0); else ending(tok);
+}
+async function ending(tok) {
+  world?.setExpression("recap");
+  for (const e of ENDING) { await showDialog(e.sp, e.t, tok, e.id.toLowerCase().replace("-", "")); if (tok !== R.run) return; }
+  S.adv.done = true; save();
+  world?.react("celebrate"); confetti(140); AU.sfx("correct");
+  await sleep(900); await fade(true); show("recap"); renderRecap(); await fade(false);
+}
+function showDialog(sp0, t0, tok, baseId) {
+  const ln = lineOf(baseId, t0, sp0), sp = ln.sp, t = ln.t, audioId = ln.audio;
+  cueOxy(ln); // expression & motion cue from the script (A01–A16); binding/transfer poses stay with their events
+  return new Promise((res) => {
+    R.dialog = { sp, t, res, tok, full: false, shown: 0 };
+    R.lastAct = Date.now();
+    paintDialog();
+    const text = T(t);
+    if (sp === "oxy") world?.setTalking(true);
+    AU.speak(audioId, text, sp, { onStart: () => sp === "oxy" && world?.setTalking(true), onEnd: () => world?.setTalking(false) });
+    if (!S.voice && sp === "oxy") setTimeout(() => world?.setTalking(false), Math.min(4000, 400 + text.length * 35));
+  });
+}
+function paintDialog(noType = false) {
+  const d = R.dialog, box = $("#dialog");
+  if (!box) return;
+  if (!d) { box.style.display = "none"; return; }
+  box.style.display = "flex";
+  const who = d.sp === "oxy" ? "Oxy" : d.sp === "ery" ? "Ery" : T(UI.narrator);
+  const ex = { neutral: 0, curious: 1, delighted: 2, focused: 3, surprised: 4, concerned: 5 }[world?.expr] ?? 1;
+  const pt = d.sp === "oxy" ? `<div class="pt" style="background-position:${(ex % 4) * 33.333}% ${Math.floor(ex / 4) * 33.333}%"></div>` : `<div class="pt ${d.sp === "ery" ? "ery" : "nar"}"></div>`;
+  box.innerHTML = `${pt}<div class="dtxt"><div class="who ${d.sp === "oxy" ? "oxy" : ""}">${esc(who)}${d.sp === "ery" ? `<span class="chip c">cameo</span>` : ""}</div><p id="dline"></p></div>
+    <div class="dact"><button class="btn pri" id="dnext">${T(UI.next)} ${I("chev", 18)}</button></div>`;
+  const text = T(d.t), p = $("#dline");
+  if (S.reduced || noType || d.full) { p.textContent = text; d.full = true; }
+  else { let i = d.shown || 0; const step = () => { if (R.dialog !== d) return; i = Math.min(text.length, i + 2); d.shown = i; p.textContent = text.slice(0, i); if (i < text.length) requestAnimationFrame(step); else d.full = true; }; step(); }
+  $("#dnext").onclick = advanceDialog;
+}
+function advanceDialog() {
+  const d = R.dialog; if (!d) return;
+  if (!d.full) { d.full = true; $("#dline").textContent = T(d.t); return; }
+  AU.sfx("click"); AU.stopVoice(); world?.setTalking(false); R.dialog = null; paintDialog(); d.res();
+}
+async function missionBeat(Z, tok) {
+  const m = S.missions[Z.id];
+  if (["answered", "needs_review", "deferred"].includes(m.assess)) {
+    const again = await new Promise((res) => {
+      R.dialog = { sp: "narrator", t: X.missionDone, full: true, res: () => res(false) }; paintDialog(true);
+      const act = $("#dialog .dact"); const b = document.createElement("button"); b.className = "btn soft"; b.textContent = T(X.again); b.onclick = () => { R.dialog = null; paintDialog(); res(true); }; act.prepend(b);
+    });
+    if (tok !== R.run) return;
+    if (!again) { world?.reveal(Z.reveal || (Z.id === "Z00" ? "flow" : ""), true); return; }
+  }
+  world?.setExpression("focused");
+  const ev = await openMission(Z, { ctx: "adventure" });
+  if (tok !== R.run) return;
+  world?.reveal(Z.reveal || (Z.id === "Z00" ? "flow" : ""), true);
+  world?.setExpression(ev === "deferred" ? "neutral" : "delighted");
+}
+
+// ---------- HUD ----------
+function renderHUD() {
+  const Z = ZONES[R.zi];
+  const scn = SCENARIOS.find((s) => s.id === S.scenario);
+  $("#hud").innerHTML = `<div id="hs"></div><div id="labels"></div>
+    <div class="top">
+      <button class="btn ico hb" id="pauseB" aria-label="${T(UI.pause)}">${I("pause")}</button>
+      <div class="loc glass"><b>${esc(Z.id)} · ${esc(T(Z.name))}</b><small>${T(X.act)} ${Z.act} · ${esc(Z.code)} ${esc(T(Z.title))}</small></div>
+      <span style="flex:1"></span>
+      <span class="chip hb hidem">${T(X.scen)}: <b>${esc(T(scn.name))}</b></span>
+      <button class="chip y hidem" id="depthB">${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name))}</b></button>
+      <button class="btn ico hb" id="mapB" aria-label="${T(UI.map)}" aria-expanded="false">${I("map")}</button>
+      <button class="btn ico hb hidem" data-act="theme" aria-label="${T(X.theme)}">${I(S.theme === "dark" ? "moon" : "sun")}</button>
+      ${langSeg()}
+    </div>
+    <div id="toolbar">
+      <button class="btn sm" id="studyB">${I("book", 18)} <span>${T(X.study)}</span></button>
+      <button class="btn sm" data-go="atlas">${I("atlas", 18)} <span>${T(X.nav.atlas)}</span></button>
+      ${Z.sim ? `<button class="btn sm" data-go="lab">${I("lab", 18)} <span>${T(X.nav.lab)}</span></button>` : ""}
+    </div>
+    <nav id="minimap" class="glass" aria-label="${T(UI.map)}"><ol>${ZONES.map((z, i) => `<li class="${i === R.zi ? "cur" : ""} ${S.adv.completed.includes(z.id) ? "done" : ""}"><button data-mz="${i}"><i></i><span><b>${z.id}</b> ${esc(T(z.name))}</span></button></li>`).join("")}</ol>
+      <p class="dim" style="margin:8px 4px 0">${T(L("Ketuk zona untuk membukanya di Atlas (Oxy tidak dipindah).", "Tap a zone to open it in the Atlas (Oxy isn’t moved)."))}</p></nav>
+    <div id="dialog" class="glass" role="region" aria-live="polite" style="display:none"></div>`;
+  bindCommon($("#hud"));
+  $("#pauseB").onclick = openPause;
+  $("#depthB").onclick = async () => { await pickDepth(false); renderHUD(); paintDialog(true); };
+  $("#mapB").onclick = () => { const mm = $("#minimap"); mm.classList.toggle("on"); $("#mapB").setAttribute("aria-expanded", mm.classList.contains("on")); };
+  $$("[data-mz]").forEach((b) => (b.onclick = () => openAtlas(+b.dataset.mz)));
+  $("#studyB").onclick = () => openStudy(Z);
+  R.hsEls.clear();
+  paintDialog(true);
+}
+function openPause() {
+  world?.setActive(false); AU.stopVoice();
+  R.modalDismiss = () => { closeModal(); world?.setActive(true); };
+  R.modalBind = () => { $("#dlg [data-resume]").onclick = R.modalDismiss; $("#dlg [data-home]").onclick = () => { save(); toast(T(X.saved)); goHome(); }; $("#dlg [data-wipe0]").onclick = () => { closeModal(); openWipe(() => openPause()); }; };
+  openModal(() => `<h2>${T(X.pauseT)}</h2><p class="muted">${esc(ZONES[R.zi].id)} · ${esc(T(ZONES[R.zi].name))} — ${T(L("posisi, langkah cerita, dan kondisi tersimpan.", "position, story step and condition are saved."))}</p>
+    <div class="cards"><button class="pick" data-resume><b>${I("play", 20)} ${T(UI.resume)}</b></button><button class="pick" data-go="atlas"><b>${T(X.nav.atlas)}</b><span>${T(L("kembali ke titik yang sama", "returns to the same point"))}</span></button>
+    <button class="pick" data-go="lab"><b>${T(X.nav.lab)}</b><span>${T(L("run terpisah dari cerita", "runs kept apart from the story"))}</span></button><button class="pick" data-act="settings"><b>${T(UI.settings)}</b><span>${T(L("tema, suara, kualitas", "theme, audio, quality"))}</span></button></div>
+    <div class="row spread"><button class="btn" data-home>${T(X.saveHome)}</button><button class="btn sm danger" data-wipe0>${I("trash", 16)} ${T(X.wipeJ)}</button></div>`);
+}
+
+// ---------- Oxy bubble, gaze & taps ----------
+function bubbleHost() { return R.screen === "home" ? $("#heroStage") : R.screen === "hud" ? $("#hud") : null; }
+function hideBubble() { $$(".bubble").forEach((b) => b.remove()); R.bubbleUntil = 0; }
+function sayBubble(text, ms = 3200, voiceId, speakIt = true) {
+  const host = bubbleHost(); if (!host) return;
+  hideBubble(); const b = document.createElement("div"); b.className = "bubble"; b.textContent = text; b.setAttribute("role", "status"); host.appendChild(b);
+  R.bubble = b; R.bubbleUntil = Date.now() + ms;
+  if (speakIt && !R.dialog) { world?.setTalking(true); AU.speak(voiceId, text, "oxy", { onEnd: () => world?.setTalking(false) }); if (!S.voice) setTimeout(() => world?.setTalking(false), Math.min(6000, 300 + text.length * 35)); }
+}
+function tapOxy() {
+  R.lastAct = Date.now();
+  const key = R.screen === "home" ? "HOME" : ZONES[R.zi].id, list = FACTS[key] || FACTS.HOME;
+  const i = R.factI++ % list.length;
+  world?.react("tap"); AU.sfx("pop");
+  const ln = lineOf(`fact_${key.toLowerCase()}_${i}`, list[i], "oxy"), txt = T(ln.t);
+  setTimeout(() => cueOxy(ln), 700);
+  sayBubble(txt, readMs(txt, 3600), ln.audio, !R.dialog);
+}
+function oxyReact(kind, lineKey) {
+  const k = { correct: "celebrate", wrong: "oops", hint: "think", skip: "wave", wow: "wow" }[kind] || kind;
+  world?.react(k);
+  if (lineKey && REACT[lineKey]) { const i = (Math.random() * REACT[lineKey].length) | 0, ln = lineOf(`react_${lineKey}_${i}`, REACT[lineKey][i], "oxy"), txt = T(ln.t); sayBubble(txt, readMs(txt, 2800), ln.audio, false); }
+}
+function confetti(n = 80) {
+  if (S.reduced) return;
+  const cv = $("#confetti"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#CCABD8", "#86E3CE", "#FFDD94", "#FA897B", "#6EC6CA", "#E79796", "#97CADB"];
+  const ps = Array.from({ length: n }, () => ({ x: innerWidth * (0.3 + Math.random() * 0.4), y: innerHeight * 0.55, vx: (Math.random() - 0.5) * 12, vy: -8 - Math.random() * 10, r: 4 + Math.random() * 5, c: pick(cols), a: Math.random() * 6, s: Math.random() < 0.5 }));
+  let f = 0; const step = () => { x.clearRect(0, 0, cv.width, cv.height); for (const p of ps) { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.a += 0.15; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; if (p.s) x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); else { x.beginPath(); x.arc(0, 0, p.r * 0.7, 0, 7); x.fill(); } x.restore(); } if (++f < 110) requestAnimationFrame(step); else x.clearRect(0, 0, cv.width, cv.height); };
+  step();
+}
+
+// hotspots: projected each frame from the 3D zone; bubble follows Oxy
+function hsLayer() { return R.screen === "hud" ? $("#hs") : R.screen === "atlas" ? $("#ahs") : null; }
+function zoneForScreen() { return R.screen === "hud" ? ZONES[R.zi] : R.screen === "atlas" ? ZONES[R.atlasZ] : null; }
+function tick() {
+  requestAnimationFrame(tick);
+  if (!world) return;
+  if (R.bubble && R.bubble.isConnected) {
+    if (Date.now() > R.bubbleUntil) hideBubble();
+    else { const p = world.oxyScreen(); R.bubble.style.left = p.x + "px"; R.bubble.style.top = Math.max(60, p.y - 12) + "px"; R.bubble.style.display = p.vis ? "block" : "none"; }
+  }
+  const layer = hsLayer(), Z = zoneForScreen();
+  if (!layer || !Z) return;
+  const pts = world.hotspotScreen(); const hideAll = !!R.mission;
+  for (const p of pts) {
+    const H = Z.hotspots.find((h) => h.id === p.id); if (!H) continue;
+    let el = R.hsEls.get(Z.id + p.id);
+    if (!el || !el.isConnected) { el = document.createElement("button"); el.className = "hs"; el.innerHTML = `<span></span>`; el.onclick = () => openHotspot(Z, H); layer.appendChild(el); R.hsEls.set(Z.id + p.id, el); }
+    el.querySelector("span").textContent = T(H.t); el.setAttribute("aria-label", T(H.t));
+    el.classList.toggle("seen", !!S.discoveries[Z.id + ":" + H.id]);
+    el.classList.toggle("cue", R.screen === "hud" && R.cue === H.id);
+    const vis = p.vis && !hideAll;
+    el.style.display = vis ? "grid" : "none";
+    if (vis) { el.style.left = p.x + "px"; el.style.top = p.y + "px"; el.style.opacity = 0.5 + 0.5 * p.near; }
+  }
+  const lab = R.screen === "hud" ? $("#labels") : null;
+  if (lab) {
+    const ls = world.labelScreen();
+    if (lab.childElementCount !== ls.length) lab.innerHTML = ls.map(() => `<span class="lab3d"></span>`).join("");
+    ls.forEach((l, i) => { const e = lab.children[i]; e.textContent = l.text; e.style.display = l.vis ? "block" : "none"; e.style.left = l.x + "px"; e.style.top = l.y + "px"; });
+  }
+}
+// idle nudge for younger players
+setInterval(() => { if ((R.screen === "hud" || R.screen === "home") && S.depth !== "A" && Date.now() - R.lastAct > 16000 && !R.mission && !R.bubble?.isConnected) { R.lastAct = Date.now(); world?.react("wave"); sayBubble(T(X.tapMe), 3000, null, false); } }, 4000);
+// daily learning time (optional goal)
+setInterval(() => { if (["hud", "lab", "atlas", "review", "cine"].includes(R.screen) && !document.hidden) { const k = todayKey(); S.days[k] = (S.days[k] || 0) + 5; if ((S.days[k] / 5) % 6 === 0) save(); } }, 5000);
+
+// ---------- side panel ----------
+function ensurePanel() { let p = $("#panel"); if (!p) { p = document.createElement("aside"); p.id = "panel"; p.setAttribute("role", "dialog"); document.body.appendChild(p); } return p; }
+function closePanel() { const p = $("#panel"); if (p) p.classList.remove("on"); R.panelRender = null; }
+function openPanel(render) { const p = ensurePanel(); R.panelRender = () => { p.innerHTML = render(); bindPanel(p); }; R.panelRender(); p.classList.add("on"); setTimeout(() => { const h = p.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 30); }
+function bindPanel(p) { bindCommon(p); $$("[data-close]", p).forEach((b) => (b.onclick = closePanel)); R.panelBind?.(p); }
+function discover(Z, H) { const k = Z.id + ":" + H.id; if (!S.discoveries[k]) { S.discoveries[k] = Date.now(); save(); return true; } return false; }
+function openHotspot(Z, H) {
+  if (R.mission) return;
+  R.lastAct = Date.now();
+  const fresh = discover(Z, H); AU.sfx(fresh ? "wow" : "click");
+  if (R.screen === "hud") { oxyReact("wow"); }
+  let hb = 1, gl = "breath";
+  R.panelBind = (p) => {
+    $$("[data-hb]", p).forEach((b) => (b.onclick = () => { hb = Math.max(0, Math.min(4, hb + +b.dataset.hb)); AU.sfx("pop"); R.panelRender(); }));
+    $$("[data-gl]", p).forEach((b) => (b.onclick = () => { gl = b.dataset.gl; world?.setParams({ glottis: gl }); R.panelRender(); }));
+    const ra = $("[data-read]", p); if (ra) ra.onclick = () => AU.speak(null, T(H.t) + ". " + T(H.b), "narrator");
+  };
+  openPanel(() => `<div class="ph"><div style="flex:1"><span class="chip t">${esc(Z.id)} · ${esc(H.id)}</span><h3>${esc(T(H.t))}</h3></div><button class="btn ico" data-read aria-label="${T(X.readAloud)}">${I("vol", 20)}</button><button class="btn ico" data-close aria-label="${T(UI.close)}">${I("x", 20)}</button></div>
+    <div class="pb"><p style="font-weight:600">${esc(T(H.b))}</p>
+      ${H.diagram ? diagram(H.diagram, T, { animate: !S.reduced, bound: hb }) : ""}
+      ${H.diagram === "hb" ? `<div class="row"><button class="btn sm soft" data-hb="1">${T(X.bind)}</button><button class="btn sm" data-hb="-1">${T(X.release)}</button></div><p class="dim">${T(L("Interaksi pembelajaran, bukan kekuatan Oxy atau kurva disosiasi.", "A learning interaction, not Oxy’s power or a dissociation curve."))}</p>` : ""}
+      ${H.diagram === "glottis" ? `<div class="seg">${[["breath", X.breath], ["swallow", X.swallow], ["phonation", X.voiceM]].map(([k, t]) => `<button data-gl="${k}" aria-pressed="${gl === k}">${T(t)}</button>`).join("")}</div><p class="dim">${T(L("Mode ini mengubah lipatan vokal pada adegan 3D sebagai observasi terpisah.", "This changes the vocal folds in the 3D scene as a separate observation."))}</p>` : ""}
+      <p class="dim">✓ ${T(X.discovered)}</p></div>`);
+}
+function openStudy(Z) {
+  R.panelBind = null;
+  openPanel(() => `<div class="ph"><div style="flex:1"><span class="chip t">${esc(Z.id)} · ${esc(Z.code)}</span><h3>${esc(T(Z.name))} — ${esc(T(Z.title))}</h3></div><button class="btn ico" data-close aria-label="${T(UI.close)}">${I("x", 20)}</button></div>
+    <div class="pb"><p class="q">${esc(T(Z.question))}</p>
+      ${DEPTHS.map((d, i) => `<div class="card" style="margin-bottom:8px;box-shadow:none;${d.id === S.depth ? "border-color:var(--pri);background:var(--priS)" : ""}"><span class="chip ${["m", "t", "l"][i]}">${T(d.name)}</span><p style="margin:6px 0 0;font-weight:600">${esc(T(Z.summary[d.id]))}</p></div>`).join("")}
+      <h3 style="font-size:16px;margin:14px 0 6px">${T(X.misc)}</h3><p class="muted">${esc(T(Z.misconceptions))}</p>
+      <p class="dim">${T(X.concepts)}: ${Z.concepts.map((c) => `<code>${esc(c)}</code>`).join(", ")}</p></div>
+    ${Z.sim ? `<div class="pf"><button class="btn soft sm" data-go="lab">${I("lab", 18)} ${T(X.openLab)} · ${esc(T(SIMS[Z.sim].name))}</button></div>` : ""}`);
+}
+function openMission(Z, { ctx = "adventure", depth = S.depth } = {}) {
+  return new Promise((res) => {
+    const items = Z.items[depth] || Z.items.I;
+    const M = (R.mission = { Z, items, i: 0, depth, ctx, st: items.map((it) => ({ resp: initResp(it), hint: 0, revealed: false, attempts: 0, result: null, order: makeOrder(it) })), res, phase: "ask", skipped: false });
+    const pickers = (p) => {
+      const st = M.st[M.i], it = M.items[M.i];
+      $$("[data-opt]", p).forEach((b) => (b.onclick = () => { if (M.phase !== "ask") return; const [tier, val] = b.dataset.opt.split(":"); if (it.type === "twotier" || (it.type === "numeric" && tier === "r")) { if (it.type === "numeric") st.resp.reason = val; else st.resp[+tier] = val; } else st.resp = val; R.panelRender(); }));
+      $$("[data-match]", p).forEach((s) => (s.onchange = () => { st.resp[s.dataset.match] = s.value; R.panelRender(); }));
+      $$("[data-ord]", p).forEach((b) => (b.onclick = () => { if (M.phase !== "ask") return; const id = b.dataset.ord; const k = st.resp.indexOf(id); if (k >= 0) st.resp.splice(k, 1); else st.resp.push(id); R.panelRender(); }));
+      const ordReset = $("[data-ordreset]", p); if (ordReset) ordReset.onclick = () => { st.resp = []; R.panelRender(); };
+      const num = $("[data-num]", p); if (num) { num.oninput = () => { st.resp.v = num.value; const c = $("[data-check]", p); if (c) c.disabled = !answered(it, st.resp); }; }
+      $$("[data-gl]", p).forEach((b) => (b.onclick = () => world?.setParams({ glottis: b.dataset.gl })));
+      const c = $("[data-check]", p); if (c) c.onclick = () => check();
+      const ra = $("[data-read]", p); if (ra) ra.onclick = () => { const it2 = M.items[M.i]; AU.speak(null, [it2.stimulus, it2.prompt, ...(it2.tiers || []).map((t) => t.prompt)].filter(Boolean).map(T).join(" "), "narrator"); };
+      const h = $("[data-hint]", p); if (h) h.onclick = () => { oxyReact("hint", "hint"); AU.sfx("hint"); if (st.hint < 3) { st.hint++; if (st.hint === 3) st.revealed = true; if (st.hint === 1 && Z.hotspots[0]) R.cue = (Z.beats.find((b) => b.mission)?.hs) || Z.hotspots[0].id; } R.panelRender(); };
+      const sk = $("[data-skip]", p); if (sk) sk.onclick = skip;
+      const rt = $("[data-retry]", p); if (rt) rt.onclick = () => { st.resp = initResp(it); st.order = makeOrder(it); st.result = null; M.phase = "ask"; R.panelRender(); };
+      const nx = $("[data-nextitem]", p); if (nx) nx.onclick = () => { if (M.i < M.items.length - 1) { M.i++; M.phase = "ask"; R.panelRender(); } else finish(); };
+      const fin = $("[data-finish]", p); if (fin) fin.onclick = finish;
+    };
+    R.panelBind = pickers;
+    const check = () => {
+      const st = M.st[M.i], it = M.items[M.i];
+      const r = grade(it, st.resp); st.attempts++; st.result = r; M.phase = "fb";
+      const kind = r.correct ? (st.hint === 0 && !st.revealed && st.attempts === 1 ? "independent" : "assisted") : "needs_review";
+      S.evidence.push({ eventId: uid(), sessionId: S.session, missionId: Z.code, itemId: it.id, itemVersion: "0.1", conceptIds: Z.concepts, depth: M.depth, locale: S.lang, scenario: S.scenario, response: JSON.parse(JSON.stringify(st.resp)), correctness: r.correct, reasonQuality: r.reason, hintLevel: st.hint, revealedBefore: st.revealed, kind, context: ctx, timestamp: new Date().toISOString() });
+      save(); R.panelRender(); scrollFb();
+      if (r.correct) { oxyReact("correct", "correct"); AU.sfx("correct"); confetti(S.depth === "F" ? 120 : 60); } else { oxyReact("wrong", "wrong"); AU.sfx("gentle"); }
+      if (Z.id === "Z07" && it.type === "twotier") world?.reveal("diffusion", true);
+    };
+    const skip = () => {
+      M.skipped = true; M.phase = "skipped";
+      for (let k = M.i; k < M.items.length; k++) if (!M.st[k].result) S.evidence.push({ eventId: uid(), sessionId: S.session, missionId: Z.code, itemId: M.items[k].id, itemVersion: "0.1", conceptIds: Z.concepts, depth: M.depth, locale: S.lang, scenario: S.scenario, response: null, correctness: null, hintLevel: M.st[k].hint, revealedBefore: M.st[k].revealed, kind: "deferred", context: ctx, timestamp: new Date().toISOString() });
+      save(); R.panelRender(); scrollFb(); oxyReact("skip", "skip");
+    };
+    const finish = () => {
+      const m = (S.missions[Z.id] ||= { narrative: "not_started", assess: "not_started" });
+      const rs = M.st.map((s) => s.result);
+      let ev;
+      if (M.skipped) { m.assess = "deferred"; ev = "deferred"; }
+      else if (rs.every((r) => r && r.correct)) { m.assess = "answered"; ev = M.st.every((s) => s.hint === 0 && !s.revealed && s.attempts === 1) ? "independent" : "assisted"; }
+      else { m.assess = "needs_review"; ev = "needs_review"; }
+      m.evidence = ev; m.depth = M.depth; m.at = Date.now(); save();
+      R.mission = null; R.cue = null; closePanel(); res(ev);
+    };
+    openPanel(() => renderMission(M));
+  });
+}
+const scrollFb = () => setTimeout(() => $("#panel .fb")?.scrollIntoView({ block: "nearest", behavior: S.reduced ? "auto" : "smooth" }), 40);
+function initResp(it) { return it.type === "twotier" ? [null, null] : it.type === "match" ? {} : it.type === "order" ? [] : it.type === "numeric" ? { v: "", reason: null } : null; }
+function makeOrder(it) {
+  if (it.type === "mcq") return shuffle(it.options.map((o) => o.id));
+  if (it.type === "twotier") return it.tiers.map((t) => shuffle(t.options.map((o) => o.id)));
+  if (it.type === "match") return shuffle(it.right.map((o) => o.id));
+  if (it.type === "order") return shuffle(it.items.map((o) => o.id));
+  if (it.type === "numeric") return it.reason ? shuffle(it.reason.options.map((o) => o.id)) : [];
+  return [];
+}
+function answered(it, r) {
+  if (it.type === "mcq") return !!r;
+  if (it.type === "twotier") return r[0] && r[1];
+  if (it.type === "match") return it.left.every((l) => r[l.id]);
+  if (it.type === "order") return r.length === it.items.length;
+  if (it.type === "numeric") { const v = parseFloat(String(r.v).replace(",", ".")); return Number.isFinite(v) && (!it.reason || r.reason); }
+}
+function grade(it, r) {
+  if (it.type === "mcq") return { correct: r === it.key, reason: null };
+  if (it.type === "twotier") { const a = r[0] === it.tiers[0].key, b = r[1] === it.tiers[1].key; return { correct: a && b, t1: a, t2: b, reason: b ? "correct" : "incorrect" }; }
+  if (it.type === "match") { const n = it.left.filter((l) => r[l.id] === it.key[l.id]).length; return { correct: n === it.left.length, n, of: it.left.length }; }
+  if (it.type === "order") return { correct: it.key.every((k, i) => r[i] === k) };
+  if (it.type === "numeric") { const v = parseFloat(String(r.v).replace(",", ".")); const a = Math.abs(v - it.key) <= (it.tol ?? 0.01) * Math.max(1, Math.abs(it.key)); const b = !it.reason || r.reason === it.reason.key; return { correct: a && b, t1: a, t2: b, reason: it.reason ? (b ? "correct" : "incorrect") : null }; }
+  return { correct: false };
+}
+const keyL = (i) => "ABCDE"[i];
+function optList(opts, order, sel, tier, phase, key) {
+  return `<div class="opts" role="radiogroup">${order.map((id, i) => { const o = opts.find((x) => x.id === id); const on = sel === id; const cls = phase === "fb" && on ? (id === key ? "right" : "wrong") : ""; return `<button class="opt ${cls}" role="radio" aria-checked="${on}" data-opt="${tier}:${id}" ${phase !== "ask" ? "disabled" : ""}><span class="k">${keyL(i)}</span><span>${esc(T(o.t))}</span></button>`; }).join("")}</div>`;
+}
+function renderMission(M) {
+  const { Z } = M, it = M.items[M.i], st = M.st[M.i];
+  const depthName = T(DEPTHS.find((d) => d.id === M.depth)?.name);
+  let body = "";
+  if (it.stimulus) body += `<div class="stim">${esc(T(it.stimulus))}</div>`;
+  const dg = it.diagram;
+  if (dg) body += diagram(dg, T, { animate: !S.reduced, arrows: dg === "membrane" && M.phase !== "ask", T: Z.id === "Z07" && S.scenario === "thick" ? 2 : 1, bound: M.phase === "ask" ? 0 : 3 });
+  if (dg === "glottis") body += `<div class="seg" style="margin-bottom:10px">${[["breath", X.breath], ["swallow", X.swallow], ["phonation", X.voiceM]].map(([k, t]) => `<button data-gl="${k}">${T(t)}</button>`).join("")}</div>`;
+  const ph = M.phase === "skipped" ? "done" : M.phase;
+  if (it.type === "mcq") body += `<p class="q">${esc(T(it.prompt))}</p>` + optList(it.options, st.order, st.resp, "0", ph, it.key);
+  if (it.type === "twotier") it.tiers.forEach((t, k) => { body += `<div class="tier">${T(L("Tingkat", "Tier"))} ${k + 1}</div><p class="q">${esc(T(t.prompt))}</p>` + optList(t.options, st.order[k], st.resp[k], String(k), ph, t.key); });
+  if (it.type === "match") body += `<p class="q">${esc(T(it.prompt))}</p>` + it.left.map((l) => { const v = st.resp[l.id] || ""; const ok = M.phase === "fb" ? (v === it.key[l.id] ? " ✓" : " ✕") : ""; return `<div class="mrow"><span>${esc(T(l.t))}${ok}</span><select data-match="${l.id}" ${M.phase !== "ask" ? "disabled" : ""} aria-label="${esc(T(l.t))}"><option value="">${T(X.choose)}</option>${st.order.map((rid) => { const r = it.right.find((x) => x.id === rid); return `<option value="${rid}" ${v === rid ? "selected" : ""}>${esc(T(r.t))}</option>`; }).join("")}</select></div>`; }).join("");
+  if (it.type === "order") body += `<p class="q">${esc(T(it.prompt))}</p><div class="dim">${T(X.yourOrder)}</div><div class="seq">${st.resp.map((id, i) => `<button class="btn sm" data-ord="${id}" ${M.phase !== "ask" ? "disabled" : ""}><span class="n">${i + 1}</span>${esc(T(it.items.find((x) => x.id === id).t))}</button>`).join("") || `<span class="dim">${T(X.tapOrder)}</span>`}</div><div class="ord">${st.order.filter((id) => !st.resp.includes(id)).map((id) => `<button class="btn sm" data-ord="${id}" ${M.phase !== "ask" ? "disabled" : ""}>${esc(T(it.items.find((x) => x.id === id).t))}</button>`).join("")}${st.resp.length && M.phase === "ask" ? `<button class="btn sm" data-ordreset>↺ ${T(X.reset)}</button>` : ""}</div>`;
+  if (it.type === "numeric") { body += `<p class="q">${esc(T(it.prompt))}</p><div class="row" style="flex-wrap:nowrap"><input type="number" inputmode="decimal" step="any" data-num value="${esc(st.resp.v)}" ${M.phase !== "ask" ? "disabled" : ""} aria-label="${T(L("Jawaban angka", "Numeric answer"))}"><span class="chip">${esc(T(it.unit))}</span></div><p class="dim">${T(X.numHint)}</p>`; if (it.reason) body += `<div class="tier">${T(X.reasonQ)}</div><p class="q">${esc(T(it.reason.prompt))}</p>` + optList(it.reason.options, st.order, st.resp.reason, "r", ph, it.reason.key); }
+  // hints
+  for (let h = 0; h < st.hint; h++) body += `<div class="hint"><b>H${h + 1}</b> ${esc(T(Z.hints[h]))}</div>`;
+  if (st.revealed && M.phase === "ask") body += `<p class="dim">${T(X.revealed)}</p>`;
+  // feedback
+  if (M.phase === "fb") {
+    const r = st.result; let cls = "no", head = T(X.notYet), msg = "";
+    if (it.type === "twotier" || (it.type === "numeric" && it.reason)) {
+      const fb = it.fb || {};
+      if (r.t1 && r.t2) { cls = "ok"; head = T(X.correct); msg = T(fb.both) || ""; } else if (r.t1) { cls = "part"; head = T(X.partial); msg = T(fb.t1 || X.t1ok); } else if (r.t2) { cls = "part"; head = T(X.partial); msg = T(fb.t2 || X.t2ok); } else { msg = T(fb.none || X.bothNo); }
+    } else if (it.type === "match") { cls = r.correct ? "ok" : r.n ? "part" : "no"; head = r.correct ? T(X.correct) : `${r.n}/${r.of} ${T(L("pasangan tepat", "pairs right"))}`; }
+    else { cls = r.correct ? "ok" : "no"; head = r.correct ? T(X.correct) : T(X.notYet); }
+    const kind = r.correct ? (st.hint === 0 && !st.revealed && st.attempts === 1 ? "independent" : "assisted") : "needs_review";
+    body += `<div class="fb ${cls}" role="status"><b>${esc(head)}</b>${msg ? esc(msg) + " " : ""}<div style="margin-top:6px">${esc(T(Z.explain))}</div><div style="margin-top:8px"><span class="st ${kind}">${T(X[kind])}</span> <span class="dim">${T(UI.notMastery)}</span></div></div>`;
+  }
+  if (M.phase === "skipped") body += `<div class="fb def" role="status"><b>${T(X.deferred)}</b>${esc(T(Z.explain))}</div>`;
+  const canCheck = M.phase === "ask" && answered(it, st.resp);
+  const last = M.i === M.items.length - 1;
+  const foot = M.phase === "ask"
+    ? `<button class="btn pri" data-check ${canCheck ? "" : "disabled"}>${T(UI.check)}</button><button class="btn soft" data-hint ${st.hint >= 3 ? "disabled" : ""}>${I("spark", 18)} ${T(UI.hint)} ${st.hint < 3 ? "H" + (st.hint + 1) : ""}</button><button class="btn" data-skip>${T(UI.skip)}</button>`
+    : M.phase === "fb"
+      ? `${st.result.correct ? "" : `<button class="btn soft" data-retry>${I("review", 18)} ${T(UI.retry)}</button>`}<button class="btn pri" data-nextitem>${last ? (M.ctx === "adventure" ? T(UI.resume) + " ▸" : T(X.finish)) : T(X.nextItem) + " ▸"}</button>`
+      : `<button class="btn pri" data-finish>${M.ctx === "adventure" ? T(UI.resume) + " ▸" : T(X.finish)}</button>`;
+  return `<div class="ph"><div style="flex:1"><div class="row" style="gap:6px"><span class="chip t">${esc(Z.code)}</span><span class="chip y">${esc(depthName)}</span>${M.items.length > 1 ? `<span class="chip">${T(X.item)} ${M.i + 1} ${T(X.of)} ${M.items.length}</span>` : ""}</div><h3>${T(Z.code === "TUT-00" ? UI.tutorial : UI.mission)}: ${esc(T(Z.title))}</h3></div><button class="btn ico" data-read aria-label="${T(X.readAloud)}">${I("vol", 20)}</button></div>
+    <div class="pb">${body}</div><div class="pf">${foot}</div>`;
+}
+
+function openLab(sim) {
+  if (R.screen === "hud") R.ret = { zone: R.zi, beat: R.beat };
+  R.run++; R.dialog = null; closeModal(); AU.stopVoice();
+  if (sim) R.labSim = sim;
+  resetLabInputs(); show("lab"); renderLab();
+}
+function resetLabInputs() { R.labIn = Object.fromEntries(SIMS[R.labSim].inputs.map((i) => [i.k, i.v])); R.hyp = null; R.labErr = ""; }
+function compute(sim, v) {
+  if (sim === "SIM01") { const dP = 0 - v.palv; return { main: dP, dir: dP > 0 ? "in" : dP < 0 ? "out" : "none", out: { "ΔP (cmH₂O)": dP, [T(L("Aliran relatif", "Relative flow"))]: dP } }; }
+  if (sim === "SIM02") { const Rr = 1 / v.r ** 4, Q = v.r ** 4; return { main: Q, out: { "R/R₀": Rr, "Q/Q₀": Q } }; }
+  if (sim === "SIM03") { const J = (v.A * v.dP) / v.T; return { main: J, out: { "J/J₀": J } }; }
+  if (sim === "SIM04") { const b = v.hb * v.sat; return { main: b, out: { [T(L("O₂ terikat Hb (rel.)", "Hb-bound O₂ (rel.)"))]: b, [T(L("O₂ terlarut (rel.)", "Dissolved O₂ (rel.)"))]: 1 } }; }
+}
+function validate(sim, v) { for (const i of SIMS[sim].inputs) { const x = v[i.k]; if (!Number.isFinite(x) || x < i.min || x > i.max) return false; } if (sim === "SIM03" && !(v.T > 0 && v.A > 0)) return false; return true; }
+const fmt = (n) => (Math.abs(n) >= 10 ? n.toFixed(1) : n.toFixed(Math.abs(n) < 0.1 && n !== 0 ? 4 : 2)).replace(/\.?0+$/, "") || "0";
+function labVisual(sim, v, res) {
+  if (sim === "SIM01") {
+    const d = res.dir, col = d === "in" ? "#7cd4ff" : d === "out" ? "#ffc65a" : "#a07f88", y = 64 + v.palv * -8;
+    return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#12050a"/>
+      <path d="M200 20 v60" stroke="#e7b8c0" stroke-width="14" stroke-linecap="round"/>
+      <path d="M110 ${200 - v.palv * 6} C70 90 170 80 190 110 L190 ${210 - v.palv * 4} Z M290 ${200 - v.palv * 6} C330 90 230 80 210 110 L210 ${210 - v.palv * 4} Z" fill="#c0304a" opacity=".9"/>
+      <path d="M70 ${236 - v.palv * 8} Q200 ${186 - v.palv * 8} 330 ${236 - v.palv * 8}" stroke="#ffc65a" stroke-width="6" fill="none"/>
+      ${d !== "none" ? `<g color="${col}" stroke="${col}" stroke-width="6"><path d="${d === "in" ? "M260 20 L218 60" : "M218 60 L260 20"}" marker-end="url(#ah)"/></g>` : ""}
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <text x="300" y="${y}" fill="#f6dbe2" font-size="14" font-family="Lexend">${d === "in" ? T(L("udara masuk", "air flows in")) : d === "out" ? T(L("udara keluar", "air flows out")) : T(L("aliran netto nol", "zero net flow"))}</text>
+      <text x="20" y="290" fill="#d9b3bc" font-size="12" font-family="Lexend">P atm = 0 · P alv = ${fmt(v.palv)} cmH₂O</text></svg>`;
+  }
+  if (sim === "SIM02") {
+    const r = v.r;
+    return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#12050a"/>
+      <g transform="translate(110,140)"><circle r="80" fill="#a52a3f"/><circle r="50" fill="#12050a"/><text y="118" text-anchor="middle" fill="#d9b3bc" font-size="13" font-family="Lexend">baseline r₀</text></g>
+      <g transform="translate(290,140)"><circle r="80" fill="#a52a3f"/><circle r="${Math.max(6, 50 * r)}" fill="#12050a" stroke="#7cd4ff" stroke-width="2"/><text y="118" text-anchor="middle" fill="#9fdcff" font-size="13" font-family="Lexend">r = ${fmt(r)} r₀</text></g></svg>`;
+  }
+  if (sim === "SIM04") return diagram("hb", T, { bound: Math.max(0, Math.min(4, Math.round(4 * Math.min(1, res.main) * 0.999 + 0.0001))) }).replace('class="dgm"', 'class="dgm" style="margin:0;height:300px"');
+  return `<canvas id="labcv" width="800" height="600"></canvas>`;
+}
+function labAnim() {
+  const cv = $("#labcv"); if (!cv || R.screen !== "lab") return;
+  const x = cv.getContext("2d"), W = cv.width, H = cv.height, tok = (R.labTok = (R.labTok || 0) + 1);
+  const parts = (R.labParts ||= Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H })));
+  const step = () => {
+    if (tok !== R.labTok || !cv.isConnected || R.screen !== "lab") return;
+    const v = R.labIn, J = validate("SIM03", v) ? (v.A * v.dP) / v.T : 0, mid = H / 2, th = 16 * v.T, win = W * 0.3 * v.A;
+    x.fillStyle = "#12050a"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#1c2a3a"; x.fillRect(0, 0, W, mid - th); x.fillStyle = "#5a0a18"; x.fillRect(0, mid + th, W, H);
+    x.fillStyle = "#3a0a14"; x.fillRect(0, mid - th, W, th * 2);
+    x.fillStyle = "#f2b9c4"; x.fillRect(W / 2 - win / 2, mid - th, win, th * 0.66); x.fillStyle = "#ffc65a"; x.fillRect(W / 2 - win / 2, mid - th * 0.33, win, th * 0.66); x.fillStyle = "#d8566c"; x.fillRect(W / 2 - win / 2, mid + th * 0.33, win, th * 0.67);
+    for (const p of parts) {
+      p.x += (Math.random() - 0.5) * 6; p.y += (Math.random() - 0.5) * 6 + (S.reduced ? 0 : J * 1.6);
+      const inWin = Math.abs(p.x - W / 2) < win / 2;
+      if (!inWin && Math.abs(p.y - mid) < th + 4) p.y += p.y < mid ? -8 : 8;
+      if (p.y < 0) p.y = H - 2; if (p.y > H) p.y = 2; if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      x.fillStyle = "#7cd4ff"; x.beginPath(); x.arc(p.x, p.y, 4, 0, 7); x.fill();
+    }
+    x.font = "600 26px Lexend"; x.fillStyle = "#f6dbe2"; x.fillText(T(L("alveolus", "alveolus")), 20, 40); x.fillText(T(L("darah", "blood")), 20, H - 20);
+    if (J !== 0) { x.strokeStyle = "#7cd4ff"; x.fillStyle = "#7cd4ff"; x.lineWidth = 8; const y0 = J > 0 ? 90 : H - 90, y1 = J > 0 ? H - 90 : 90; x.beginPath(); x.moveTo(W - 80, y0); x.lineTo(W - 80, y1); x.stroke(); x.beginPath(); x.moveTo(W - 100, y1 - 26 * Math.sign(J)); x.lineTo(W - 60, y1 - 26 * Math.sign(J)); x.lineTo(W - 80, y1); x.fill(); x.fillText("O₂ " + T(L("netto", "net")), W - 210, y0 + (J > 0 ? -30 : 50)); }
+    if (!S.reduced) requestAnimationFrame(step);
+  };
+  step();
+}
+function renderLab() {
+  const sim = R.labSim, cfg = SIMS[sim], v = R.labIn;
+  const ok = validate(sim, v), res = ok ? compute(sim, v) : null, base = compute(sim, Object.fromEntries(cfg.inputs.map((i) => [i.k, i.v])));
+  const runs = S.runs.filter((r) => r.sim === sim);
+  const hypOpts = sim === "SIM01" ? [["in", L("masuk", "in")], ["out", L("keluar", "out")], ["none", L("nol", "zero")]] : [["up", X.up], ["down", X.down], ["same", X.same]];
+  const maxAbs = Math.max(1, ...runs.map((r) => Math.abs(r.main)), Math.abs(base.main));
+  $("#lab").innerHTML = shell("lab", `${R.ret ? `<button class="btn pri sm" id="retB">↩ ${T(UI.returnAdv)}</button>` : ""}
+    <span class="chip c">${T(X.nav.lab)}</span><h1 class="ptitle">${esc(T(cfg.name))}</h1><p class="muted">${T(X.labSub)}</p>
+    <div class="tabs">${Object.keys(SIMS).map((k) => `<button data-sim="${k}" aria-pressed="${k === sim}">${esc(T(SIMS[k].name))}</button>`).join("")}</div>
+    <div class="grid2">
+      <div class="card"><p class="q" style="margin-top:0">${esc(T(cfg.q))}</p>
+        <div class="seg" style="margin-bottom:8px"><button data-mode="guided" aria-pressed="${R.labMode === "guided"}">${T(X.guided)}</button><button data-mode="free" aria-pressed="${R.labMode === "free"}">${T(X.free)}</button></div>
+        ${cfg.inputs.map((i) => `<div class="slider"><label for="in-${i.k}"><span>${esc(T(i.l))}</span><b>${fmt(v[i.k])}</b></label><div class="pair"><input id="in-${i.k}" type="range" min="${i.min}" max="${i.max}" step="${i.step}" value="${v[i.k]}" data-in="${i.k}"><input type="number" step="${i.step}" value="${v[i.k]}" data-num-in="${i.k}" aria-label="${esc(T(i.l))}"></div></div>`).join("")}
+        <div class="err" role="alert">${esc(R.labErr || "")}</div>
+        ${R.labMode === "guided" ? `<p style="margin:10px 0 6px">${T(X.hyp)}</p><div class="seg">${hypOpts.map(([k, t]) => `<button data-hyp="${k}" aria-pressed="${R.hyp === k}">${T(t)}</button>`).join("")}</div>` : ""}
+        <div class="row" style="margin-top:14px"><button class="btn pri" id="runB" ${ok && (R.labMode === "free" || R.hyp) ? "" : "disabled"}>${T(X.run)}</button><button class="btn" id="baseB">${T(X.base)}</button></div>
+        <details style="margin-top:14px"><summary class="muted">${T(X.assumptions)}</summary><p class="dim">${esc(T(cfg.note))}</p></details>
+      </div>
+      <div class="card"><div class="vis">${ok ? labVisual(sim, v, res) : ""}</div>
+        <div class="res">${ok ? Object.entries(res.out).map(([k, n]) => `<div><span>${esc(k)}</span><b>${fmt(n)}</b><span class="dim">baseline ${fmt(base.out[k])}</span></div>`).join("") : `<div><span>${T(X.invalid)}</span></div>`}</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px"><div class="row spread"><h3>${T(X.runs)}</h3><div class="row"><button class="btn sm" id="csvB" ${runs.length ? "" : "disabled"}>${T(X.copyCsv)}</button><button class="btn sm" id="clrB" ${runs.length ? "" : "disabled"}>${T(X.clear)}</button></div></div>
+      ${runs.length ? `<div style="display:grid;gap:8px;margin:12px 0"><div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">baseline</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(base.main) / maxAbs) * 100}%;background:#a07f88"></i></div><b style="width:60px;text-align:right">${fmt(base.main)}</b></div>${runs.slice(-8).map((r, i) => `<div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">run ${runs.length - Math.min(8, runs.length) + i + 1}</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(r.main) / maxAbs) * 100}%;${r.main < 0 ? "background:linear-gradient(90deg,#ffc65a,#ffe2a8)" : ""}"></i></div><b style="width:60px;text-align:right">${fmt(r.main)}</b></div>`).join("")}</div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>${T(L("Input", "Inputs"))}</th><th>${T(L("Output", "Outputs"))}</th><th>${T(L("Hipotesis", "Hypothesis"))}</th><th>${T(L("Skenario", "Scenario"))}</th></tr></thead><tbody>
+      ${runs.map((r, i) => `<tr><td>${i + 1}</td><td>${Object.entries(r.inputs).map(([k, n]) => `${esc(k)}=${fmt(n)}`).join(", ")}</td><td>${Object.entries(r.outputs).map(([k, n]) => `${esc(k)}=${fmt(n)}`).join(", ")}</td><td>${r.hyp ? `<span class="st ${r.hypOk ? "understood" : "needs_review"}">${T(r.hypOk ? X.hypOk : X.hypNo)}</span>` : "—"}</td><td>${esc(r.scenario)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">${T(X.noRuns)}</p>`}
+    </div>`);
+  bindCommon($("#lab"));
+  $$("[data-sim]").forEach((b) => (b.onclick = () => { R.labSim = b.dataset.sim; resetLabInputs(); R.labParts = null; renderLab(); }));
+  $$("[data-mode]").forEach((b) => (b.onclick = () => { R.labMode = b.dataset.mode; renderLab(); }));
+  $$("[data-hyp]").forEach((b) => (b.onclick = () => { R.hyp = b.dataset.hyp; renderLab(); }));
+  $$("[data-in]").forEach((s) => (s.oninput = () => { R.labIn[s.dataset.in] = +s.value; R.labErr = ""; refreshLab(); }));
+  $$("[data-num-in]").forEach((s) => (s.onchange = () => { const k = s.dataset.numIn, n = parseFloat(String(s.value).replace(",", ".")); const i = cfg.inputs.find((x) => x.k === k); if (!Number.isFinite(n) || n < i.min || n > i.max || (k === "T" && n <= 0)) { R.labErr = T(X.invalid) + ` (${fmt(i.min)}–${fmt(i.max)})`; renderLab(); return; } R.labIn[k] = n; R.labErr = ""; refreshLab(); }));
+  $("#baseB").onclick = () => { resetLabInputs(); renderLab(); };
+  $("#runB").onclick = () => {
+    if (!validate(sim, R.labIn)) { R.labErr = T(X.invalid); renderLab(); return; }
+    const r = compute(sim, R.labIn); let hypOk = null;
+    if (R.labMode === "guided" && R.hyp) { if (sim === "SIM01") hypOk = r.dir === R.hyp; else { const d = r.main - base.main; hypOk = Math.abs(d) < 1e-9 ? R.hyp === "same" : d > 0 ? R.hyp === "up" : R.hyp === "down"; } }
+    S.runs.push({ id: uid(), sim, modelVersion: "0.1", inputs: { ...R.labIn }, outputs: r.out, main: r.main, hyp: R.labMode === "guided" ? R.hyp : null, hypOk, scenario: S.scenario, depth: S.depth, at: new Date().toISOString() });
+    save(); AU.sfx(hypOk === false ? "gentle" : "correct"); toast(hypOk == null ? T(L("Run tersimpan.", "Run saved.")) : T(hypOk ? X.hypOk : X.hypNo)); R.hyp = null; renderLab();
+  };
+  $("#csvB").onclick = async () => {
+    const rows = [["run", "model", "modelVersion", "inputs", "outputs", "hypothesis", "hypothesisMatch", "scenario", "depth", "time"], ...runs.map((r, i) => [i + 1, r.sim, r.modelVersion, Object.entries(r.inputs).map(([k, n]) => `${k}=${n}`).join(";"), Object.entries(r.outputs).map(([k, n]) => `${k}=${n}`).join(";"), r.hyp ?? "", r.hypOk ?? "", r.scenario, r.depth ?? "", r.at])];
+    const csv = rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    try { await navigator.clipboard.writeText(csv); toast(T(X.copied)); } catch { toast(T(X.copyFail)); }
+  };
+  $("#clrB").onclick = () => { S.runs = S.runs.filter((r) => r.sim !== sim); save(); renderLab(); };
+  const rb = $("#retB"); if (rb) rb.onclick = () => { const r = R.ret; enterZone(r.zone, r.beat); };
+  if (sim === "SIM03" && ok) labAnim();
+}
+function refreshLab() {
+  const sim = R.labSim, cfg = SIMS[sim], v = R.labIn, ok = validate(sim, v);
+  const res = ok ? compute(sim, v) : null, base = compute(sim, Object.fromEntries(cfg.inputs.map((i) => [i.k, i.v])));
+  for (const i of cfg.inputs) { const rg = $("#in-" + i.k); if (rg && rg !== document.activeElement) rg.value = v[i.k]; const lb = rg?.closest(".slider")?.querySelector("label b"); if (lb) lb.textContent = fmt(v[i.k]); const nm = $(`[data-num-in="${i.k}"]`); if (nm && nm !== document.activeElement) nm.value = v[i.k]; }
+  const vis = $("#lab .vis");
+  if (vis && !(sim === "SIM03" && $("#labcv"))) vis.innerHTML = ok ? labVisual(sim, v, res) : "";
+  if (sim === "SIM03" && ok && !$("#labcv")) { vis.innerHTML = labVisual(sim, v, res); labAnim(); }
+  const r = $("#lab .res"); if (r) r.innerHTML = ok ? Object.entries(res.out).map(([k, n]) => `<div><span>${esc(k)}</span><b>${fmt(n)}</b><span class="dim">baseline ${fmt(base.out[k])}</span></div>`).join("") : `<div><span>${T(X.invalid)}</span></div>`;
+  const e = $("#lab .err"); if (e) e.textContent = R.labErr || "";
+  const rb = $("#runB"); if (rb) rb.disabled = !(ok && (R.labMode === "free" || R.hyp));
+}
+
+// ---------- review ----------
+
+// ---------- atlas ----------
+function openAtlas(zi, hsId) {
+  if (R.screen === "hud") R.ret = { zone: R.zi, beat: R.beat };
+  R.run++; R.dialog = null; closeModal(); AU.stopVoice();
+  R.atlasZ = zi ?? 0; R.atlasS = 0.3;
+  show("atlas"); renderAtlas();
+  world?.setStyle(depthLevel()); world?.loadZone(ZONES[R.atlasZ].id, { mode: "atlas", s: R.atlasS, scenario: S.scenario });
+  if (hsId) { const Z = ZONES[R.atlasZ], H = Z.hotspots.find((h) => h.id === hsId); if (H) setTimeout(() => openHotspot(Z, H), 200); }
+}
+function renderAtlas() {
+  const Z = ZONES[R.atlasZ];
+  $("#atlas").innerHTML = shell("atlas", `<div class="row spread"><div><span class="chip l">${T(X.nav.atlas)}</span><h1 class="ptitle">${esc(Z.id)} · ${esc(T(Z.name))}</h1><p class="muted" style="margin:0 0 12px">${T(X.atlasSub)}</p></div><div class="row"><button class="btn soft" id="studyA">${I("book", 18)} ${T(X.study)}</button>${R.ret ? `<button class="btn pri" id="retB">↩ ${T(UI.returnAdv)}</button>` : ""}</div></div>
+    <div class="alay"><div class="card zl" style="padding:8px">${ZONES.map((z, i) => `<button data-az="${i}" aria-pressed="${i === R.atlasZ}"><span class="zid" style="background:${ZCOL[i]}">${z.id}</span><span><b>${esc(T(z.name))}</b><small>${esc(T(z.title))}</small></span></button>`).join("")}</div>
+      <div id="atlasStage"><div id="ahs"></div><div class="scrub glass"><div class="slider"><label for="ascrub"><span>${T(X.position)}</span><b>${Math.round(R.atlasS * 100)}%</b></label><input id="ascrub" type="range" min="0.02" max="0.98" step="0.01" value="${R.atlasS}"></div><div class="dim">${T(X.dragAtlas)}</div></div></div></div>`);
+  bindCommon($("#atlas"));
+  mountCanvas($("#atlasStage"));
+  $$("[data-az]").forEach((b) => (b.onclick = () => { R.atlasZ = +b.dataset.az; R.atlasS = 0.3; AU.sfx("click"); closePanel(); renderAtlas(); world?.loadZone(ZONES[R.atlasZ].id, { mode: "atlas", s: R.atlasS, scenario: S.scenario }); R.hsEls.clear(); }));
+  $("#ascrub").oninput = (e) => { R.atlasS = +e.target.value; world?.travelTo(R.atlasS, 0); e.target.previousElementSibling.querySelector("b").textContent = Math.round(R.atlasS * 100) + "%"; };
+  const rb = $("#retB"); if (rb) rb.onclick = () => { const r = R.ret; enterZone(r.zone, r.beat); };
+  R.hsEls.clear();
+  $("#studyA").onclick = () => openStudy(Z);
+}
+
+// ---------- review ----------
+function renderReview() {
+  const due = ZONES.filter((z) => ["deferred", "needs_review"].includes(S.missions[z.id]?.assess));
+  const row = (z) => { const m = S.missions[z.id] || {}; const ev = m.evidence || "none"; return `<tr><td><b>${z.id}</b></td><td>${esc(z.code)} · ${esc(T(z.title))}</td><td><span class="st ${ev}">${T(X[ev === "deferred" ? "deferredS" : ev] || X.none)}</span></td><td><button class="btn sm ${["deferred", "needs_review"].includes(m.assess) ? "pri" : ""}" data-rv="${z.id}">${T(X.doIt)}</button></td></tr>`; };
+  $("#review").innerHTML = shell("review", `<span class="chip m">${T(X.nav.review)}</span><h1 class="ptitle">${T(UI.review)}</h1><p class="muted">${T(X.reviewSub)}</p>
+    <div class="row" style="margin:10px 0 18px"><span class="chip">${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</b></span><button class="btn sm" id="rvDepth">✎ ${T(UI.depth)}</button></div>
+    <div class="card"><h3>${due.length ? T(L(`${due.length} misi perlu perhatian`, `${due.length} missions need attention`)) : T(X.nothingDue)}</h3>
+    ${due.length ? `<div class="scroll"><table><thead><tr><th>${T(X.zone)}</th><th>${T(UI.mission)}</th><th>Status</th><th></th></tr></thead><tbody>${due.map(row).join("")}</tbody></table></div>` : ""}</div>
+    <div class="card" style="margin-top:18px"><h3>${T(X.challenge)}</h3><p class="dim">${T(L("Semua misi chapter pada kedalaman yang dipilih. Opsi diacak dengan ID tetap.", "Every chapter mission at your chosen depth. Options are shuffled with fixed IDs."))}</p>
+    <div class="scroll"><table><thead><tr><th>${T(X.zone)}</th><th>${T(UI.mission)}</th><th>${T(L("Bukti terakhir", "Latest evidence"))}</th><th></th></tr></thead><tbody>${ZONES.map(row).join("")}</tbody></table></div></div>`);
+  bindCommon($("#review"));
+  $("#rvDepth").onclick = async () => { await pickDepth(false); renderReview(); };
+  $$("[data-rv]").forEach((b) => (b.onclick = async () => { if (!S.depth) { const d = await pickDepth(true); if (!d) return; } const z = ZONES.find((x) => x.id === b.dataset.rv); await openMission(z, { ctx: "review" }); renderReview(); }));
+}
+
+// ---------- progress & journal ----------
+function conceptStatus() {
+  const out = [];
+  for (const z of ZONES) for (const c of z.concepts) {
+    const ev = S.evidence.filter((e) => e.conceptIds.includes(c));
+    let s = "none";
+    if (Object.keys(S.discoveries).some((k) => k.startsWith(z.id + ":"))) s = "exposure";
+    if (ev.length) s = "developing";
+    if (ev.some((e) => e.kind === "independent")) s = "understood";
+    out.push({ c, z, s, n: ev.length });
+  }
+  return out;
+}
+function fourDims() {
+  const totalHs = ZONES.reduce((a, z) => a + z.hotspots.length, 0), disc = Object.keys(S.discoveries).length, done = S.adv.completed.length;
+  const evCount = (k) => ZONES.filter((z) => S.missions[z.id]?.evidence === k).length;
+  return `<div class="grid4">
+    <div class="card" style="background:var(--tT)"><span class="dim">${T(X.dimStory)}</span><div class="big">${done}<small class="dim" style="font-size:16px">/${ZONES.length}</small></div><div class="bar" style="margin-top:10px"><i style="width:${(done / ZONES.length) * 100}%"></i></div></div>
+    <div class="card" style="background:var(--tM)"><span class="dim">${T(X.dimEvidence)}</span><div class="big">${evCount("independent")}</div><div class="dim">${T(X.independent)} · ${evCount("assisted")} ${T(X.assisted)} · ${evCount("needs_review")} ${T(X.needs_review)} · ${evCount("deferred")} ${T(X.deferredS)}</div></div>
+    <div class="card" style="background:var(--tL)"><span class="dim">${T(X.dimDisc)}</span><div class="big">${disc}<small class="dim" style="font-size:16px">/${totalHs}</small></div><div class="bar" style="margin-top:10px"><i style="width:${(disc / totalHs) * 100}%"></i></div></div>
+    <div class="card" style="background:var(--tY)"><span class="dim">${T(X.dimExp)}</span><div class="big">${S.runs.length}</div><div class="dim">run · SIM-01–04</div></div></div>`;
+}
+function renderProgress() {
+  const cs = conceptStatus(), totalHs = ZONES.reduce((a, z) => a + z.hotspots.length, 0), disc = Object.keys(S.discoveries).length, done = S.adv.completed.length;
+  $("#progress").innerHTML = shell("progress", `<span class="chip y">${T(X.guest)}</span><div class="row spread" style="align-items:flex-end"><div><h1 class="ptitle">${T(X.nav.progress)}</h1><p class="muted">${T(X.progSub)}</p></div><button class="btn danger" id="wipeB">${I("trash", 18)} ${T(X.wipeJ)}</button></div>
+    ${fourDims()}
+    <div class="grid2" style="margin-top:18px">
+      <div class="card"><h3>${T(X.mastery)}</h3><p class="dim">${T(X.masteryNote)}</p><div class="scroll"><table><thead><tr><th>${T(X.concepts)}</th><th>${T(X.zone)}</th><th>Status</th></tr></thead><tbody>
+        ${cs.map((r) => `<tr><td><code>${esc(r.c)}</code></td><td>${r.z.id}</td><td><span class="st ${r.s}">${T(X[r.s] || X.none)}</span></td></tr>`).join("")}</tbody></table></div></div>
+      <div class="card"><h3>${T(X.journal)}</h3>${ZONES.map((z) => { const hs = z.hotspots.filter((h) => S.discoveries[z.id + ":" + h.id]); return `<details><summary><b>${z.id}</b> ${esc(T(z.name))} <span class="dim">${hs.length}/${z.hotspots.length}</span></summary>${hs.map((h) => `<p style="margin:6px 0"><b>${esc(T(h.t))}</b> — <span class="muted">${esc(T(h.b))}</span></p>`).join("") || `<p class="dim">${T(L("Belum ditemukan. Buka titik bercahaya di Petualangan atau Atlas.", "Not found yet. Open glowing points in the Adventure or Atlas."))}</p>`}
+          <label class="dim" for="note-${z.id}">${T(X.notes)}</label><textarea id="note-${z.id}" data-note="${z.id}" rows="2">${esc(S.notes[z.id] || "")}</textarea></details>`; }).join("")}</div>
+    </div>
+    <div class="card" style="margin-top:18px"><div class="row spread"><h3>${T(X.history)}</h3><button class="btn sm" id="sumB">${T(X.copySum)}</button></div>
+      ${S.evidence.length ? `<div class="scroll"><table><thead><tr><th>${T(L("Waktu", "Time"))}</th><th>${T(UI.mission)}</th><th>${T(L("Butir", "Item"))}</th><th>${T(UI.depth)}</th><th>H</th><th>Status</th></tr></thead><tbody>${S.evidence.slice(-30).reverse().map((e) => `<tr><td class="n">${new Date(e.timestamp).toLocaleString(S.lang === "id" ? "id-ID" : "en-GB", { dateStyle: "short", timeStyle: "short" })}</td><td>${esc(e.missionId)}</td><td>${esc(e.itemId)}</td><td>${esc(e.depth)}</td><td class="n">${e.hintLevel}</td><td><span class="st ${e.kind}">${T(X[e.kind === "deferred" ? "deferredS" : e.kind])}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">${T(L("Belum ada jawaban tercatat.", "No answers recorded yet."))}</p>`}
+      <p class="dim">${T(X.privacy)}</p></div>`);
+  bindCommon($("#progress"));
+  $$("[data-note]").forEach((t) => (t.oninput = () => { S.notes[t.dataset.note] = t.value; save(); }));
+  $("#wipeB").onclick = () => openWipe();
+  $("#sumB").onclick = async () => {
+    const txt = [`PhysioVerse · ${T(UI.chapter)}`, `${T(X.dimStory)}: ${done}/${ZONES.length}`, `${T(X.dimDisc)}: ${disc}/${totalHs}`, `${T(X.dimExp)}: ${S.runs.length}`, ...ZONES.map((z) => `${z.code}: ${T(X[(S.missions[z.id]?.evidence === "deferred" ? "deferredS" : S.missions[z.id]?.evidence) || "none"])}`)].join("\n");
+    try { await navigator.clipboard.writeText(txt); toast(T(X.copied)); } catch { toast(T(X.copyFail)); }
+  };
+}
+function renderRecap() {
+  const deferred = ZONES.filter((z) => ["deferred", "needs_review"].includes(S.missions[z.id]?.assess));
+  $("#recap").innerHTML = shell("progress", `<div class="row" style="gap:16px"><div class="pt" style="background-position:66.666% 0;width:84px;height:84px"></div><div><span class="chip t">Chapter 01 · ${T(UI.chapter)}</span><h1 class="ptitle">${T(X.recapT)}</h1></div></div>
+    <p class="muted">${T(X.recapSub)}</p>${fourDims()}
+    <div class="card" style="margin-top:18px"><h3>${T(L("Misi ditunda / perlu review", "Deferred / needs-review missions"))}</h3>${deferred.length ? `<div class="row">${deferred.map((z) => `<span class="st ${S.missions[z.id].assess}">${z.code} · ${esc(T(z.title))}</span>`).join("")}</div>` : `<p class="muted">${T(L("Tidak ada. Tetap boleh mengulang tantangan untuk bukti tambahan.", "None. You can still retake the challenge for extra evidence."))}</p>`}</div>
+    <div class="row" style="margin-top:18px"><button class="btn pri" data-go="review">${T(UI.review)}</button><button class="btn" data-go="atlas">${T(X.exploreAgain)}</button><button class="btn" id="againB">${T(X.playAgain)}</button><button class="btn" data-go="home">${T(UI.home)}</button><button class="btn" disabled>${T(L("Peredaran darah · segera", "Circulation · soon"))}</button></div>`);
+  bindCommon($("#recap"));
+  $("#againB").onclick = () => { S.adv = { started: true, zone: 0, beat: 0, completed: S.adv.completed, done: false }; save(); enterZone(0, 0); };
+}
+
+// ---------- voice script (for generating ElevenLabs recordings) ----------
+function voiceScript() {
+  const rows = [["audio_id", "dialog_id", "depth", "lang", "speaker", "voice_note", "text", "file_name"]];
+  const add = (id, sp0, t0) => { for (const dk of ["F", "I", "A"]) for (const lg of ["id", "en"]) { const d = LIB[id], sp = d?.sp || sp0, tx = d?.t?.[dk] || t0, aid = `${id}_${dk.toLowerCase()}`; rows.push([aid, id, dk, lg, sp, VOICES[sp]?.[lg] || "", tx[lg], `audio/${lg}/${aid}.mp3`]); } };
+  CINEMATIC.forEach((c) => add(c.id.toLowerCase().replace("-", ""), c.sp, c.t));
+  SCENARIOS.forEach((s) => add("scn_" + s.id, "narrator", s.line));
+  ZONES.forEach((z) => z.beats.forEach((b, i) => add(`${z.id.toLowerCase()}_b${i}`, b.sp, b.t)));
+  ENDING.forEach((e) => add(e.id.toLowerCase().replace("-", ""), e.sp, e.t));
+  Object.entries(FACTS).forEach(([k, arr]) => arr.forEach((t, i) => add(`fact_${k.toLowerCase()}_${i}`, "oxy", t)));
+  Object.entries(REACT).forEach(([k, arr]) => arr.forEach((t, i) => add(`react_${k}_${i}`, "oxy", t)));
+  return rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+}
+window.__voiceScript = voiceScript;
+
+// ---------- delete progress ----------
+function wipeJourney() { const d = defaults(); S.adv = d.adv; S.missions = {}; S.evidence = []; S.discoveries = {}; S.cinematicSeen = false; save(); }
+function wipeAll() { try { localStorage.removeItem(KEY); } catch {} const keep = { lang: S.lang, theme: S.theme, themeSet: S.themeSet }; S = Object.assign(defaults(), keep); save(); }
+function openWipe(back) {
+  world?.setActive(false); AU.stopVoice();
+  let pick = null;
+  const after = () => { closeModal(); applyPrefs(); goHome(); };
+  R.modalDismiss = () => { closeModal(); if (back) back(); else if (R.screen === "hud") world?.setActive(true); };
+  R.modalBind = () => {
+    const d = $("#dlg");
+    $$("[data-wipe]", d).forEach((b) => (b.onclick = () => { pick = b.dataset.wipe; R.modalRender(); $("[data-no]", d)?.focus(); }));
+    const y = $("[data-yes]", d); if (y) y.onclick = () => { if (pick === "all") { wipeAll(); after(); toast(T(X.wipedA)); } else { wipeJourney(); after(); toast(T(X.wipedJ)); } AU.sfx("whoosh"); };
+    const n = $("[data-no]", d); if (n) n.onclick = () => { pick = null; R.modalRender(); };
+    $("[data-x]", d).onclick = R.modalDismiss;
+  };
+  openModal(() => `<h2>${I("trash", 22)} ${T(X.wipeT)}</h2><p class="muted">${T(X.wipeSub)}</p>
+    ${pick ? `<div class="wipeSure" role="alert"><b>${T(pick === "all" ? X.wipeSureA : X.wipeSureJ)}</b><div class="row" style="margin-top:12px"><button class="btn danger" data-yes>${I("trash", 18)} ${T(X.yesDel)}</button><button class="btn" data-no>${T(X.cancel)}</button></div></div>`
+      : `<div class="cards"><button class="pick wipeJ" data-wipe="journey"><b>${I("map", 20)} ${T(X.wipeJ)}</b><span>${T(X.wipeJd)}</span></button><button class="pick wipeA" data-wipe="all"><b>${I("trash", 20)} ${T(X.wipeA)}</b><span>${T(X.wipeAd)}</span></button></div>`}
+    <div class="row spread" style="margin-top:14px"><span></span><button class="btn pri" data-x>${T(UI.close)}</button></div>`);
+}
+
+// ---------- settings ----------
+function openSettings() {
+  const wasHud = R.screen === "hud";
+  R.modalDismiss = () => { closeModal(); if (wasHud) world?.setActive(true); };
+  R.modalBind = () => {
+    const d = $("#dlg");
+    $$("[data-q]", d).forEach((b) => (b.onclick = () => { S.quality = b.dataset.q; save(); world?.setQuality(S.quality); if (world?.zone && R.screen !== "hud") world.loadZone(world.zone.id, { mode: world.mode, s: world.s, scenario: S.scenario }); R.modalRender(); }));
+    $$("[data-th]", d).forEach((b) => (b.onclick = () => { S.theme = b.dataset.th; S.themeSet = true; save(); applyPrefs(); rerender(); }));
+    $$("[data-rm]", d).forEach((b) => (b.onclick = () => { S.reduced = b.dataset.rm === "1"; save(); applyPrefs(); R.modalRender(); }));
+    $$("[data-tg]", d).forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.tg.split(":"); S[k] = v === "1"; save(); AU.unlock(); AU.applyVolumes(); if (k === "voice" && !S[k]) AU.stopVoice(); if (k === "music") AU.music(S.music ? AU.musicTrack || "home" : null); R.modalRender(); }));
+    $$("[data-vol]", d).forEach((r) => (r.oninput = () => { S[r.dataset.vol] = +r.value; save(); AU.applyVolumes(); }));
+    $("[data-dp]", d).onclick = async () => { closeModal(); await pickDepth(false); openSettings(); };
+    $("[data-name]", d).onchange = (e) => { S.name = e.target.value.trim().slice(0, 24); save(); };
+    $("[data-script]", d).onclick = async () => { try { await navigator.clipboard.writeText(voiceScript()); toast(T(X.copied)); } catch { toast(T(X.copyFail)); } };
+    $("[data-testv]", d).onclick = () => { AU.unlock(); AU.speak("z00_b0", T(ZONES[0].beats[0].t), "oxy"); };
+    $("[data-reset]", d).onclick = () => { closeModal(); openWipe(() => openSettings()); };
+    $("[data-x]", d).onclick = R.modalDismiss;
+  };
+  const seg = (attr, cur, opts) => `<div class="seg">${opts.map(([v, t]) => `<button data-${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${T(t)}</button>`).join("")}</div>`;
+  const tg = (k) => seg("tg", `${k}:${S[k] ? 1 : 0}`, [[`${k}:1`, X.on], [`${k}:0`, X.off]]);
+  openModal(() => `<h2>${T(X.setT)}</h2>
+    <div style="display:grid;gap:14px;margin:16px 0">
+      <div class="row spread"><label for="nm">${T(X.name)}</label><input id="nm" data-name value="${esc(S.name)}" placeholder="${T(X.explorer)}" style="max-width:220px;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px"></div>
+      <div class="row spread"><span>${T(UI.lang)}</span>${langSeg()}</div>
+      <div class="row spread"><span>${T(X.theme)}</span>${seg("th", S.theme, [["light", X.light], ["dark", X.dark]])}</div>
+      <div class="row spread"><span>${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</b> <span class="dim">(${T(X.depthLook[depthLevel()])})</span></span><button class="btn sm" data-dp>✎</button></div>
+      <div class="row spread"><span>${T(X.motion)}</span>${seg("rm", S.reduced ? 1 : 0, [[1, X.on], [0, X.off]])}</div>
+      <div class="row spread"><span>${T(X.quality)}</span>${seg("q", S.quality, [["low", X.low], ["med", X.med], ["high", X.high]])}</div>
+      <div class="card" style="box-shadow:none;display:grid;gap:10px">
+        <div class="vol"><span>${I("vol", 18)} ${T(X.music)}</span>${tg("music")}<input type="range" min="0" max="1" step="0.05" value="${S.musicVol}" data-vol="musicVol" aria-label="${T(X.music)}"></div>
+        <div class="vol"><span>${T(X.voice)}</span>${tg("voice")}<input type="range" min="0" max="1" step="0.05" value="${S.voiceVol}" data-vol="voiceVol" aria-label="${T(X.voice)}"></div>
+        <div class="row spread"><span>${T(X.sfx)}</span>${tg("sfx")}</div>
+        <p class="dim" style="margin:0">${T(X.voiceSrc)}: <b>${T(AU.hasVoiceFiles(S.lang) ? X.voiceEL : X.voiceTTS)}</b></p>
+        <div class="row"><button class="btn sm" data-testv>${I("vol", 18)} ${T(L("Tes suara", "Test voice"))}</button><button class="btn sm soft" data-script>${T(X.scriptCopy)}</button></div>
+      </div>
+    </div>
+    <p class="dim">${T(X.privacy)} ${T(L("Subtitle selalu tampil; audio bukan satu-satunya sumber informasi.", "Subtitles always show; audio is never the only source of information."))}</p>
+    <div class="row spread" style="margin-top:12px"><button class="btn sm danger" data-reset>${I("trash", 16)} ${T(X.resetP)}</button><button class="btn pri" data-x>${T(UI.close)}</button></div>`);
+}
+
+// ---------- input ----------
+let drag = null;
+const stageTarget = (t) => t && (t.id === "scene" || t.id === "hs" || t.id === "ahs" || t.id === "hud" || t.id === "labels" || t.id === "heroStage" || t.id === "atlasStage");
+addEventListener("pointerdown", (e) => {
+  AU.unlock(); R.lastAct = Date.now();
+  if (!world || !stageTarget(e.target)) return;
+  if ((R.screen === "hud" || R.screen === "home") && world.hitOxy(e.clientX, e.clientY)) { tapOxy(); return; }
+  drag = { x: e.clientX, y: e.clientY }; world.look.dragging = true;
+});
+addEventListener("pointermove", (e) => {
+  if (!world) return;
+  if (drag) { world.drag(e.clientX - drag.x, e.clientY - drag.y); drag = { x: e.clientX, y: e.clientY }; }
+  if (R.screen === "hud" || R.screen === "home") {
+    const p = world.oxyScreen(), r = world.canvas.getBoundingClientRect();
+    world.lookToward((e.clientX - r.left - p.x) / 320, -(e.clientY - r.top - p.y) / 260);
+    world.canvas.style.cursor = stageTarget(e.target) && world.hitOxy(e.clientX, e.clientY) ? "pointer" : "";
+  }
+});
+addEventListener("pointerup", () => { drag = null; if (world) world.look.dragging = false; });
+addEventListener("keydown", (e) => {
+  AU.unlock(); R.lastAct = Date.now();
+  if ($("#modal").classList.contains("on")) { if (e.key === "Escape" && R.modalDismiss) R.modalDismiss(); return; }
+  if (R.screen !== "hud") return;
+  if (e.key === "Escape") { if ($("#panel")?.classList.contains("on") && !R.mission) closePanel(); else if (!R.mission) openPause(); return; }
+  const tag = (e.target.tagName || "").toLowerCase();
+  if ((e.key === "Enter" || e.key === " ") && R.dialog && !R.mission && !["input", "textarea", "select", "button"].includes(tag)) { e.preventDefault(); advanceDialog(); }
+  if (e.key.toLowerCase() === "o" && !["input", "textarea"].includes(tag)) tapOxy();
+});
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "atlas" && R.screen !== "atlas") openAtlas(0); else if (h === "lab" && R.screen !== "lab") openLab(); else if (h === "review" && R.screen !== "review") go("review"); else if (h === "progress" && R.screen !== "progress") go("progress"); });
+new MutationObserver(() => { const v = document.documentElement.getAttribute("data-theme"); if ((v === "dark" || v === "light") && v !== S.theme && !S.themeSet) { S.theme = v; applyPrefs(); rerender(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+// ---------- boot ----------
+(async function boot() {
+  applyPrefs();
+  $("#ldmsg").textContent = T(X.loadOxy);
+  await AU.init();
+  try {
+    const mod = await import("./world.js");
+    world = new mod.World($("#scene"));
+    world.setQuality(S.quality); world.reduced = !!S.reduced; world.setTheme(S.theme); world.setStyle(depthLevel());
+    await world.init("assets/oxy.gltf.json");
+    $("#ldmsg").textContent = T(X.loadWorld);
+    await sleep(30);
+    window.__world = world;
+  } catch (err) { console.warn("3D unavailable", err); world = null; toast(T(X.noGL)); }
+  requestAnimationFrame(tick);
+  const h = location.hash.slice(1);
+  $("#loading").classList.remove("on");
+  if (h === "atlas") openAtlas(0); else if (h === "lab") openLab(); else if (h === "review") go("review"); else if (h === "progress") go("progress"); else goHome();
+  window.__app = { get world() { return world; }, S, R, go, enterZone, openMission, openLab, openAtlas, ZONES, tapOxy, AU };
+  window.READY = true;
+})();
+}
