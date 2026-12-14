@@ -144,14 +144,14 @@ function withRim(mat, color, power = 2.5, strength = 0.6) {
   mat.customProgramCacheKey = () => "rim" + power;
   return mat;
 }
-function tissueMat(key, { repeat = [3, 6], side = THREE.FrontSide, rim = "#ff5a6e", rimP = 2.6, rimS = 0.55, clear = 1, clearR = 0.16, sheen = 0.6, emissive = 0x000000, normalScale = 1.0, env = 1.0 } = {}) {
+function tissueMat(key, { repeat = [3, 6], side = THREE.FrontSide, rim = "#ff5a6e", rimP = 2.6, rimS = 0.55, clear = 1, clearR = 0.16, sheen = 0.6, emissive = 0x000000, normalScale = 1.0, env = 1.0, color = "#ffffff" } = {}) {
   const T = makeTissue(key);
   const clone = (t) => { const c = t.clone(); c.repeat.set(repeat[0], repeat[1]); c.needsUpdate = true; return c; };
   const m = new THREE.MeshPhysicalMaterial({
     map: clone(T.map), normalMap: clone(T.normalMap), roughnessMap: clone(T.roughnessMap), roughness: 1, metalness: 0,
     normalScale: new THREE.Vector2(normalScale, normalScale), clearcoat: clear, clearcoatRoughness: clearR,
     clearcoatNormalMap: clone(T.normalMap), clearcoatNormalScale: new THREE.Vector2(0.2, 0.2),
-    sheen, sheenRoughness: 0.45, sheenColor: new THREE.Color(STYLE === 0 ? "#ffe0e6" : "#ff8f9c"), side, emissive, envMapIntensity: env,
+    color: new THREE.Color(color), sheen, sheenRoughness: 0.45, sheenColor: new THREE.Color(STYLE === 0 ? "#ffe0e6" : "#ff8f9c"), side, emissive, envMapIntensity: env,
   });
   m.clearcoat *= STY().clear;
   return withRim(m, STYLE === 0 ? mixHex(rim, "#ffe4ea", 0.5) : rim, rimP, rimS * STY().rim);
@@ -489,6 +489,7 @@ export class World {
   }
   drag(dx, dy) { this.look.ty += dx * 0.005; this.look.tp += dy * 0.004; const lim = this.zone?.lookLimit || [0.7, 0.45]; this.look.ty = clamp(this.look.ty, -lim[0], lim[0]); this.look.tp = clamp(this.look.tp, -lim[1], lim[1]); }
   zoom(d) { this.look.dist = clamp(this.look.dist + d, -0.4, 0.8); }
+  resetView() { this.look.ty = 0; this.look.tp = 0; this.look.dist = 0; } // "reset orientation" (doc §19)
   setShot(name) { this.shot = name; }
   reveal(kind, on = true) { this.zone?.reveal?.(kind, on); }
   setParams(p) { this.zone?.setParams?.(p); }
@@ -557,7 +558,7 @@ function tunnelZone(world, cfg) {
   const len = curve.getLength();
   const radius = cfg.radius;
   const geo = tubeGeo(curve, { segs: cfg.segs || Math.min(900, Math.round(len * 11)), radial: Math.max(cfg.radial || 0, 96), radius, uRep: cfg.uRep || 5, vLen: len / (cfg.vScale || 2.4) });
-  const wall = new THREE.Mesh(geo, tissueMat(cfg.tex || "mucosa", { side: THREE.BackSide, repeat: [1, 1], rim: cfg.rim || "#ff4d63", rimP: 3.2, rimS: cfg.rimS ?? 0.16, normalScale: cfg.normalScale ?? 1.1 }));
+  const wall = new THREE.Mesh(geo, tissueMat(cfg.tex || "mucosa", { side: THREE.BackSide, repeat: [1, 1], rim: cfg.rim || "#ff4d63", rimP: 3.2, rimS: cfg.rimS ?? 0.16, normalScale: cfg.normalScale ?? 1.1, color: cfg.wallTint || "#ffffff", sheen: cfg.sheen ?? 0.6, clear: cfg.clear ?? 1 }));
   group.add(wall);
   // living walls: the lumen gently widens and narrows with breathing; the wet sheen glows a touch on each inhale
   const breathU = { value: 0 }, rimBase = wall.material.userData.rim.clone(), prevOBC = wall.material.onBeforeCompile;
@@ -738,7 +739,7 @@ const BUILDERS = {
       return r;
     };
     const z = tunnelZone(world, {
-      points: pts, tex: "mucosa", seed: 5, glow: "#ff8a70", fogColor: "#170306", fogD: 0.05, tint: "#30090f",
+      points: pts, tex: "mucosa", seed: 5, glow: "#ffc29a", rimLight: "#ffe0c8", wallTint: "#fff2ec", /* nasal cavity: warm, humid light */ fogColor: "#170306", fogD: 0.05, tint: "#30090f",
       radius: (t, a, P) => 2.7 + wob(t, a, P, 0.55) - con(t, a) - 0.6 * gauss(t - 0.04, 0.05) + 0.3 * Math.sin(a * 2) * gauss(t - 0.5, 0.3),
       hs: [["H01", 0.1, -0.6], ["H02", 0.36, Math.PI / 2], ["H03", 0.55, -2.2], ["H04", 0.96, 0.3]],
     });
@@ -762,7 +763,7 @@ const BUILDERS = {
   Z02(world) {
     const pts = [V3(0, 0, 0), V3(6, -0.4, 0.6), V3(11, -2.2, 0.4), V3(14, -6, 0), V3(15, -11, -0.6), V3(15.4, -17, -0.4), V3(15.8, -23, 0)];
     const z = tunnelZone(world, {
-      points: pts, tex: "mucosa", seed: 7, glow: "#ff9a7a", fogColor: "#160306", tint: "#2c0a14", camBack: 3.2,
+      points: pts, tex: "mucosa", seed: 7, glow: "#ffb48c", rimLight: "#ffd8b0", wallTint: "#fff0e6", /* pharynx: warm amber light from the mouth */ fogColor: "#160306", tint: "#2c0a14", camBack: 3.2,
       radius: (t, a, P) => 2.8 + wob(t, a, P, 0.5) + 1.1 * gauss(t - 0.4, 0.07) * Math.max(0, Math.cos(a)) + 0.9 * gauss(t - 0.82, 0.06) * Math.max(0, -Math.cos(a)),
       hs: [["H01", 0.1, 1.2], ["H02", 0.42, 0.1], ["H03", 0.66, 2.4], ["H04", 0.84, Math.PI]],
     });
@@ -780,7 +781,7 @@ const BUILDERS = {
     const pts = [V3(0, 0, 0), V3(5, -0.5, 0), V3(10, -0.9, 0.3), V3(16, -1, 0), V3(22, -0.8, -0.2), V3(28, -0.6, 0)];
     let foldOpen = 1;
     const z = tunnelZone(world, {
-      points: pts, tex: "mucosa", seed: 9, glow: "#ff7d7d", fogColor: "#130205", tint: "#260812", camBack: 3.0, oxyN: 0,
+      points: pts, tex: "mucosa", seed: 9, glow: "#ffd2cc", rimLight: "#e2e4ff", wallTint: "#fbeff0", /* larynx: pearly, cooler light on the vocal folds */ fogColor: "#130205", tint: "#260812", camBack: 3.0, oxyN: 0,
       radius: (t, a, P) => 2.3 + wob(t, a, P, 0.4) + 0.6 * gauss(t - 0.45, 0.05) - 0.9 * gauss(t - 0.55, 0.03) * Math.abs(Math.sin(a)) ** 0.6,
       hs: [["H01", 0.16, -0.2], ["H02", 0.53, 0.0], ["H03", 0.55, Math.PI / 2 + 0.2], ["H04", 0.8, -2.2]],
     });
@@ -807,7 +808,7 @@ const BUILDERS = {
     const ringP = (t, len) => { const x = (t * len) / 1.15; const f = x - Math.floor(x); return smooth(0.0, 0.25, f) * (1 - smooth(0.55, 0.8, f)); };
     let len0 = 38.2;
     const z = tunnelZone(world, {
-      points: pts, tex: "airway", seed: 13, glow: "#ff7466", fogColor: "#120205", tint: "#260812", fogD: 0.045, radial: 72,
+      points: pts, tex: "airway", seed: 13, glow: "#ffe2c8", glowI: 26, rimLight: "#fff0dc", wallTint: "#fff6ee", clear: 0.6, /* trachea: paler cartilage-supported wall, drier sheen */ fogColor: "#120205", tint: "#260812", fogD: 0.045, radial: 72,
       radius: (t, a, P) => { const post = Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI))) < 0.75; return 2.4 + wob(t, a, P, 0.22) + (post ? -0.25 : 0.2 * ringP(t, len0)) - 0.4 * smooth(0.9, 1, t) * Math.abs(Math.sin(a)); },
       hs: [["H01", 0.14, 0.6], ["H02", 0.3, -1.2], ["H03", 0.47, Math.PI * 0.85], ["H04", 0.97, 0]],
     });
@@ -839,7 +840,7 @@ const BUILDERS = {
     const right = [V3(17, -1.4, 1.0), V3(24, -3.6, 3.6), V3(31, -5.6, 6.4), V3(38, -7, 9)];
     const left = [V3(13, -0.4, 0), V3(17, -0.6, -1.3), V3(25, -1.6, -5.2), V3(33, -2.4, -9)];
     const z = tunnelZone(world, {
-      points: [...trunk, ...right], tex: "airway", seed: 15, glow: "#ff6d63", fogColor: "#120205", tint: "#260812", fogD: 0.05, headI: 7, glowI: 26, rimI: 3,
+      points: [...trunk, ...right], tex: "airway", seed: 15, glow: "#dfeaff", rimLight: "#cfe3ff", wallTint: "#f8f2f6", clear: 0.7, /* bronchi: cooler light deeper in the chest */ fogColor: "#120205", tint: "#260812", fogD: 0.05, headI: 7, glowI: 20, rimI: 3,
       radius: (t, a, P) => (t < 0.3 ? 2.4 : 2.4 - 0.7 * smooth(0.3, 0.6, t)) + wob(t, a, P, 0.25) + 0.55 * gauss(t - 0.33, 0.05) * Math.max(0, -Math.sin(a)) - 0.25 * smooth(0.85, 1, t),
       hs: [["H01", 0.3, -Math.PI / 2], ["H02", 0.44, 1.2], ["H03", 0.72, 2.5], ["H04", 0.93, -0.8]],
     });
@@ -861,10 +862,10 @@ const BUILDERS = {
     const pts = [V3(0, 0, 0), V3(6, 0.5, 0.4), V3(12, 0.2, -0.3), V3(18, -0.4, 0.2), V3(24, -0.2, 0.6), V3(30, 0.3, 0)];
     const R = rng(33), pockets = []; for (let i = 0; i < 46; i++) pockets.push([0.62 + R() * 0.38, R() * 6.28, 0.25 + R() * 0.25]);
     const z = tunnelZone(world, {
-      points: pts, tex: "airway", seed: 17, glow: "#ff8a8a", fogColor: "#140306", tint: "#2a0a14", camBack: 2.6, oxyScale: 0.36, fogD: 0.06, headI: 2.2, glowI: 18, rimI: 1.5, exposure: 0.95,
+      points: pts, tex: "airway", seed: 17, glow: "#f1dcff", rimLight: "#e6d6ff", wallTint: "#ffe9e4", sheen: 0.35, clear: 0.5, /* bronchioles: smooth-muscle wall, matte, no cartilage */ fogColor: "#140306", tint: "#2a0a14", camBack: 2.6, oxyScale: 0.36, fogD: 0.06, headI: 2.2, glowI: 18, rimI: 1.5, exposure: 0.95,
       radius: (t, a, P) => {
         let r = (1.75 - 0.45 * t) * (t > 0.2 && t < 0.6 ? 1 - (1 - narrow) * smooth(0.2, 0.3, t) * (1 - smooth(0.5, 0.6, t)) : 1) + wob(t, a, P, 0.16);
-        r += 0.05 * Math.sin(a * 3 + t * 90); // smooth-muscle spiral bands
+        r += 0.09 * Math.sin(a * 3 + t * 90); // smooth-muscle spiral bands (visible, no cartilage rings)
         for (const [pt, pa, pr] of pockets) { const da = Math.atan2(Math.sin(a - pa), Math.cos(a - pa)); r += pr * 1.3 * Math.exp(-((t - pt) ** 2) / 0.0004 - (da * da) / 0.05); }
         return r;
       },

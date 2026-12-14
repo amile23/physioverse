@@ -144,8 +144,8 @@ export const ZONES = [
     concepts: ["resp.pharyngeal_route", "resp.air_food_path"],
     beats: [
       { sp: "oxy", ex: "curious", hs: "H01", t: L("Aku sampai di bagian yang terhubung dengan mulut juga.", "I’ve reached a passage connected to the mouth as well.") },
-      { sp: "narrator", ex: "neutral", hs: "H02", t: L("Faring memiliki bagian yang berperan dalam jalur udara, dan bagian yang juga dilalui makanan.", "Parts of the pharynx carry air, and other parts also carry food.") },
-      { sp: "oxy", ex: "curious", t: L("Apakah semua jalur menuju tempat yang sama?", "Do all these routes lead to the same place?") },
+      { sp: "oxy", ex: "curious", t: L("Wah, ada dua jalur di depan! Apakah semuanya menuju paru-paru?", "Whoa, there are two routes ahead! Do they all lead to the lungs?") },
+      { sp: "narrator", ex: "neutral", hs: "H02", t: L("Kita sedang berada di faring. Udara menuju laring, sedangkan makanan menuju esofagus.", "We are in the pharynx. Air goes on to the larynx, while food goes on to the oesophagus.") },
       { sp: "narrator", ex: "focused", mission: true, hs: "H04", t: L("Bedakan lintasan udara menuju laring dan makanan menuju esofagus.", "Distinguish the air route towards the larynx from the food route towards the oesophagus.") },
       { sp: "oxy", ex: "delighted", t: L("Sekarang aku mengikuti jalur napas menuju laring.", "Now I’m following the airway towards the larynx.") },
     ],
@@ -390,7 +390,7 @@ export const SIMS = {
     note: L("Tekanan atmosfer = 0 (acuan). Nilai ilustratif, fase animasi bukan waktu nyata.", "Atmospheric pressure = 0 (reference). Illustrative values; animation phase is not real time.") },
   SIM02: { name: L("SIM-02 · Resistansi saluran", "SIM-02 · Airway resistance"), q: L("Apa efek jari-jari lumen pada resistansi dan aliran?", "How does lumen radius affect resistance and flow?"),
     inputs: [{ k: "r", l: L("Jari-jari relatif r/r₀", "Relative radius r/r₀"), min: 0.5, max: 1.5, step: 0.05, v: 1 }],
-    note: L("Tabung ideal kaku, aliran laminar, panjang & viskositas tetap. Bukan resistansi paru keseluruhan.", "Ideal rigid tube, laminar flow, fixed length & viscosity. Not whole-lung resistance.") },
+    note: L("Hukum Poiseuille: R ∝ 1/r⁴ hanya untuk tabung ideal kaku dengan aliran laminar, panjang & viskositas tetap. Perbandingan aliran (Q = ΔP/R) mengandaikan beda tekanan ΔP yang sama. Bukan resistansi paru keseluruhan dan bukan alat diagnosis asma.", "Poiseuille’s law: R ∝ 1/r⁴ only for an ideal rigid tube with laminar flow, fixed length & viscosity. Comparing flow (Q = ΔP/R) assumes the same pressure difference ΔP. Not whole-lung resistance and not an asthma diagnosis tool.") },
   SIM03: { name: L("SIM-03 · Difusi membran", "SIM-03 · Membrane diffusion"), q: L("Bagaimana luas, ketebalan dan gradien mengubah laju difusi relatif?", "How do area, thickness and gradient change relative diffusion rate?"),
     inputs: [{ k: "A", l: L("Luas A/A₀", "Area A/A₀"), min: 0.5, max: 1.5, step: 0.05, v: 1 }, { k: "T", l: L("Ketebalan T/T₀", "Thickness T/T₀"), min: 0.5, max: 2, step: 0.05, v: 1 }, { k: "dP", l: L("Gradien O₂ ΔP/ΔP₀", "O₂ gradient ΔP/ΔP₀"), min: -1, max: 2, step: 0.1, v: 1 }],
     note: L("J bertanda relatif untuk gas yang sama, bukan PaO₂/SpO₂. Gradien nol = netto nol, bukan molekul diam.", "Signed relative J for the same gas, not PaO₂/SpO₂. Zero gradient = zero net, not still molecules.") },
@@ -409,8 +409,8 @@ export const FACTS = {
   Z04: [L("Cincin trakea berbentuk huruf C, bukan huruf O.", "The tracheal rings are shaped like a C, not an O."), L("Silia menyapu mukus ke atas, menjauhi paru-paru.", "Cilia sweep mucus up, away from the lungs.")],
   Z05: [L("Paru-paru kanan punya 3 lobus, yang kiri 2.", "The right lung has 3 lobes, the left has 2."), L("Aku hanya mengikuti satu jalur. Aku tidak membelah diri!", "I only follow one path. I don’t split in two!")],
   Z06: [L("Bronkiolus tidak punya tulang rawan, tapi punya otot polos.", "Bronchioles have no cartilage, but they do have smooth muscle."), L("Alveoli pertama muncul di bronkiolus respiratorius.", "The first alveoli appear in the respiratory bronchiole.")],
-  Z07: [L("Dinding alveolus sangat, sangat tipis!", "The alveolar wall is very, very thin!"), L("Aku pindah karena difusi, bukan disedot jantung.", "I move by diffusion, not because the heart sucks me in.")],
-  Z08: [L("Darah selalu merah, tidak pernah biru.", "Blood is always red, never blue."), L("Hemoglobin bisa mengikatku dan melepaskanku lagi.", "Haemoglobin can hold me and let me go again.")],
+  Z07: [L("Dinding alveolus sangat, sangat tipis!", "The alveolar wall is very, very thin!"), L("Aku tidak memilih arah. Difusi terjadi karena molekul bergerak acak dan lebih banyak yang berpindah dari tempat yang padat ke yang renggang.", "I don’t choose where to go. Diffusion happens because molecules move randomly and more of them end up moving from crowded to less crowded places."), L("Bukan jantung yang menyedotku; perbedaan tekanan parsial yang membuat lebih banyak O₂ berpindah ke darah.", "The heart doesn’t suck me in; the partial-pressure difference makes more O₂ move into the blood.")],
+  Z08: [L("Darah selalu merah, tidak pernah biru.", "Blood is always red, never blue."), L("Hemoglobin bisa mengikatku dan melepaskanku lagi.", "Haemoglobin can hold me and let me go again."), L("Sel darah merah matang tidak punya inti dan tidak punya mitokondria, jadi tidak memakai oksigen yang dibawanya.", "Mature red blood cells have no nucleus and no mitochondria, so they don’t use the oxygen they carry.")],
 };
 export const REACT = {
   correct: [L("Yeay, tepat sekali!", "Yay, spot on!"), L("Keren! Kamu memperhatikan buktinya.", "Great! You looked at the evidence."), L("Hore, kita berhasil!", "Hooray, we did it!")],

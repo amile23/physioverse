@@ -18,7 +18,7 @@ const KEY = "physioverse.ch01.v1";
 const X = {
   loadOxy: L("Memuat model Oksi…", "Loading the Oxy model…"), loadWorld: L("Membangun jaringan tubuh…", "Building body tissue…"), noGL: L("Grafis 3D tidak tersedia di perangkat ini. Petualangan tetap bisa dimainkan dengan tampilan sederhana.", "3D graphics aren’t available on this device. The adventure still works in a simple view."),
   pickSystem: L("Pilih sistem tubuh", "Choose a body system"), soon: L("Segera", "Soon"), open: L("Tersedia", "Available"),
-  pickDepth: L("Pilih mode game", "Choose your game mode"), depthNote: L("Ada 3 mode: SD bermain cerita sains 2D, SMP dan SMA bermain petualangan 3D. Kamu bisa menggantinya kapan saja tanpa menghapus progres.", "There are 3 modes: SD plays a 2D science story, SMP and SMA play the 3D adventure. You can change it any time without losing progress."),
+  pickDepth: L("Pilih jenjangmu", "Choose your school level"), depthNote: L("Ada 3 mode: SD bermain cerita sains 2D, SMP dan SMA bermain petualangan 3D. Kamu bisa menggantinya kapan saja tanpa menghapus progres.", "There are 3 modes: SD plays a 2D science story, SMP and SMA play the 3D adventure. You can change it any time without losing progress."),
   depthLook: [L("Cerita 2D", "2D story"), L("Petualangan 3D", "3D adventure"), L("3D lanjutan", "Advanced 3D")],
   saveGo: L("Simpan & lanjut", "Save & continue"),
   introGoals: L("Tujuan belajar", "Learning goals"), goals: L("Membedakan ventilasi, difusi, dan pengangkutan oleh darah; mengenali struktur jalan napas dari hidung sampai kapiler.", "Tell apart ventilation, diffusion and blood transport; recognise airway structures from the nose to the capillary."),
@@ -79,10 +79,21 @@ const X = {
   recentT: L("Penemuan Terbaru", "Recent Discoveries"), recentNone: L("Buka titik bercahaya di zona untuk mengisi jurnalmu.", "Open glowing points in a zone to fill your journal."),
   milestone: L("Selesaikan 9 zona untuk membuka Recap Chapter", "Finish 9 zones to unlock the Chapter Recap"),
   factT: L("Fakta Hari Ini", "Fact of the Day"), friendsT: L("Teman Petualangan", "Adventure Buddies"), daysOn: L("hari belajar", "learning days"),
-  friends: [["oxy", L("Oksi", "Oxy"), L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#1F9AD8", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#E25B45", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#8474A1", L("Semua bab", "All chapters")]],
+  friends: [["oxy", L("Oksi", "Oxy"), L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#1F9AD8", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#E25B45", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#8474A1", L("Semua bab", "All chapters")], ["kodi", L("Kodi", "Kodi"), L("Molekul CO₂, sisa kerja sel yang dibuang saat ekspirasi", "A CO₂ molecule, left over from cell work and breathed out"), "#7D6F8D", L("Semua bab", "All chapters")]],
   promoT: L("Chapter berikutnya", "Next chapter"), promoB: L("Peredaran Darah bersama Ery — sedang disiapkan.", "Circulation with Ery — in preparation."),
   week: [L("Sen", "Mon"), L("Sel", "Tue"), L("Rab", "Wed"), L("Kam", "Thu"), L("Jum", "Fri"), L("Sab", "Sat"), L("Min", "Sun")],
-  systems: [[L("Pernapasan", "Respiratory"), "Chapter 01", "#54C0CC", true, "#05656A"], [L("Peredaran Darah", "Circulatory"), "—", "#E25B45", false, "#A92F1E"], [L("Pencernaan", "Digestive"), "—", "#FAC172", false, "#7A5200"], [L("Saraf", "Nervous"), "—", "#8474A1", false, "#5C4D7D"], [L("Otot & Rangka", "Muscles & Bones"), "—", "#ADC965", false, "#4A6304"]] /* respiratory cyan · circulatory red · digestive apricot · nervous violet · muscles & bones green */,
+  systems: [ // [name, chapter title, colour, playable, icon colour, icon] — only The First Breath is playable; the rest are honest "coming soon"
+    [L("Pernapasan", "Respiratory"), "The First Breath", "#54C0CC", true, "#05656A", "lungs"],
+    [L("Peredaran darah", "Circulatory"), "The Crimson River", "#E25B45", false, "#A92F1E", "heart"],
+    [L("Pencernaan", "Digestive"), "The Energy Quest", "#FAC172", false, "#7A5200", "gut"],
+    [L("Saraf", "Nervous"), "The Neural Network", "#8474A1", false, "#5C4D7D", "brain"],
+    [L("Imun & limfatik", "Immune & lymphatic"), "The Last Defense", "#86E3CE", false, "#0B5F4E", "spark"],
+    [L("Otot", "Muscular"), "The Power Within", "#FF8357", false, "#A3401C", "bone"],
+    [L("Rangka", "Skeletal"), "The Living Framework", "#C6C09C", false, "#5A5530", "bone"],
+    [L("Endokrin", "Endocrine"), "The Silent Signals", "#CCABD8", false, "#5C4D7D", "spark"],
+    [L("Urinaria", "Urinary"), "The Great Filter", "#97CADB", false, "#02457A", "spark"],
+    [L("Integumen", "Integumentary"), "The Outer Shield", "#FFB284", false, "#8A4A1C", "spark"],
+    [L("Reproduksi", "Reproductive"), "The Beginning of Life", "#E79796", false, "#8A3A39", "heart"]],
   tapMe: L("Ketuk Oksi untuk fakta seru!", "Tap Oxy for a fun fact!"),
 };
 
@@ -96,7 +107,7 @@ catch { try { localStorage.setItem(KEY + ".corrupt", localStorage.getItem(KEY) |
 if (S.v < 2) { S.v = 2; S.music = true; S.voice = true; S.sfx = true; S.musicVol ??= 0.5; S.voiceVol ??= 0.9; S.theme ??= sysTheme(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 // Progress is kept per grade: SD, SMP and SMA each have their own journey, missions and discoveries.
-const GRADE_KEYS = ["adv", "missions", "evidence", "discoveries", "runs", "cinematicSeen"];
+const GRADE_KEYS = ["adv", "missions", "evidence", "discoveries", "runs", "cinematicSeen", "journal"];
 function switchGrade(from, to) {
   if (!from || from === to) return; S.prog ||= {};
   S.prog[from] = Object.fromEntries(GRADE_KEYS.map((k) => [k, S[k]]));
@@ -118,13 +129,19 @@ function applyPrefs() {
   document.documentElement.dataset.ui = S.theme; document.documentElement.lang = S.lang;
   document.body.classList.toggle("rm", !!S.reduced); document.body.classList.toggle("kid", S.depth === "F" || !S.depth);
   document.body.classList.toggle("hc", !!S.hc); document.documentElement.style.setProperty("--zoom", String(S.textScale || 1));
-  document.body.classList.toggle("ts", (S.textScale || 1) > 1); document.body.classList.toggle("simple", !!S.simple);
+  document.body.classList.toggle("ts", (S.textScale || 1) > 1); document.body.classList.toggle("simple", !!S.simple); document.body.classList.toggle("focus", !!S.focus);
+  document.documentElement.style.setProperty("--cap", String(S.capSize || 1)); document.body.classList.toggle("capsolid", S.capBg === "solid");
   world?.setReduced(!!S.reduced); world?.setTheme(S.theme); world?.setStyle(depthLevel());
   AU.applyVolumes();
 }
 
 // ---------- icons (simple stroke set) ----------
 const IC = {
+  back: `<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  journal: `<path d="M6 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M9.5 8h5M9.5 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  target: `<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>`,
+  reset: `<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  lens: `<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   play: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
@@ -173,6 +190,7 @@ function show(id) {
   if (hash !== undefined && location.hash.slice(1) !== hash) history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
 }
 const fade = (on) => new Promise((r) => { $("#fade").classList.toggle("on", on); setTimeout(r, S.reduced ? 60 : 620); });
+const seg = (attr, cur, opts) => `<div class="seg" role="group">${opts.map(([v, t]) => `<button data-${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${T(t)}</button>`).join("")}</div>`;
 const langSeg = () => `<div class="seg" role="group" aria-label="${T(UI.lang)}"><button data-lang="id" aria-pressed="${S.lang === "id"}">ID</button><button data-lang="en" aria-pressed="${S.lang === "en"}">EN</button></div>`;
 const themeBtn = () => `<button class="btn ico" data-act="theme" aria-label="${T(X.theme)}: ${T(S.theme === "dark" ? X.dark : X.light)}" title="${T(X.theme)}">${I(S.theme === "dark" ? "moon" : "sun")}</button>`;
 function shell(active, content) {
@@ -243,6 +261,7 @@ function goHome() {
 
 // ---------- little illustrations (inline SVG, palette colours) ----------
 const ART = {
+  kodi: () => `<svg viewBox="0 0 92 56" aria-hidden="true"><defs><radialGradient id="gk" cx=".35" cy=".3"><stop offset="0" stop-color="#f1ecf4"/><stop offset="1" stop-color="#8f81a0"/></radialGradient></defs><circle cx="20" cy="28" r="12" fill="#ece7f1" stroke="#7d6f8d" stroke-width="2"/><circle cx="72" cy="28" r="12" fill="#ece7f1" stroke="#7d6f8d" stroke-width="2"/><circle cx="46" cy="28" r="18" fill="url(#gk)" stroke="#5d4f6d" stroke-width="2"/><circle cx="40" cy="25" r="2.6" fill="#1C2433"/><circle cx="52" cy="25" r="2.6" fill="#1C2433"/><path d="M41 33q5 4 10 0" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
   oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".5" stop-color="#1f9ad8"/><stop offset="1" stop-color="#0b6aa0"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#1C2433"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#1C2433"/><path d="M37 35q3.5 3 7 0" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#9fdcff" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#9fdcff" opacity=".55"/></svg>`,
   ery: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="ge" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb3b8"/><stop offset=".55" stop-color="#e8414f"/><stop offset="1" stop-color="#9b1024"/></radialGradient></defs><ellipse cx="40" cy="29" rx="28" ry="22" fill="url(#ge)"/><ellipse cx="40" cy="30" rx="15" ry="10" fill="#c4202f" opacity=".55"/><ellipse cx="34" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><ellipse cx="46" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><path d="M36 34q4 3 8 0" stroke="#2a0610" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M22 16q6-6 14-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>`,
   nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#CCABD8" stroke="#5C4D7D" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#1C2433"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#1C2433"/><path d="M37 33q3 2.5 6 0" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
@@ -261,55 +280,78 @@ const ART = {
 // ---------- dashboard ----------
 const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; // local date, not UTC
 function dayFact() { const all = Object.entries(FACTS).filter(([k]) => k !== "HOME").flatMap(([, v]) => v); const n = Math.floor(Date.now() / 864e5); return all[n % all.length]; }
+// Dashboard (doc §5): one focus — the adventure hero. Everything shown comes from the player's real progress.
+const SD_STOPS = [[L("Hidung", "Nose"), L("Saringan debu", "Dust filter")], [L("Faring", "Pharynx"), L("Jalan yang benar", "The right way")], [L("Laring", "Larynx"), L("Gerbang ajaib", "The magic gate")], [L("Trakea", "Trachea"), L("Kru pembersih", "Cleaning crew")], [L("Bronkus", "Bronchus"), L("Jalan bercabang", "Branching roads")], [L("Bronkiolus", "Bronchiole"), L("Jalan mungil", "Tiny pathways")], [L("Alveolus", "Alveolus"), L("Pertukaran besar", "The great exchange")]];
+const SD_COL = ["#FF8357", "#FAC172", "#ADC965", "#54C0CC", "#018ABE", "#8474A1", "#CCABD8"];
+const ST_LBL = { not_started: L("belum mulai", "not started"), in_progress: L("berjalan", "in progress"), answered: L("dijawab", "answered"), needs_review: L("perlu review", "needs review"), deferred: L("ditunda", "deferred") };
 function renderHome() {
+  const lv = S.depth || "I", sd = lv === "F", sma = lv === "A";
   const canCont = S.adv.started && !S.adv.done;
-  const zi = canCont ? S.adv.zone : 0, z = ZONES[zi];
+  const zi = canCont ? S.adv.zone : 0, z = ZONES[zi], nz = ZONES[Math.min(8, zi + 1)];
   const hr = new Date().getHours(), g = X.greet[hr < 11 ? 0 : hr < 15 ? 1 : hr < 18 ? 2 : 3];
   const done = S.adv.completed.length, pct = Math.round((done / ZONES.length) * 100);
-  const due = ZONES.filter((x) => ["deferred", "needs_review"].includes(S.missions[x.id]?.assess)).length;
+  const dueZ = ZONES.filter((x) => ["deferred", "needs_review"].includes(S.missions[x.id]?.assess));
   const disc = Object.entries(S.discoveries).sort((a, b) => b[1] - a[1]);
   const mins = Math.floor((S.days[todayKey()] || 0) / 60), goal = S.goalMin || 15, ring = Math.min(1, mins / goal);
-  const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-  const week = X.week.map((w, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return { w, on: (S.days[todayKey(d)] || 0) >= goal * 60 }; });
-  const sd = S.depth === "F", sdP = S.sd || { next: 0, stickers: 0, done: false }, sdPct = Math.round(((sdP.done ? 7 : sdP.next || 0) / 7) * 100);
-  const contCard = sd
-    ? `<div class="cont"><div class="thumb" style="${zoneThumb(1)}"><span>SD</span></div>
-        <div><h3>${T(L("Petualangan Oksi · Cerita 2D", "Oxy's Adventure · 2D story"))}</h3><div class="meta">${T(L("Titik", "Stop"))} ${Math.min(7, (sdP.next || 0) + (sdP.done ? 0 : 1))} ${T(X.of)} 7 • ${sdP.stickers || 0}/7 ${T(L("stiker", "stickers"))}</div><div class="prog"><div class="bar"><i style="width:${sdPct}%"></i></div><b>${sdPct}%</b></div></div>
-        <button class="btn pri go" data-act="sd">${I("play", 20)} ${T(X.go)}</button></div>`
-    : null;
+  const sdP = S.sd || { next: 0, stickers: 0, done: false }, sdN = sdP.done ? 7 : sdP.next || 0, sdPct = Math.round((sdN / 7) * 100);
   const hsName = (k) => { const [zid, hid] = k.split(":"); const zz = ZONES.find((x) => x.id === zid); return { z: zz, h: zz?.hotspots.find((h) => h.id === hid) }; };
-  $("#home").innerHTML = shell("home", `<div class="dash"><div>
-      <section class="hero" aria-label="${T(UI.chapter)}"><div id="heroStage"></div>${ART.hero()}
-        <button class="chip heroChip" data-act="sys">${I("lungs", 18)} ${T(L("Sistem Pernapasan", "Respiratory System"))} ${I("chev", 16)}</button>
-        <div class="heroTxt"><h1>${T(g)},<span>${esc(S.name || T(X.explorer))}!</span></h1><p>${T(X.heroLine)}</p>
-          ${sd ? `<button class="btn pri" data-act="sd">${T(sdP.next || sdP.done ? X.contT : X.startT)} ${I("arrow", 20)}</button>` : `<button class="btn pri" data-go="${canCont ? "continue" : "start"}">${T(canCont ? X.contT : X.startT)} ${I("arrow", 20)}</button>`}</div>
-      </section>
-      <div class="sec" style="--sc:var(--orange)"><h2>${T(X.contT)}</h2><button class="link" data-go="atlas">${T(X.seeAll)}</button></div>
-      ${contCard || `<div class="cont"><div class="thumb" style="${zoneThumb(zi)}"><span>${esc(z.id)}</span></div>
-        <div><h3>${esc(T(z.name))} · ${esc(T(z.title))}</h3><div class="meta">${T(X.zone)} ${zi + 1} ${T(X.of)} 9 • ${esc(z.code)}</div><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div></div>
-        <button class="btn pri go" data-go="${canCont ? "continue" : "start"}">${I("play", 20)} ${T(X.go)}</button></div>`}
-      <div class="sec" style="--sc:var(--violet)"><h2>${T(X.skillsT)}</h2></div>
-      <div class="skills">
-        ${(sd ? [["atlas", X.nav.atlas, T(X.zonesN), "#018ABE", "var(--tB)", "book"], ["sdbook", L("Buku Tubuhku", "My Body Book"), `${sdP.stickers || 0}/7 ${T(L("stiker", "stickers"))}`, "#FAC172", "var(--tY)", "spark"]]
-          : [["atlas", X.nav.atlas, T(X.zonesN), "#018ABE", "var(--tB)", "book"], ["lab", X.nav.lab, T(X.simsN), "#8474A1", "var(--tL)", "lab"], ["review", X.nav.review, `${due} ${T(X.dueN)}`, "#FAC172", "var(--tY)", "review"], ["progress", X.nav.progress, `${disc.length} ${T(X.discN)}`, "#7EA00E", "var(--tG)", "chart"]])
-          .map(([k, t, s, c, bg, ic]) => `<button class="skill" data-go="${k}" style="background:${bg}"><span class="bub ${c === "#FAC172" ? "dk" : ""}" style="background:${c}">${I(ic)}</span><span><b>${T(t)}</b><span>${esc(s)}</span></span><span class="arr">${I("arrow", 18)}</span><i class="sdec" style="color:${c}">${I(ic, 74)}</i></button>`).join("")}
-      </div>
-      <div class="sec" style="--sc:var(--cyan)"><h2>${T(X.sysT)}</h2></div>
-      <div class="sys">${X.systems.map(([n, sub, c, ok, ic], i) => `<button class="syscard" ${ok ? 'data-go="start"' : "disabled"} style="border-top:4px solid ${c}"><span class="em" style="background:${c}2e;color:${ic}">${I(["lungs", "heart", "gut", "brain", "bone"][i], 20)}</span><span><b>${T(n)}</b><span>${ok ? esc(sub) : T(X.soon)}</span></span></button>`).join("")}</div>
-    </div>
-    <aside class="rail">
-      <div class="card"><h3>${T(X.goalT)}</h3><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ADC965"/><stop offset="1" stop-color="#54C0CC"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring * 314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="22" font-weight="600" fill="var(--ink)">${mins}/${goal}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">${T(X.min)} · ${T(X.today)}</text></svg>
-        <div><b>${T(ring >= 1 ? X.goalGreat : X.goalKeep)}</b><p class="dim" style="margin:4px 0 0">${T(X.goalNote)}</p></div></div>
-        <div class="week">${week.map((d) => `<div><i class="${d.on ? "on" : ""}"></i>${T(d.w)}</div>`).join("")}</div></div>
-      <div class="card fact"><div class="fh"><span class="av" style="background-position:33.333% 0"></span><h3>${T(X.factT)}</h3><span class="chip y">${I("spark", 14)} ${esc(new Date().toLocaleDateString(S.lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short" }))}</span></div><p>${esc(T(dayFact()))}</p></div>
-      <div class="card friends"><h3>${T(X.friendsT)}</h3><ul>${X.friends.map(([k, n, d, c, ch]) => `<li style="--c:${c}"><span class="fav">${ART[k]()}</span><span style="flex:1;min-width:0"><b>${esc(T(n))} <span class="tag">${esc(T(ch))}</span></b><span class="dim">${esc(T(d))}</span></span></li>`).join("")}</ul></div>
-      <div class="card disc"><h3>${T(X.recentT)}</h3>${disc.length ? `<ul>${disc.slice(0, 5).map(([k], i) => { const { z: zz, h } = hsName(k); return `<li><span class="n">${i + 1}</span><span style="flex:1"><b style="font-size:14px">${esc(T(h?.t))}</b><br><span class="dim">${esc(zz?.id)} · ${esc(T(zz?.name))}</span></span></li>`; }).join("")}</ul>` : `<p class="dim">${T(X.recentNone)}</p>`}</div>
-      <div class="gift">${ART.gift()}<span class="chip l">${I("spark", 16)} Chapter 01</span><b>${T(X.milestone)}</b><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${done}/9</b></div></div>
-    </aside></div>`);
+  const sec = (t, c, extra = "") => `<div class="sec" style="--sc:${c}"><h2>${T(t)}</h2>${extra}</div>`;
+  // hero: the chapter, where you are, where you go next, one main action
+  const heroSD = `<span class="chip c heroTag">${I("book", 16)} ${T(L("Cerita 2D · SD", "2D story · Primary"))}</span>
+      <h1>${T(L("Petualangan Oksi", "Oxy's Adventure"))}</h1>
+      <p>${sdP.done ? T(L("Cerita selesai! Ulangi kapan saja atau lengkapi stikermu.", "Story complete! Replay any time or finish your stickers.")) : sdN ? `${T(L("Terakhir di", "Last stop"))} <b>${T(SD_STOPS[sdN - 1][0])}</b> · ${T(L("Berikutnya", "Next"))}: <b>${T(SD_STOPS[Math.min(6, sdN)][0])}</b>` : T(L("Ikuti Oksi dari hidung sampai ke alveolus, lalu antar Kodi keluar.", "Follow Oxy from the nose to the alveoli, then take Kodi back out."))}</p>
+      <div class="prog"><div class="bar"><i style="width:${sdPct}%"></i></div><b>${sdN}/7</b></div>
+      <div class="row"><button class="btn pri big" data-act="sd">${I("play", 20)} ${T(sdN || sdP.done ? L("Lanjutkan ceritaku", "Continue my story") : L("Mulai cerita", "Start the story"))}</button></div>`;
+  const hero3D = `<span class="chip ${sma ? "m" : "t"} heroTag">Chapter 01 · ${T(ACTS[z.act])}</span>
+      <h1>${T(L("Napas Pertama", "The First Breath"))}<small>The First Breath</small></h1>
+      <p>${canCont ? `${T(L("Terakhir di", "Last place"))} <b>${esc(z.id)} ${esc(T(z.name))}</b> · ${T(L("Tujuan berikutnya", "Next goal"))}: <b>${esc(T(z.question))}</b>` : S.adv.done ? T(L("Chapter selesai. Jelajahi ulang zona mana pun atau buka Lab.", "Chapter complete. Revisit any zone or open the Lab.")) : T(L("Ikuti Oksi dari udara luar, melewati saluran napas, sampai masuk ke darah.", "Follow Oxy from the outside air, through the airways, into the blood."))}</p>
+      <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${done}/9 ${T(L("zona", "zones"))}</b></div>
+      <div class="row"><button class="btn pri big" data-go="${canCont ? "continue" : "start"}">${I("play", 20)} ${T(canCont ? (sma ? L("Lanjutkan investigasi", "Continue the investigation") : L("Lanjutkan petualangan", "Continue the adventure")) : L("Mulai petualangan", "Start the adventure"))}</button></div>`;
+  const hero = `<section class="hero ${sd ? "sdHero" : ""}" aria-label="${T(UI.chapter)}"><div id="heroStage"></div>${ART.hero()}
+      ${sd ? `<div class="sdArt" aria-hidden="true">${ART.oxy()}</div>` : ""}<div class="heroTxt"><p class="greet">${T(g)}, <b>${esc(S.name || T(X.explorer))}</b></p>${sd ? heroSD : hero3D}</div></section>`;
+  // level-specific middle section
+  let mid = "";
+  if (sd) {
+    mid += sec(L("Peta petualangan", "Adventure map"), "var(--orange)") + `<div class="smap" role="list">${SD_STOPS.map(([n, act], i) => `<button role="listitem" class="stop ${i < sdN ? "done" : i === sdN && !sdP.done ? "cur" : ""}" style="--c:${SD_COL[i]}" data-act="sd"><span class="dot">${i < sdN ? "✓" : i + 1}</span><b>${T(n)}</b><small>${T(act)}</small></button>`).join("")}</div>`;
+    mid += `<div class="two">
+      <div class="card tile"><h3>${I("spark", 18)} ${T(L("Buku Tubuhku", "My Body Book"))}</h3><div class="stk">${SD_COL.map((c, i) => `<i style="--c:${c}" class="${i < (sdP.stickers || 0) ? "on" : ""}" aria-hidden="true"></i>`).join("")}</div><p class="dim">${sdP.stickers || 0}/7 ${T(L("stiker terkumpul", "stickers collected"))}</p><button class="btn sm" data-act="sd">${T(L("Buka buku", "Open the book"))}</button></div>
+      <div class="card tile"><h3>${I("target", 18)} ${T(L("Aktivitas berikutnya", "Next activity"))}</h3>${sdP.done ? `<p>${T(L("Kuis dan Buku Tubuhku menunggu!", "The quiz and My Body Book are waiting!"))}</p>` : `<p><b>${T(SD_STOPS[Math.min(6, sdN)][1])}</b> · ${T(SD_STOPS[Math.min(6, sdN)][0])}</p>`}<div class="row"><button class="btn sm pri" data-act="sd">${T(L("Main", "Play"))}</button><button class="btn sm ghost" data-act="sd">${I("reset", 16)} ${T(L("Ulangi cerita", "Replay the story"))}</button></div></div></div>`;
+  } else {
+    const m = S.missions[z.id] || {}, cs = conceptStatus(), cnt = (k) => cs.filter((c) => c.s === k).length;
+    mid += `<div class="two">
+      <div class="card tile mission" style="--c:${ZCOL[zi]}"><h3>${I("target", 18)} ${T(sma ? L("Investigasi saat ini", "Current investigation") : L("Misi saat ini", "Current mission"))}</h3>
+        <p class="dim">${esc(z.code)} · ${esc(T(z.name))} <span class="chip ${["needs_review", "deferred"].includes(m.assess) ? "y" : m.assess === "answered" ? "l" : "t"}">${T(ST_LBL[m.assess || "not_started"])}</span></p><p><b>${esc(T(z.question))}</b></p>
+        ${sma ? `<p class="dim">${T(L("Kumpulkan bukti dari zona, bandingkan data, lalu nilai kesimpulanmu.", "Gather evidence in the zone, compare the data, then judge your conclusion."))}</p>` : ""}
+        <button class="btn sm pri" data-go="${canCont ? "continue" : "start"}">${T(canCont ? L("Lanjutkan", "Continue") : L("Mulai", "Start"))}</button></div>
+      <div class="card tile"><h3>${I("map", 18)} ${T(L("Peta tubuh", "Body map"))}</h3><ol class="bmap">${ZONES.map((x, i) => `<li style="--c:${ZCOL[i]}" class="${S.adv.completed.includes(x.id) ? "done" : i === zi && canCont ? "cur" : ""}"><button data-atlas="${i}" title="${esc(T(x.name))}" aria-label="${esc(x.id)} ${esc(T(x.name))}${S.adv.completed.includes(x.id) ? " ✓" : ""}">${S.adv.completed.includes(x.id) ? "✓" : x.id.slice(1)}</button></li>`).join("")}</ol>
+        <p class="dim">${T(L("Ketuk zona untuk membukanya di Atlas.", "Tap a zone to open it in the Atlas."))} ${T(L("Skala", "Scale"))}: ${["Tubuh|Body", "Organ|Organ", "Jaringan|Tissue", "Sel & molekul|Cell & molecule"][SCALE[z.id]].split("|")[S.lang === "en" ? 1 : 0]}</p></div></div>`;
+    if (sma) {
+      const runs = S.runs.slice(-3).reverse();
+      mid += `<div class="two">
+        <div class="card tile"><h3>${I("lab", 18)} ${T(L("Riwayat eksperimen", "Experiment history"))}</h3>${runs.length ? `<ul class="rl">${runs.map((r) => `<li><b>${esc(T(SIMS[r.sim]?.name || r.sim))}</b><span class="dim">${esc(new Date(r.at).toLocaleDateString(S.lang === "en" ? "en-GB" : "id-ID"))}${r.hyp ? ` · ${T(L("hipotesis", "hypothesis"))} ${r.hypOk ? "✓" : "✗"}` : ""}</span></li>`).join("")}</ul>` : `<p class="dim">${T(L("Belum ada eksperimen. Hasil Lab akan tersimpan di sini dan di Jurnal.", "No experiments yet. Lab results will be saved here and in the Journal."))}</p>`}<button class="btn sm" data-go="lab">${T(L("Buka Lab Virtual", "Open the Virtual Lab"))}</button></div>
+        <div class="card tile"><h3>${I("chart", 18)} ${T(L("Penguasaan konsep", "Concept mastery"))}</h3><ul class="mast">
+          <li><span class="st understood">${T(L("paham mandiri", "independent"))}</span><b>${cnt("understood")}</b></li><li><span class="st developing">${T(L("dengan bantuan", "with help"))}</span><b>${cnt("developing")}</b></li><li><span class="st exposure">${T(L("baru dibuka", "opened only"))}</span><b>${cnt("exposure")}</b></li><li><span class="st needs_review">${T(L("belum ada bukti", "no evidence yet"))}</span><b>${cnt("none")}</b></li></ul>
+          <p class="dim">${T(L("Membuka materi bukan berarti sudah paham; hanya jawaban mandiri yang dihitung paham.", "Opening material isn't mastery; only independent answers count as understood."))}</p><button class="btn sm" data-go="progress">${T(L("Lihat jurnal & progres", "See journal & progress"))}</button></div></div>`;
+    }
+    mid += sec(X.skillsT, "var(--violet)") + `<div class="skills">${[["atlas", X.nav.atlas, sma ? L("Ensiklopedia 9 zona, diagram & label", "9-zone encyclopedia, diagrams & labels") : L("Struktur 9 zona & diagramnya", "9 zones' structures & diagrams"), "#018ABE", "var(--tB)", "book"], ["lab", X.nav.lab, sma ? L("4 model · multivariabel & baseline", "4 models · multivariable & baseline") : L("4 simulasi terpandu", "4 guided simulations"), "#8474A1", "var(--tL)", "lab"], ["review", X.nav.review, L(`${dueZ.length} misi perlu diulang`, `${dueZ.length} missions to revisit`), "#FAC172", "var(--tY)", "review"], ["progress", L("Jurnal & Progres", "Journal & Progress"), L(`${disc.length} penemuan · ${S.runs.length} eksperimen`, `${disc.length} discoveries · ${S.runs.length} experiments`), "#7EA00E", "var(--tG)", "journal"]]
+        .map(([k, t, sub, c, bg, ic]) => `<button class="skill" data-go="${k}" style="background:${bg}"><span class="bub ${c === "#FAC172" ? "dk" : ""}" style="background:${c}">${I(ic)}</span><span><b>${T(t)}</b><span>${esc(T(sub))}</span></span><span class="arr">${I("arrow", 18)}</span></button>`).join("")}</div>`;
+    if (dueZ.length) mid += `<div class="card tile due"><h3>${I("review", 18)} ${T(L("Disarankan untuk diulang", "Recommended review"))}</h3><ul class="rl">${dueZ.slice(0, 3).map((x) => `<li><b>${esc(x.id)} · ${esc(T(x.name))}</b><span class="dim">${T(ST_LBL[S.missions[x.id].assess])} · ${esc(T(x.question))}</span></li>`).join("")}</ul><button class="btn sm" data-go="review">${T(L("Ulangi sekarang", "Review now"))}</button></div>`;
+  }
+  const explore = sec(L("Jelajahi tubuh manusia", "Explore the human body"), "var(--cyan)") + `<div class="sys" role="list">${X.systems.map(([n, ch, c, ok, ic, icon]) => `<button role="listitem" class="syscard ${ok ? "" : "soon"}" ${ok ? `data-${sd ? "act" : "go"}="${sd ? "sd" : canCont ? "continue" : "start"}"` : 'aria-disabled="true" tabindex="-1"'} style="--c:${c}"><span class="em" style="background:${c}2e;color:${ic}">${I(icon, 20)}</span><span><b>${T(n)}</b><span>${esc(ch)}</span></span>${ok ? `<span class="chip l">${T(L("Bisa dimainkan", "Playable"))}</span>` : `<span class="chip">${T(L("Segera hadir", "Coming soon"))}</span>`}</button>`).join("")}</div>`;
+  const friends = X.friends;
+  const rail = `<aside class="rail">
+      <div class="card goal"><h3>${T(X.goalT)}</h3><div class="ring sm"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#7EA00E" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(314 * ring).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${mins}/${goal}</text></svg>
+        <div><b>${T(ring >= 1 ? X.goalGreat : X.goalKeep)}</b><p class="dim" style="margin:4px 0 0">${T(L("Menit aktif hari ini (waktu diam tidak dihitung). Target opsional.", "Active minutes today (idle time isn't counted). Optional goal."))}</p></div></div></div>
+      <div class="card friends"><h3>${T(L("Koleksi karakter", "Characters"))}</h3><ul>${friends.map(([k, n, d, c, ch]) => `<li style="--c:${c}"><span class="fav">${ART[k]()}</span><span style="flex:1;min-width:0"><b>${esc(T(n))} <span class="tag">${esc(T(ch))}</span></b><span class="dim">${esc(T(d))}</span></span></li>`).join("")}</ul></div>
+      <div class="card fact"><div class="fh"><span class="av" style="background-position:33.333% 0"></span><h3>${T(X.factT)}</h3></div><p>${esc(T(dayFact()))}</p></div>
+      ${sd ? "" : `<div class="card disc"><h3>${T(L("Penemuan ilmiah", "Scientific discoveries"))}</h3>${disc.length ? `<ul>${disc.slice(0, 4).map(([k], i) => { const { z: zz, h } = hsName(k); return `<li><span class="n">${i + 1}</span><span style="flex:1"><b style="font-size:14px">${esc(T(h?.t))}</b><br><span class="dim">${esc(zz?.id)} · ${esc(T(zz?.name))}</span></span></li>`; }).join("")}</ul>` : `<p class="dim">${T(L("Pindai titik bercahaya di zona untuk menemukan struktur. Semuanya tersimpan di Atlas.", "Scan glowing points in a zone to discover structures. They're all saved to the Atlas."))}</p>`}</div>`}
+    </aside>`;
+  $("#home").innerHTML = shell("home", `<div class="dash lv${lv}"><div>${hero}${mid}${explore}</div>${rail}</div>`);
   bindCommon($("#home"));
-  $("[data-act=sys]", $("#home")).onclick = async () => { const s = await pickSystem(); if (s) startAdventure(true); };
-  $$("[data-act=sd], [data-go=sdbook]", $("#home")).forEach((b) => (b.onclick = () => { AU.sfx("click"); openJunior(); }));
-  mountCanvas($("#heroStage"));
+  $$("[data-act=sd]", $("#home")).forEach((b) => (b.onclick = () => { AU.sfx("click"); openJunior(); }));
+  $$("[data-atlas]", $("#home")).forEach((b) => (b.onclick = () => openAtlas(+b.dataset.atlas)));
+  if (sd) world?.setActive(false); // SD dashboard is 2D only
+  else if (world) { mountCanvas($("#heroStage")); world.setActive(true); } else if (want3D() && S.onboarded) ensureWorld().catch(() => {});
 }
 
 // ---------- modal ----------
@@ -440,6 +482,7 @@ async function playCinematic() {
 
 // ---------- adventure ----------
 async function enterZone(i, beat = 0) {
+  if (!world && !S.no3d) { const w = await ensureWorld(true); if (w === undefined) return; }
   const tok = ++R.run;
   R.zi = i; R.beat = beat; R.ret = null; R.dialog = null; R.cue = null; R.mission = null; R.log = [];
   const Z = ZONES[i];
@@ -508,14 +551,21 @@ function paintDialog(noType = false) {
   const who = d.sp === "oxy" ? (S.lang === "en" ? "Oxy" : "Oksi") : d.sp === "ery" ? "Ery" : T(UI.narrator);
   const ex = { neutral: 0, curious: 1, delighted: 2, focused: 3, surprised: 4, concerned: 5 }[world?.expr] ?? 1;
   const pt = d.sp === "oxy" ? `<div class="pt" style="background-position:${(ex % 4) * 33.333}% ${Math.floor(ex / 4) * 33.333}%"></div>` : `<div class="pt ${d.sp === "ery" ? "ery" : "nar"}"></div>`;
-  box.innerHTML = `${pt}<div class="dtxt"><div class="who ${d.sp === "oxy" ? "oxy" : ""}">${esc(who)}${d.sp === "ery" ? `<span class="chip c">cameo</span>` : ""}</div><p id="dline"></p></div>
-    <div class="dact"><button class="btn ico ghost" id="drep" aria-label="${T(L("Putar ulang suara", "Replay voice"))}" title="${T(L("Putar ulang", "Replay"))}">${I("vol", 18)}</button><button class="btn ico ghost" id="dlog" aria-label="${T(L("Transkrip", "Transcript"))}" title="${T(L("Transkrip", "Transcript"))}">${I("book", 18)}</button><button class="btn pri" id="dnext">${T(UI.next)} ${I("chev", 18)}</button></div>`;
+  box.innerHTML = `${pt}<div class="dtxt"><div class="who ${d.sp === "oxy" ? "oxy" : ""}">${esc(who)}${d.sp === "ery" ? `<span class="chip c">cameo</span>` : ""}</div><p id="dline" aria-hidden="true"></p><p class="sr" id="dsr" aria-live="polite"></p></div>
+    <div class="dact"><button class="btn ico ghost" id="dback" aria-label="${T(L("Baris sebelumnya", "Previous line"))}" title="${T(L("Sebelumnya", "Previous"))}" ${(R.log || []).length > 1 ? "" : "disabled"}>${I("back", 18)}</button><button class="btn ico ghost" id="drep" aria-label="${T(L("Putar ulang suara", "Replay voice"))}" title="${T(L("Putar ulang", "Replay"))}">${I("vol", 18)}</button><button class="btn ico ghost" id="dlog" aria-label="${T(L("Transkrip", "Transcript"))}" title="${T(L("Transkrip", "Transcript"))}">${I("book", 18)}</button><button class="btn pri" id="dnext">${T(UI.next)} ${I("chev", 18)}</button></div>`;
   const text = T(d.t), p = $("#dline");
+  $("#dsr").textContent = `${who}: ${text}`; // screen readers get the whole line once, never the typewriter letters
   if (S.reduced || noType || d.full) { p.textContent = text; d.full = true; }
   else { let i = d.shown || 0; const step = () => { if (R.dialog !== d) return; i = Math.min(text.length, i + 2); d.shown = i; p.textContent = text.slice(0, i); if (i < text.length) requestAnimationFrame(step); else d.full = true; }; step(); }
   $("#dnext").onclick = advanceDialog;
   $("#drep").onclick = () => { AU.unlock(); const was = S.voice; S.voice = true; AU.speak(d.audioId, T(d.t), d.sp, { onEnd: () => world?.setTalking(false) }); S.voice = was; };
   $("#dlog").onclick = openTranscript;
+  $("#dback").onclick = () => { // peek at the previous line; Next or Back again returns to the current one
+    const prev = (R.log || [])[(R.log || []).length - 2]; if (!prev) return;
+    if (d.peek) { d.peek = false; d.full = true; paintDialog(true); return; }
+    d.peek = true; p.innerHTML = `<span class="dim">${T(L("Sebelumnya", "Previous"))} · ${esc(prev.sp === "oxy" ? (S.lang === "en" ? "Oxy" : "Oksi") : prev.sp === "ery" ? "Ery" : T(UI.narrator))}</span><br>${esc(T(prev.t))}`; $("#dsr").textContent = T(prev.t);
+    $("#dnext").onclick = () => { d.peek = false; d.full = true; paintDialog(true); $("#dnext").onclick = advanceDialog; };
+  };
 }
 function openTranscript() {
   const who = (sp) => (sp === "oxy" ? (S.lang === "en" ? "Oxy" : "Oksi") : sp === "ery" ? "Ery" : T(UI.narrator));
@@ -544,6 +594,24 @@ async function missionBeat(Z, tok) {
   if (tok !== R.run) return;
   world?.reveal(Z.reveal || (Z.id === "Z00" ? "flow" : ""), true);
   world?.setExpression(ev === "deferred" ? "neutral" : "delighted");
+  if (ev !== "deferred") { await reflect(Z); }
+}
+// short reflection after a mission (doc §15): optional, never graded, saved to the Journal
+function reflect(Z) {
+  return new Promise((res) => {
+    let feel = null;
+    const done = (save1) => { if (save1) { (S.journal ||= []).push({ kind: "reflection", zone: Z.id, depth: S.depth, feel, text: ($("#reflIn")?.value || "").trim().slice(0, 400), at: new Date().toISOString() }); save(); toast(T(L("Refleksi tersimpan di Jurnal.", "Reflection saved to the Journal."))); } closeModal(); res(); };
+    R.modalDismiss = () => done(false);
+    R.modalBind = () => { const d = $("#dlg");
+      $$("[data-feel]", d).forEach((b) => (b.onclick = () => { feel = b.dataset.feel; $$("[data-feel]", d).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+      $("[data-save]", d).onclick = () => done(true); $("[data-skipr]", d).onclick = () => done(false); };
+    openModal(() => `<span class="chip m">${I("journal", 14)} ${T(L("Refleksi singkat", "Quick reflection"))}</span><h2>${esc(Z.id)} · ${esc(T(Z.name))}</h2>
+      <p class="muted">${T(L("Bagaimana pemahamanmu sekarang?", "How does your understanding feel now?"))}</p>
+      <div class="seg" role="group">${[["clear", L("Sudah jelas", "Clear")], ["partly", L("Sebagian", "Partly")], ["unsure", L("Masih bingung", "Still unsure")]].map(([k, t]) => `<button data-feel="${k}" aria-pressed="false">${T(t)}</button>`).join("")}</div>
+      <label for="reflIn" class="dim" style="display:block;margin-top:12px">${T(L("Satu hal yang kamu pelajari atau masih kamu tanyakan (opsional):", "One thing you learned or still wonder about (optional):"))}</label>
+      <textarea id="reflIn" rows="2" class="bk"></textarea>
+      <div class="row spread" style="margin-top:12px"><button class="btn ghost" data-skipr>${T(L("Lewati", "Skip"))}</button><button class="btn pri" data-save>${T(L("Simpan ke Jurnal", "Save to Journal"))}</button></div>`);
+  });
 }
 
 // ---------- HUD ----------
@@ -563,6 +631,7 @@ function renderHUD() {
     </div>
     <div id="toolbar">
       <button class="btn sm" id="scanB">${I("search", 18)} <span>${T(L("Pindai", "Scan"))}</span></button>
+      ${world && !S.no3d ? `<button class="btn sm" id="resetB" title="${T(L("Kembalikan arah kamera (tombol 0)", "Reset camera direction (key 0)"))}">${I("reset", 18)} <span>${T(L("Atur ulang kamera", "Reset camera"))}</span></button>` : ""}
       <button class="btn sm" id="studyB">${I("book", 18)} <span>${T(X.study)}</span></button>
       <button class="btn sm" data-go="atlas">${I("atlas", 18)} <span>${T(X.nav.atlas)}</span></button>
       ${Z.sim ? `<button class="btn sm" data-go="lab">${I("lab", 18)} <span>${T(X.nav.lab)}</span></button>` : ""}
@@ -571,13 +640,16 @@ function renderHUD() {
       <p class="dim" style="margin:8px 4px 0">${T(L("Ketuk zona untuk membukanya di Atlas (Oksi tidak dipindah).", "Tap a zone to open it in the Atlas (Oxy isn’t moved)."))}</p></nav>
     <div class="scale glass" aria-label="${T(L("Skala", "Scale"))}">${["Tubuh|Body", "Organ|Organ", "Jaringan|Tissue", "Sel & molekul|Cell & molecule"].map((n, k) => `<span class="${k === SCALE[Z.id] ? "on" : ""}">${esc(n.split("|")[S.lang === "en" ? 1 : 0])}</span>`).join("")}<small>${T(L("ilustrasi diperbesar", "magnified illustration"))}</small></div>
     ${S.depth === "A" && (Z.id === "Z07" || Z.id === "Z08") ? `<div class="pdata glass"><b>${T(L("Data tekanan parsial (kira-kira)", "Partial pressure data (approx.)"))}</b><table><tr><th></th><th>PO₂</th><th>PCO₂</th></tr><tr><td>${T(L("Udara alveolus", "Alveolar air"))}</td><td>~100</td><td>~40</td></tr><tr><td>${T(L("Darah vena (masuk kapiler)", "Venous blood (entering)"))}</td><td>~40</td><td>~45</td></tr></table><small>mmHg · ${T(L("nilai khas saat istirahat; bisa berbeda", "typical resting values; can vary"))}</small></div>` : ""}
-    <div id="dialog" class="glass" role="region" aria-live="polite" style="display:none"></div>`;
+    <div id="dialog" class="glass" role="region" aria-label="${T(L("Dialog", "Dialogue"))}" style="display:none"></div>`;
   bindCommon($("#hud"));
   $("#pauseB").onclick = openPause;
   $("#depthB").onclick = async () => { await pickDepth(false); if (S.depth === "F") return openJunior(); renderHUD(); paintDialog(true); };
   $("#mapB").onclick = () => { const mm = $("#minimap"); mm.classList.toggle("on"); $("#mapB").setAttribute("aria-expanded", mm.classList.contains("on")); };
-  $$("[data-mz]").forEach((b) => (b.onclick = () => openAtlas(+b.dataset.mz)));
-  $("#studyB").onclick = () => openStudy(Z); $("#scanB").onclick = scanZone;
+  // jump straight to a reached checkpoint (no long camera ride); zones not reached yet open as an Atlas preview
+  $$("[data-mz]").forEach((b) => { const i = +b.dataset.mz, reached = S.adv.completed.includes(ZONES[i].id) || i <= S.adv.zone;
+    b.title = T(reached ? L("Lompat ke zona ini", "Jump to this zone") : L("Pratinjau di Atlas", "Preview in the Atlas"));
+    b.onclick = () => (reached && i !== R.zi ? enterZone(i, 0) : openAtlas(i)); });
+  $("#studyB").onclick = () => openStudy(Z); $("#scanB").onclick = scanZone; if ($("#resetB")) $("#resetB").onclick = () => world?.resetView();
   R.hsEls.clear(); mountFlat($("#hud"), Z);
   paintDialog(true);
 }
@@ -632,8 +704,14 @@ function observeFirst(Z, tok) {
   }).then(() => { R.waitObs = null; R.dialog = null; paintDialog(); });
 }
 // scan: briefly highlights every observation point in view and announces how many (PV-044)
-function scanZone() { const L0 = hsLayer(); if (!L0) return; L0.classList.add("scan"); AU.sfx("hint"); setTimeout(() => L0.classList.remove("scan"), 2600);
-  const Z = zoneForScreen(), left = Z.hotspots.filter((h) => !S.discoveries[Z.id + ":" + h.id]).length; toast(T(L(`${Z.hotspots.length} titik amatan · ${left} belum dibuka`, `${Z.hotspots.length} observation points · ${left} not opened yet`))); }
+function scanZone() { // highlight every observation point AND list them, so no one needs precise 3D tapping (doc §18)
+  const L0 = hsLayer(); if (L0) { L0.classList.add("scan"); setTimeout(() => L0.classList.remove("scan"), 2600); } AU.sfx("hint");
+  const Z = zoneForScreen(); if (!Z) return;
+  openPanel(() => `<div class="ph"><h3>${I("search", 18)} ${T(L("Titik amatan", "Observation points"))}</h3><button class="btn ico ghost" data-close aria-label="${T(UI.close)}">${I("x")}</button></div>
+    <p class="dim">${esc(Z.id)} · ${esc(T(Z.name))} — ${T(L("pilih satu untuk diamati.", "pick one to observe."))}</p>
+    <div class="flist">${Z.hotspots.map((h) => `<button class="btn sm" data-sh="${h.id}">${S.discoveries[Z.id + ":" + h.id] ? "✓ " : ""}${esc(T(h.t))}</button>`).join("")}</div>`);
+  setTimeout(() => $$("[data-sh]").forEach((b) => (b.onclick = () => openHotspot(Z, Z.hotspots.find((h) => h.id === b.dataset.sh)))), 0);
+}
 function hsLayer() { return R.screen === "hud" ? $("#hs") : R.screen === "atlas" ? $("#ahs") : null; }
 function zoneForScreen() { return R.screen === "hud" ? ZONES[R.zi] : R.screen === "atlas" ? ZONES[R.atlasZ] : null; }
 function tick() {
@@ -867,15 +945,15 @@ function labAnim() {
     if (tok !== R.labTok || !cv.isConnected || R.screen !== "lab") return;
     const v = R.labIn, J = validate("SIM03", v) ? (v.A * v.dP) / v.T : 0, mid = H / 2, th = 16 * v.T, win = W * 0.3 * v.A;
     x.fillStyle = "#172231"; x.fillRect(0, 0, W, H);
-    x.fillStyle = "#1c2a3a"; x.fillRect(0, 0, W, mid - th); x.fillStyle = "#5a0a18"; x.fillRect(0, mid + th, W, H);
-    x.fillStyle = "#3a0a14"; x.fillRect(0, mid - th, W, th * 2);
+    x.fillStyle = "#1c2a3a"; x.fillRect(0, 0, W, mid - th); x.fillStyle = "#7d2a3a"; x.fillRect(0, mid + th, W, H);
+    x.fillStyle = "#a35e68"; x.fillRect(0, mid - th, W, th * 2);
     x.fillStyle = "#f2b9c4"; x.fillRect(W / 2 - win / 2, mid - th, win, th * 0.66); x.fillStyle = "#FAC172"; x.fillRect(W / 2 - win / 2, mid - th * 0.33, win, th * 0.66); x.fillStyle = "#d8566c"; x.fillRect(W / 2 - win / 2, mid + th * 0.33, win, th * 0.67);
     for (const p of parts) {
       p.x += (Math.random() - 0.5) * 6; p.y += (Math.random() - 0.5) * 6 + (S.reduced ? 0 : J * 1.6);
       const inWin = Math.abs(p.x - W / 2) < win / 2;
       if (!inWin && Math.abs(p.y - mid) < th + 4) p.y += p.y < mid ? -8 : 8;
       if (p.y < 0) p.y = H - 2; if (p.y > H) p.y = 2; if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
-      x.fillStyle = "#0F8ABE"; x.beginPath(); x.arc(p.x, p.y, 4, 0, 7); x.fill();
+      x.fillStyle = "#6CC4F0"; x.beginPath(); x.arc(p.x, p.y, 4, 0, 7); x.fill();
     }
     x.font = "600 26px Lexend"; x.fillStyle = "#E6EEF5"; x.fillText(T(L("alveolus", "alveolus")), 20, 40); x.fillText(T(L("darah", "blood")), 20, H - 20);
     if (J !== 0) { x.strokeStyle = "#0F8ABE"; x.fillStyle = "#0F8ABE"; x.lineWidth = 8; const y0 = J > 0 ? 90 : H - 90, y1 = J > 0 ? H - 90 : 90; x.beginPath(); x.moveTo(W - 80, y0); x.lineTo(W - 80, y1); x.stroke(); x.beginPath(); x.moveTo(W - 100, y1 - 26 * Math.sign(J)); x.lineTo(W - 60, y1 - 26 * Math.sign(J)); x.lineTo(W - 80, y1); x.fill(); x.fillText("O₂ " + T(L("netto", "net")), W - 210, y0 + (J > 0 ? -30 : 50)); }
@@ -893,13 +971,15 @@ function renderLab() {
     <span class="chip m">${T(X.nav.lab)}</span><h1 class="ptitle">${esc(T(cfg.name))}</h1><p class="muted">${T(X.labSub)}</p>
     <div class="tabs">${Object.keys(SIMS).map((k) => `<button data-sim="${k}" aria-pressed="${k === sim}">${esc(T(SIMS[k].name))}</button>`).join("")}</div>
     <div class="grid2">
-      <div class="card"><p class="q" style="margin-top:0">${esc(T(cfg.q))}</p>
+      <div class="card"><ol class="xsteps">${[L("Tujuan", "Aim"), L("Hipotesis", "Hypothesis"), L("Ubah variabel", "Change a variable"), L("Hasil vs baseline", "Result vs baseline"), L("Kesimpulan", "Conclusion"), L("Batasan model", "Model limits")].map((t, i) => `<li><span>${i + 1}</span>${T(t)}</li>`).join("")}</ol>
+        <p class="q" style="margin-top:0"><span class="dim">${T(L("Tujuan", "Aim"))}:</span> ${esc(T(cfg.q))}</p>
         <div class="seg" style="margin-bottom:8px"><button data-mode="guided" aria-pressed="${R.labMode === "guided"}">${T(X.guided)}</button><button data-mode="free" aria-pressed="${R.labMode === "free"}">${T(X.free)}</button></div>
         ${cfg.inputs.map((i) => `<div class="slider"><label for="in-${i.k}"><span>${esc(T(i.l))}</span><b>${fmt(v[i.k])}</b></label><div class="pair"><input id="in-${i.k}" type="range" min="${i.min}" max="${i.max}" step="${i.step}" value="${v[i.k]}" data-in="${i.k}"><input type="number" step="${i.step}" value="${v[i.k]}" data-num-in="${i.k}" aria-label="${esc(T(i.l))}"></div></div>`).join("")}
         <div class="err" role="alert">${esc(R.labErr || "")}</div>
         ${R.labMode === "guided" ? `<p style="margin:10px 0 6px">${T(X.hyp)}</p><div class="seg">${hypOpts.map(([k, t]) => `<button data-hyp="${k}" aria-pressed="${R.hyp === k}">${T(t)}</button>`).join("")}</div>` : ""}
         <div class="row" style="margin-top:14px"><button class="btn pri" id="runB" ${ok && (R.labMode === "free" || R.hyp) ? "" : "disabled"}>${T(X.run)}</button><button class="btn" id="baseB">${T(X.base)}</button></div>
-        <details style="margin-top:14px"><summary class="muted">${T(X.assumptions)}</summary><p class="dim">${esc(T(cfg.note))}</p></details>
+        <div class="limits"><b>${I("lab", 16)} ${T(L("Batasan model", "Model limits"))}</b><p>${esc(T(cfg.note))}</p><p class="dim">${T(L("Ini model belajar yang disederhanakan, bukan simulasi klinis yang tervalidasi.", "This is a simplified learning model, not a validated clinical simulation."))}</p></div>
+        ${runs.length ? `<div class="concl"><label for="conclIn"><b>${T(L("Kesimpulanmu", "Your conclusion"))}</b> <span class="dim">${T(L("(opsional, tersimpan di Jurnal)", "(optional, saved to the Journal)"))}</span></label><textarea id="conclIn" rows="2" placeholder="${T(L("Apa yang terjadi dibanding baseline, dan mengapa?", "What changed compared with the baseline, and why?"))}">${esc(runs[runs.length - 1].concl || "")}</textarea><button class="btn sm" id="conclB">${T(L("Simpan ke Jurnal", "Save to Journal"))}</button></div>` : ""}
       </div>
       <div class="card"><div class="vis">${ok ? labVisual(sim, v, res) : ""}</div>
         <div class="res">${ok ? Object.entries(res.out).map(([k, n]) => `<div><span>${esc(k)}</span><b>${fmt(n)}</b><span class="dim">baseline ${fmt(base.out[k])}</span></div>`).join("") : `<div><span>${T(X.invalid)}</span></div>`}</div>
@@ -917,6 +997,7 @@ function renderLab() {
   $$("[data-in]").forEach((s) => (s.oninput = () => { R.labIn[s.dataset.in] = +s.value; R.labErr = ""; refreshLab(); }));
   $$("[data-num-in]").forEach((s) => (s.onchange = () => { const k = s.dataset.numIn, n = parseFloat(String(s.value).replace(",", ".")); const i = cfg.inputs.find((x) => x.k === k); if (!Number.isFinite(n) || n < i.min || n > i.max || (k === "T" && n <= 0)) { R.labErr = T(X.invalid) + ` (${fmt(i.min)}–${fmt(i.max)})`; renderLab(); return; } R.labIn[k] = n; R.labErr = ""; refreshLab(); }));
   $("#baseB").onclick = () => { resetLabInputs(); renderLab(); };
+  if ($("#conclB")) $("#conclB").onclick = () => { const r = runs[runs.length - 1]; r.concl = $("#conclIn").value.trim().slice(0, 600); save(); toast(T(L("Kesimpulan tersimpan di Jurnal.", "Conclusion saved to the Journal."))); };
   $("#runB").onclick = () => {
     if (!validate(sim, R.labIn)) { R.labErr = T(X.invalid); renderLab(); return; }
     const r = compute(sim, R.labIn); let hypOk = null;
@@ -947,6 +1028,7 @@ function refreshLab() {
 
 // ---------- atlas ----------
 function openAtlas(zi, hsId) {
+  if (!world && !S.no3d && !R.atlasWait) { R.atlasWait = true; ensureWorld(true).then((w) => { R.atlasWait = false; if (w !== undefined) openAtlas(zi, hsId); }); return; }
   if (R.screen === "hud") R.ret = { zone: R.zi, beat: R.beat };
   R.run++; R.dialog = null; closeModal(); AU.stopVoice();
   if (!hsId) closePanel(); R.atlasZ = zi ?? 0; R.atlasS = 0.3;
@@ -1027,6 +1109,12 @@ function renderProgress() {
       <div class="card"><h3>${T(X.journal)}</h3>${ZONES.map((z) => { const hs = z.hotspots.filter((h) => S.discoveries[z.id + ":" + h.id]); return `<details><summary><b>${z.id}</b> ${esc(T(z.name))} <span class="dim">${hs.length}/${z.hotspots.length}</span></summary>${hs.map((h) => `<p style="margin:6px 0"><b>${esc(T(h.t))}</b> — <span class="muted">${esc(T(h.b))}</span></p>`).join("") || `<p class="dim">${T(L("Belum ditemukan. Buka titik bercahaya di Petualangan atau Atlas.", "Not found yet. Open glowing points in the Adventure or Atlas."))}</p>`}
           <label class="dim" for="note-${z.id}">${T(X.notes)}</label><textarea id="note-${z.id}" data-note="${z.id}" rows="2">${esc(S.notes[z.id] || "")}</textarea></details>`; }).join("")}</div>
     </div>
+    <div class="card" style="margin-top:18px" id="journal"><h3>${I("journal", 18)} ${T(L("Jurnal ilmiah", "Scientific journal"))}</h3>
+      <p class="dim">${T(L("Eksperimen, hipotesis, kesimpulan, dan refleksimu tersimpan di sini.", "Your experiments, hypotheses, conclusions and reflections live here."))}</p>
+      ${(() => { const items = [...S.runs.map((r) => ({ at: r.at, html: `<span class="chip m">${I("lab", 14)} ${esc(T(SIMS[r.sim]?.name || r.sim))}</span> ${r.hyp ? `${T(L("Hipotesis", "Hypothesis"))}: <b>${esc(r.hyp)}</b> ${r.hypOk ? "✓" : "✗"}` : T(L("Eksplorasi bebas", "Free exploration"))}${r.concl ? `<br><span class="dim">${T(L("Kesimpulan", "Conclusion"))}:</span> ${esc(r.concl)}` : ""}` })),
+          ...(S.journal || []).map((j) => ({ at: j.at, html: `<span class="chip t">${I("journal", 14)} ${T(L("Refleksi", "Reflection"))} · ${esc(j.zone)}</span> ${j.feel ? `<b>${T({ clear: L("sudah jelas", "clear"), partly: L("sebagian", "partly"), unsure: L("masih bingung", "still unsure") }[j.feel])}</b>` : ""}${j.text ? `<br>${esc(j.text)}` : ""}` }))].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+        return items.length ? `<ul class="jl">${items.slice(0, 30).map((it) => `<li><span class="dim">${esc(new Date(it.at).toLocaleString(S.lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span><div>${it.html}</div></li>`).join("")}</ul>` : `<p class="dim">${T(L("Belum ada catatan. Selesaikan misi atau jalankan eksperimen di Lab.", "Nothing yet. Finish a mission or run an experiment in the Lab."))}</p>`; })()}
+    </div>
     <div class="card" style="margin-top:18px"><div class="row spread"><h3>${T(X.history)}</h3><button class="btn sm" id="sumB">${T(X.copySum)}</button></div>
       ${S.evidence.length ? `<div class="scroll"><table><thead><tr><th>${T(L("Waktu", "Time"))}</th><th>${T(UI.mission)}</th><th>${T(L("Butir", "Item"))}</th><th>${T(UI.depth)}</th><th>H</th><th>Status</th></tr></thead><tbody>${S.evidence.slice(-30).reverse().map((e) => `<tr><td class="n">${new Date(e.timestamp).toLocaleString(S.lang === "id" ? "id-ID" : "en-GB", { dateStyle: "short", timeStyle: "short" })}</td><td>${esc(e.missionId)}</td><td>${esc(e.itemId)}</td><td>${esc(e.depth)}</td><td class="n">${e.hintLevel}</td><td><span class="st ${e.kind}">${T(X[e.kind === "deferred" ? "deferredS" : e.kind])}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">${T(L("Belum ada jawaban tercatat.", "No answers recorded yet."))}</p>`}
       <p class="dim">${T(X.privacy)}</p></div>`);
@@ -1085,42 +1173,52 @@ function openWipe(back) {
 
 // ---------- comfort presets (PV-077) ----------
 const PRESETS = {
-  focus: { name: L("Ramah fokus", "Focus-friendly"), desc: L("Gerak dikurangi, musik lebih pelan, tanpa ajakan tiba-tiba.", "Less motion, quieter music, no sudden prompts."), set: { reduced: true, musicVol: 0.25, nudges: false } },
+  focus: { name: L("Ramah fokus", "Focus-friendly"), desc: L("Hanya yang penting di layar, gerak dikurangi, tanpa ajakan tiba-tiba.", "Only essentials on screen, less motion, no sudden prompts."), set: { reduced: true, musicVol: 0.25, nudges: false, focus: true } },
   read: { name: L("Mudah dibaca", "Enhanced readability"), desc: L("Teks lebih besar dan kontras lebih tinggi.", "Larger text and higher contrast."), set: { textScale: 1.2, hc: true } },
-  simple: { name: L("Kontrol sederhana", "Simplified controls"), desc: L("Tanpa tarik kamera; cukup ketuk tombol besar.", "No camera dragging; just tap big buttons."), set: { simple: true, dragSens: 0 } },
+  simple: { name: L("Kontrol sederhana", "Simplified controls"), desc: L("Tanpa tarik kamera; cukup ketuk tombol dan daftar.", "No camera dragging; just tap buttons and lists."), set: { simple: true, dragSens: 0 } },
+  motion: { name: L("Gerak dikurangi", "Reduced motion"), desc: L("Tanpa animasi melayang, kamera langsung pindah.", "No floating animation; the camera cuts instead of flying."), set: { reduced: true } },
+  quiet: { name: L("Lingkungan tenang", "Quiet environment"), desc: L("Musik dan suasana dimatikan, efek suara pelan.", "Music and ambience off, sound effects soft."), set: { music: false, amb: false, sfxVol: 0.15 } },
 };
-function applyPreset(k) { const p = PRESETS[k]; if (!p) return; const on = (S.presets ||= []).includes(k);
-  if (on) { S.presets = S.presets.filter((x) => x !== k); const d = defaults(); Object.keys(p.set).forEach((key) => (S[key] = key === "reduced" ? matchMedia("(prefers-reduced-motion: reduce)").matches : d[key] ?? (key === "textScale" ? 1 : key === "musicVol" ? 0.5 : key === "dragSens" ? 1 : key === "nudges" ? true : false))); }
+function applyPreset(k) { if (k === "default") { [...(S.presets || [])].forEach((x) => applyPreset(x)); return; } const p = PRESETS[k]; if (!p) return; const on = (S.presets ||= []).includes(k);
+  if (on) { S.presets = S.presets.filter((x) => x !== k); const d = defaults(); Object.keys(p.set).forEach((key) => (S[key] = key === "reduced" ? matchMedia("(prefers-reduced-motion: reduce)").matches : d[key] ?? (key === "textScale" ? 1 : key === "musicVol" ? 0.5 : key === "dragSens" ? 1 : key === "nudges" ? true : key === "music" || key === "amb" ? true : key === "sfxVol" ? 0.35 : false))); }
   else { S.presets.push(k); Object.assign(S, p.set); }
   save(); applyPrefs(); }
-const presetRow = () => `<div class="cards presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="pick" data-preset="${k}" aria-pressed="${(S.presets || []).includes(k)}"><b>${T(p.name)}</b><span>${T(p.desc)}</span></button>`).join("")}</div>`;
+const presetRow = () => `<div class="cards presets"><button class="pick" data-preset="default" aria-pressed="${!(S.presets || []).length}"><b>${T(L("Pengalaman standar", "Default experience"))}</b><span>${T(L("Semua bantuan dimatikan.", "All helpers off."))}</span></button>${Object.entries(PRESETS).map(([k, p]) => `<button class="pick" data-preset="${k}" aria-pressed="${(S.presets || []).includes(k)}"><b>${T(p.name)}</b><span>${T(p.desc)}</span></button>`).join("")}</div>`;
 function bindPresets(root, after) { $$("[data-preset]", root).forEach((b) => (b.onclick = () => { applyPreset(b.dataset.preset); after?.(); })); }
 
-// ---------- first-time onboarding (PV-013): meet Oksi → pick a level → language & comfort → start; can be skipped ----------
+// ---------- first-time onboarding (doc §4): welcome → meet Oksi → the world → level → language → comfort → dashboard ----------
+// No account. Every step can be skipped; returning players never see it again (Settings changes the same choices).
 function onboarding() {
   return new Promise((res) => {
-    let step = 0; const finish = (go) => { S.onboarded = true; save(); closeModal(); res(go); };
+    let step = 0; const N = 7; const finish = (go) => { S.onboarded = true; save(); closeModal(); applyPrefs(); res(go); };
     R.modalDismiss = () => finish(false);
     R.modalBind = () => {
       const d = $("#dlg");
-      $("[data-skip]", d)?.addEventListener("click", () => finish(false));
-      $("[data-next]", d)?.addEventListener("click", () => { step++; R.modalRender(); $("#dlg button")?.focus(); });
+      $$("[data-skip]", d).forEach((b) => (b.onclick = () => finish(false)));
+      $("[data-next]", d)?.addEventListener("click", () => { step++; R.modalRender(); $("#dlg [data-next], #dlg [data-start]")?.focus(); });
       $("[data-prev]", d)?.addEventListener("click", () => { step--; R.modalRender(); });
       $$("[data-depth]", d).forEach((b) => (b.onclick = () => { if (S.depth && S.depth !== b.dataset.depth) switchGrade(S.depth, b.dataset.depth); S.depth = b.dataset.depth; save(); applyPrefs(); step++; R.modalRender(); }));
+      $$("[data-lang]", d).forEach((b) => (b.onclick = () => { S.lang = b.dataset.lang; save(); applyPrefs(); R.modalRender(); }));
+      $$("[data-ts]", d).forEach((b) => (b.onclick = () => { S.textScale = +b.dataset.ts; save(); applyPrefs(); R.modalRender(); }));
       bindPresets(d, () => R.modalRender());
       $("[data-start]", d)?.addEventListener("click", () => finish(true));
     };
-    const dots = () => `<div class="obdots" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+    const dots = () => `<div class="obdots" role="img" aria-label="${T(L("Langkah", "Step"))} ${step + 1}/${N}">${Array.from({ length: N }, (_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+    const nav = (canPrev = true, nextLbl) => `<div class="row spread obnav">${canPrev ? `<button class="btn ghost sm" data-prev>${I("back", 16)} ${T(UI.back)}</button>` : `<button class="btn ghost sm" data-skip>${T(L("Lewati pengenalan", "Skip intro"))}</button>`}<button class="btn pri" data-next>${T(nextLbl || L("Lanjut", "Next"))} ${I("arrow", 18)}</button></div>`;
     openModal(() => {
-      const skip = `<button class="btn ghost sm" data-skip>${T(L("Lewati", "Skip"))}</button>`;
-      if (step === 0) return `${dots()}<div class="ob1">${ART.oxy()}<div><h2>${T(L("Halo! Aku Oksi.", "Hi! I'm Oxy."))}</h2><p class="muted">${T(L("Aku molekul oksigen. Ayo ikuti perjalananku dari udara sampai ke darah — kamu yang memimpin.", "I'm an oxygen molecule. Follow my journey from the air into the blood — you lead the way."))}</p></div></div><div class="row spread">${skip}<button class="btn pri" data-next>${T(L("Lanjut", "Next"))} ${I("arrow", 18)}</button></div>`;
-      if (step === 1) return `${dots()}<h2>${T(X.pickDepth)}</h2><p class="muted">${T(L("Pilih yang sesuai jenjangmu. Bisa diganti kapan saja di Pengaturan; progres tiap jenjang disimpan terpisah.", "Choose your school level. You can change it any time in Settings; each level keeps its own progress."))}</p>
+      if (step === 0) return `${dots()}<div class="ob1"><div class="obLogo">${ART.oxy()}</div><div><span class="chip t">PhysioVerse</span><h2>${T(L("Selamat datang di PhysioVerse", "Welcome to PhysioVerse"))}</h2><p class="muted">${T(L("Petualangan sains untuk menjelajahi tubuh manusia: cerita, eksplorasi, dan eksperimen dalam satu dunia.", "A science adventure through the human body: stories, exploration and experiments in one world."))}</p><p class="dim">${T(L("Tanpa akun. Progres disimpan di browser ini saja.", "No account. Progress is saved in this browser only."))}</p></div></div>${nav(false, L("Mulai kenalan", "Let's begin"))}`;
+      if (step === 1) return `${dots()}<div class="ob1"><div class="obLogo">${ART.oxy()}</div><div><h2>${T(L("Halo! Aku Oksi.", "Hi! I'm Oxy."))}</h2><p class="muted">${T(L("Aku molekul oksigen (O₂): dua atom oksigen yang bergandengan. Aku penasaran ke mana udara pergi setelah kamu menarik napas.", "I'm an oxygen molecule (O₂): two oxygen atoms holding hands. I'm curious where air goes after you breathe in."))}</p><p class="dim">${T(L("Di PhysioVerse aku berwarna biru. Itu warna pengajaran — oksigen sebenarnya tidak berwarna.", "In PhysioVerse I'm blue. That's a teaching colour — real oxygen has no colour."))}</p></div></div>${nav()}`;
+      if (step === 2) return `${dots()}<h2>${T(L("Dunia PhysioVerse", "The PhysioVerse world"))}</h2><p class="muted">${T(L("Chapter pertama: The First Breath — perjalanan udara dari luar tubuh sampai ke darah.", "Chapter one: The First Breath — air's journey from outside the body into the blood."))}</p>
+        <ol class="obloop">${[["eye", L("Amati", "Observe")], ["spark", L("Bertanya", "Wonder")], ["target", L("Coba", "Interact")], ["book", L("Jelaskan", "Explain")], ["journal", L("Renungkan", "Reflect")]].map(([ic, t], i) => `<li style="--c:${["#018ABE", "#FAC172", "#FF8357", "#7EA00E", "#8474A1"][i]}"><span>${I(ic === "eye" ? "search" : ic, 20)}</span>${T(t)}</li>`).join("")}</ol>
+        <p class="dim">${T(L("Tidak ada nyawa, tidak ada timer wajib. Kamu boleh minta petunjuk kapan saja.", "No lives, no forced timers. You can ask for a hint any time."))}</p>${nav()}`;
+      if (step === 3) return `${dots()}<h2>${T(X.pickDepth)}</h2><p class="muted">${T(L("Pilih yang sesuai jenjangmu. Bisa diganti kapan saja di Pengaturan; progres tiap jenjang disimpan terpisah.", "Choose your school level. You can change it any time in Settings; each level keeps its own progress."))}</p>
         <div class="cards">${DEPTHS.map((dd, i) => `<button class="pick" data-depth="${dd.id}" aria-pressed="${S.depth === dd.id}"><span class="chip ${["c", "t", "m"][i]}">${T(X.depthLook[i])}</span><b>${T(dd.name)}</b><span>${T(dd.desc)}</span></button>`).join("")}</div>
-        <div class="row spread"><button class="btn ghost sm" data-prev>${T(UI.back)}</button>${skip}</div>`;
-      if (step === 2) return `${dots()}<h2>${T(L("Bahasa & kenyamanan", "Language & comfort"))}</h2><div class="row spread" style="margin:12px 0"><span>${T(UI.lang)}</span>${langSeg()}</div><p class="muted">${T(L("Pilih bantuan yang cocok (boleh lebih dari satu, boleh tidak sama sekali):", "Pick any helpers you like (more than one, or none):"))}</p>${presetRow()}
-        <div class="row spread"><button class="btn ghost sm" data-prev>${T(UI.back)}</button><button class="btn pri" data-next>${T(L("Lanjut", "Next"))} ${I("arrow", 18)}</button></div>`;
-      return `${dots()}<div class="ob1">${ART.oxy()}<div><h2>${T(L("Siap!", "All set!"))}</h2><p class="muted">${T(S.depth === "F" ? L("Mode SD: cerita 2D bersama Oksi, dengan 7 titik dan stiker Buku Tubuhku.", "Primary mode: a 2D story with Oxy, 7 stops and My Body Book stickers.") : L("Petualangan 3D: amati, prediksi, lalu jelaskan di setiap zona.", "3D adventure: observe, predict, then explain in each zone."))}</p></div></div>
-        <div class="row spread"><button class="btn ghost sm" data-prev>${T(UI.back)}</button><span class="row"><button class="btn" data-skip>${T(L("Lihat beranda", "See the home page"))}</button><button class="btn pri" data-start>${I("play", 18)} ${T(L("Mulai", "Start"))}</button></span></div>`;
+        <div class="row spread obnav"><button class="btn ghost sm" data-prev>${I("back", 16)} ${T(UI.back)}</button>${S.depth ? `<button class="btn pri" data-next>${T(L("Lanjut", "Next"))} ${I("arrow", 18)}</button>` : ""}</div>`;
+      if (step === 4) return `${dots()}<h2>${T(L("Pilih bahasa", "Choose a language"))}</h2><p class="muted">${T(L("Teks, suara, dan mode SD mengikuti bahasa ini.", "Text, voice and the primary mode follow this language."))}</p><div class="row" style="margin:16px 0">${langSeg()}</div>${nav()}`;
+      if (step === 5) return `${dots()}<h2>${T(L("Belajar dengan nyaman", "Learn comfortably"))}</h2><p class="muted">${T(L("Pilih bantuan yang cocok (boleh lebih dari satu, boleh tidak sama sekali). Tidak perlu menjelaskan alasannya.", "Pick any helpers you like (several, or none). You never need to explain why."))}</p>${presetRow()}
+        <div class="row spread"><span>${T(L("Ukuran teks", "Text size"))}</span>${seg("ts", S.textScale || 1, [[1, L("Normal", "Normal")], [1.15, L("Besar", "Large")], [1.3, L("Sangat besar", "Extra large")]])}</div>${nav()}`;
+      return `${dots()}<div class="ob1"><div class="obLogo">${ART.oxy()}</div><div><h2>${T(L("Siap!", "All set!"))}</h2><p class="muted">${T(S.depth === "F" ? L("Mode SD: cerita 2D bersama Oksi — 7 titik organ, permainan singkat, dan stiker Buku Tubuhku.", "Primary mode: a 2D story with Oxy — 7 organ stops, short games and My Body Book stickers.") : S.depth === "A" ? L("SMA: petualangan 3D lanjutan — investigasi, data tekanan parsial, eksperimen, dan jurnal.", "Senior high: advanced 3D adventure — investigations, partial-pressure data, experiments and a journal.") : L("SMP: petualangan 3D terpandu — amati, coba, lalu jelaskan di setiap zona.", "Junior high: guided 3D adventure — observe, try, then explain in every zone."))}</p></div></div>
+        <div class="row spread obnav"><button class="btn ghost sm" data-prev>${I("back", 16)} ${T(UI.back)}</button><span class="row"><button class="btn" data-skip>${T(L("Lihat beranda", "See the home page"))}</button><button class="btn pri" data-start>${I("play", 18)} ${T(L("Mulai petualangan", "Start the adventure"))}</button></span></div>`;
     });
   });
 }
@@ -1166,6 +1264,9 @@ function openSettings() {
     $("[data-testv]", d).onclick = () => { AU.unlock(); AU.speak("z00_b0", T(ZONES[0].beats[0].t), "oxy"); };
     $("[data-reset]", d).onclick = () => { closeModal(); openWipe(() => openSettings()); };
     $("[data-backup]", d).onclick = () => { closeModal(); openBackup(() => openSettings()); };
+    $$("[data-cap]", d).forEach((b) => (b.onclick = () => { S.capSize = +b.dataset.cap; save(); applyPrefs(); R.modalRender(); }));
+    $$("[data-capbg]", d).forEach((b) => (b.onclick = () => { S.capBg = b.dataset.capbg; save(); applyPrefs(); R.modalRender(); }));
+    $$("[data-cs]", d).forEach((b) => (b.onclick = () => { S.dragSens = +b.dataset.cs; save(); R.modalRender(); }));
     $$("[data-ts]", d).forEach((b) => (b.onclick = () => { S.textScale = +b.dataset.ts; save(); applyPrefs(); R.modalRender(); }));
     $$("[data-vr]", d).forEach((b) => (b.onclick = () => { S.voiceRate = +b.dataset.vr; save(); R.modalRender(); }));
     $$("[data-n3]", d).forEach((b) => (b.onclick = () => { S.no3d = b.dataset.n3 === "1"; save(); if (!S.no3d && ["hud", "home", "atlas"].includes(R.screen)) world?.setActive(true); R.modalRender(); }));
@@ -1183,6 +1284,9 @@ function openSettings() {
       <div class="row spread"><span>${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</b> <span class="dim">(${T(X.depthLook[depthLevel()])})</span></span><button class="btn sm" data-dp>✎</button></div>
       <div class="row spread"><span>${T(X.motion)}</span>${seg("rm", S.reduced ? 1 : 0, [[1, X.on], [0, X.off]])}</div>
       <div class="row spread"><span>${T(L("Ukuran teks", "Text size"))}</span>${seg("ts", S.textScale || 1, [[1, L("Normal", "Normal")], [1.15, L("Besar", "Large")], [1.3, L("Sangat besar", "Extra large")]])}</div>
+      <div class="row spread"><span>${T(L("Ukuran teks dialog", "Caption size"))}</span>${seg("cap", S.capSize || 1, [[1, L("Normal", "Normal")], [1.2, L("Besar", "Large")], [1.4, L("Sangat besar", "Extra large")]])}</div>
+      <div class="row spread"><span>${T(L("Latar teks dialog", "Caption background"))}</span>${seg("capbg", S.capBg === "solid" ? "solid" : "glass", [["glass", L("Transparan", "See-through")], ["solid", L("Padat", "Solid")]])}</div>
+      <div class="row spread"><span>${T(L("Kecepatan kamera", "Camera speed"))}</span>${seg("cs", S.dragSens ?? 1, [[0, L("Diam", "Fixed")], [0.5, L("Pelan", "Slow")], [1, L("Normal", "Normal")], [1.5, L("Cepat", "Fast")]])}</div>
       <div class="row spread"><span>${T(L("Kontras tinggi", "High contrast"))}</span>${seg("hc", S.hc ? 1 : 0, [[1, X.on], [0, X.off]])}</div>
       <div class="row spread"><span>${T(L("Tampilan tanpa 3D", "View without 3D"))} <span class="dim">${world ? "" : T(L("(3D tidak tersedia di perangkat ini)", "(3D isn't available on this device)"))}</span></span>${seg("n3", flat() ? 1 : 0, [[1, X.on], [0, X.off]])}</div>
       <div><span>${T(L("Bantuan cepat", "Quick helpers"))}</span>${presetRow()}</div>
@@ -1199,6 +1303,7 @@ function openSettings() {
       </div>
     </div>
     <p class="dim">${T(X.privacy)} ${T(L("Subtitle selalu tampil; audio bukan satu-satunya sumber informasi.", "Subtitles always show; audio is never the only source of information."))}</p>
+    <p class="dim" style="margin-top:12px">${T(L("Privasi: tidak ada akun dan tidak ada data yang dikirim ke server. Progres hanya tersimpan di browser ini; gunakan Cadangkan untuk memindahkannya.", "Privacy: no account and nothing is sent to a server. Progress lives only in this browser; use Back up to move it."))}</p>
     <div class="row spread" style="margin-top:12px"><button class="btn sm" data-backup>${T(L("Cadangkan / pulihkan", "Back up / restore"))}</button><button class="btn sm danger" data-reset>${I("trash", 16)} ${T(X.resetP)}</button><button class="btn pri" data-x>${T(UI.close)}</button></div>`);
 }
 
@@ -1230,6 +1335,7 @@ addEventListener("keydown", (e) => {
   if ((e.key === "Enter" || e.key === " ") && R.dialog && !R.mission && !["input", "textarea", "select", "button"].includes(tag)) { e.preventDefault(); advanceDialog(); }
   if (e.key.toLowerCase() === "o" && !["input", "textarea"].includes(tag)) tapOxy();
   if (e.key.toLowerCase() === "s" && !["input", "textarea"].includes(tag)) scanZone();
+  if (R.screen === "hud" && world && !["input", "textarea", "select"].includes(tag)) { if (e.key === "+" || e.key === "=") world.zoom(-0.15); else if (e.key === "-") world.zoom(0.15); else if (e.key === "0") world.resetView(); }
   const arr = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] }[e.key];
   if (arr && world && !["input", "textarea", "select"].includes(tag) && !R.mission) { e.preventDefault(); world.drag(arr[0] * (S.dragSens || 1), arr[1] * (S.dragSens || 1)); }
 });
@@ -1237,26 +1343,45 @@ addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h =
 new MutationObserver(() => { const v = document.documentElement.getAttribute("data-theme"); if ((v === "dark" || v === "light") && v !== S.theme && !S.themeSet) { S.theme = v; applyPrefs(); rerender(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 // ---------- boot ----------
+// ---------- 3D world: loaded only when it is needed (PV-086/087) ----------
+// The dashboard and SD mode never wait for 3D. SMP/SMA users get it warmed up in the background after the dashboard shows;
+// entering a zone or the Atlas waits for it with a clear loading screen, and a failure offers "try again" or "view without 3D".
+const want3D = () => !S.no3d && S.depth !== "F";
+function ensureWorld(blocking = false) {
+  if (world) return Promise.resolve(world);
+  if (!R.worldP) R.worldP = (async () => {
+    const mod = await import("./world.js");
+    const w = new mod.World($("#scene"));
+    w.setQuality(S.quality); w.reduced = !!S.reduced; w.setTheme(S.theme); w.setStyle(depthLevel());
+    await w.init("assets/oxy.gltf.json");
+    world = w; window.__world = w;
+    if (R.screen === "home" && want3D()) { mountCanvas($("#heroStage")); world.setActive(true); } else if (R.screen === "home") world.setActive(false);
+    return w;
+  })().catch((err) => { console.warn("3D unavailable", err); R.worldP = null; R.worldErr = String(err?.message || err); throw err; });
+  if (!blocking) { R.worldP.catch(() => {}); return R.worldP; }
+  const ld = $("#loading"); ld.classList.add("on", "over"); $("#ldmsg").textContent = T(X.loadWorld); $("#lderr").hidden = true;
+  return R.worldP.then((w) => { ld.classList.remove("on", "over"); return w; }, (err) => {
+    $("#ldmsg").textContent = T(L("Dunia 3D gagal dimuat.", "The 3D world couldn't load."));
+    $("#lderr").hidden = false;
+    return new Promise((res) => {
+      $("#ldRetry").onclick = () => { ld.classList.remove("on", "over"); res(ensureWorld(true)); };
+      $("#ldFlat").onclick = () => { S.no3d = true; save(); ld.classList.remove("on", "over"); res(null); };
+      $("#ldHome").onclick = () => { ld.classList.remove("on", "over"); goHome(); res(undefined); };
+    });
+  });
+}
 (async function boot() {
   applyPrefs();
-  $("#ldmsg").textContent = T(X.loadOxy);
+  $("#ldmsg").textContent = T(L("Menyiapkan PhysioVerse…", "Getting PhysioVerse ready…"));
   await AU.init();
-  try {
-    const mod = await import("./world.js");
-    world = new mod.World($("#scene"));
-    world.setQuality(S.quality); world.reduced = !!S.reduced; world.setTheme(S.theme); world.setStyle(depthLevel());
-    await world.init("assets/oxy.gltf.json");
-    $("#ldmsg").textContent = T(X.loadWorld);
-    await sleep(30);
-    window.__world = world;
-  } catch (err) { console.warn("3D unavailable", err); world = null; toast(T(X.noGL)); }
   requestAnimationFrame(tick);
   const h = location.hash.slice(1);
   $("#loading").classList.remove("on");
   if (h === "atlas") openAtlas(0); else if (h === "lab") openLab(); else if (h === "review") go("review"); else if (h === "progress") go("progress"); else goHome();
   if (bootNote) toast(T(bootNote));
   if (!S.onboarded && !h && !/[?&]noob/.test(location.search)) { onboarding().then((goNow) => { if (goNow) (S.depth === "F" ? openJunior() : startAdventure(true)); else rerender(); }); }
-  window.__app = { get world() { return world; }, S, R, go, enterZone, openMission, openLab, openAtlas, ZONES, tapOxy, AU };
+  else if (want3D()) setTimeout(() => ensureWorld().catch(() => {}), 400);
+  window.__app = { get world() { return world; }, S, R, go, enterZone, openMission, openLab, openAtlas, ZONES, tapOxy, AU, ensureWorld };
   window.READY = true;
 })();
 }
