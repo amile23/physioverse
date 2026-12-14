@@ -24,7 +24,7 @@ export const UI = {
   resume: L("Lanjutkan cerita", "Continue story"),
   pause: L("Jeda", "Pause"),
   map: L("Peta", "Map"),
-  depth: L("Kedalaman", "Depth"),
+  depth: L("Jenjang", "Level"),
   lang: L("Bahasa", "Language"),
   oxy: L("Oxy", "Oxy"),
   narrator: L("Narator", "Narrator"),
@@ -44,9 +44,10 @@ export const UI = {
 };
 
 export const DEPTHS = [
-  { id: "F", name: L("Foundation", "Foundation"), desc: L("Bahasa sederhana, gambaran besar proses.", "Plain language, the big picture of each process.") },
-  { id: "I", name: L("Intermediate", "Intermediate"), desc: L("Mekanisme, sebab-akibat, prediksi dua tingkat.", "Mechanisms, cause and effect, two-tier predictions.") },
-  { id: "A", name: L("Advanced", "Advanced"), desc: L("Model kuantitatif ideal, asumsi dan batasnya.", "Idealised quantitative models, assumptions and limits.") },
+  // three game modes (Product Concept Book): SD = 2D interactive storybook; SMP & SMA = 3D scientific adventure
+  { id: "F", name: L("SD", "Primary (SD)"), desc: L("Petualangan Oksi 2D: kenali organ pernapasan dan urutannya, lalu kuis dasar.", "Oksi's 2D adventure: get to know the breathing organs and their order, then a basic quiz.") },
+  { id: "I", name: L("SMP", "Junior high (SMP)"), desc: L("Petualangan 3D terpandu: struktur, fungsi, dan sebab-akibat.", "Guided 3D adventure: structure, function, cause and effect.") },
+  { id: "A", name: L("SMA", "Senior high (SMA)"), desc: L("Petualangan 3D lanjutan: mekanisme, variabel, prediksi, dan data.", "Advanced 3D adventure: mechanisms, variables, predictions and data.") },
 ];
 
 export const SCENARIOS = [

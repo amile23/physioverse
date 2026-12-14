@@ -18,8 +18,8 @@ const KEY = "physioverse.ch01.v1";
 const X = {
   loadOxy: L("Memuat model Oxy…", "Loading the Oxy model…"), loadWorld: L("Membangun jaringan tubuh…", "Building body tissue…"), noGL: L("Grafis 3D tidak tersedia di perangkat ini. Petualangan tetap bisa dimainkan dengan tampilan sederhana.", "3D graphics aren’t available on this device. The adventure still works in a simple view."),
   pickSystem: L("Pilih sistem tubuh", "Choose a body system"), soon: L("Segera", "Soon"), open: L("Tersedia", "Available"),
-  pickDepth: L("Pilih kedalaman belajar", "Choose your learning depth"), depthNote: L("Kamu memilih sendiri dan bisa menggantinya kapan saja tanpa menghapus progres. Foundation tampil ramah anak; semakin tinggi, tampilan 3D semakin realistis.", "You choose, and you can change it any time without losing progress. Foundation looks kid-friendly; higher depths look more realistic in 3D."),
-  depthLook: [L("Kartun ramah anak", "Kid-friendly cartoon"), L("Semi-realistis", "Semi-realistic"), L("Realistis", "Realistic")],
+  pickDepth: L("Pilih mode game", "Choose your game mode"), depthNote: L("Ada 3 mode: SD bermain cerita sains 2D, SMP dan SMA bermain petualangan 3D. Kamu bisa menggantinya kapan saja tanpa menghapus progres.", "There are 3 modes: SD plays a 2D science story, SMP and SMA play the 3D adventure. You can change it any time without losing progress."),
+  depthLook: [L("Cerita 2D", "2D story"), L("Petualangan 3D", "3D adventure"), L("3D lanjutan", "Advanced 3D")],
   saveGo: L("Simpan & lanjut", "Save & continue"),
   introGoals: L("Tujuan belajar", "Learning goals"), goals: L("Membedakan ventilasi, difusi, dan pengangkutan oleh darah; mengenali struktur jalan napas dari hidung sampai kapiler.", "Tell apart ventilation, diffusion and blood transport; recognise airway structures from the nose to the capillary."),
   startFresh: L("Mulai dari awal", "Start from the beginning"), resumeAt: L("Lanjutkan dari", "Resume at"),
@@ -310,7 +310,7 @@ function pickDepth(required = true) {
     R.modalDismiss = required && !S.depth ? null : () => { closeModal(); res(S.depth); };
     R.modalBind = () => {
       $$("[data-depth]", $("#dlg")).forEach((b) => (b.onclick = () => { sel = b.dataset.depth; $$("[data-depth]", $("#dlg")).forEach((x) => x.setAttribute("aria-pressed", x.dataset.depth === sel)); $("#dlg [data-ok]").disabled = !sel; }));
-      $("#dlg [data-ok]").onclick = () => { const changed = S.depth && S.depth !== sel; S.depth = sel; save(); applyPrefs(); closeModal(); if (changed) toast(T(L("Kedalaman diganti; bukti lama tetap tersimpan. Tampilan 3D menyesuaikan di zona berikutnya.", "Depth changed; earlier evidence is kept. 3D look updates at the next zone."))); res(sel); };
+      $("#dlg [data-ok]").onclick = () => { const changed = S.depth && S.depth !== sel; S.depth = sel; save(); applyPrefs(); closeModal(); if (changed) toast(T(L("Mode game diganti; progres lama tetap tersimpan.", "Game mode changed; earlier progress is kept. 3D look updates at the next zone."))); res(sel); };
       const x = $("#dlg [data-x]"); if (x) x.onclick = () => { closeModal(); res(null); };
     };
     openModal(() => `<h2>${T(X.pickDepth)}</h2><p class="muted">${T(X.depthNote)}</p>
@@ -323,7 +323,7 @@ function intro() {
     R.modalDismiss = () => { closeModal(); res(null); };
     R.modalBind = () => {
       $$("[data-scn]", $("#dlg")).forEach((b) => (b.onclick = () => { S.scenario = b.dataset.scn; save(); R.modalRender(); }));
-      $("#dlg [data-chdepth]").onclick = async () => { closeModal(); await pickDepth(false); intro().then(res); };
+      $("#dlg [data-chdepth]").onclick = async () => { closeModal(); await pickDepth(false); if (S.depth === "F") { res(null); return openJunior(); } intro().then(res); };
       $("#dlg [data-fresh]").onclick = () => { closeModal(); res("fresh"); };
       const r = $("#dlg [data-resume]"); if (r) r.onclick = () => { closeModal(); res("resume"); };
       $("#dlg [data-x]").onclick = R.modalDismiss;
@@ -340,9 +340,26 @@ function intro() {
     });
   });
 }
+// ---------- SD mode: the 2D storybook "Petualangan Oksi" (sd.html), shown over the app ----------
+function openJunior() {
+  world?.setActive(false); AU.stopVoice(); AU.music("adventure");
+  let box = $("#junior");
+  if (!box) {
+    box = document.createElement("div"); box.id = "junior"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Petualangan Oksi · SD");
+    box.innerHTML = `<iframe src="sd.html" title="Petualangan Oksi"></iframe><button class="btn jclose" aria-label="${T(UI.close)}">✕</button>`;
+    document.body.appendChild(box);
+    const fr = box.querySelector("iframe");
+    fr.onload = () => { try { fr.contentDocument.documentElement.dataset.theme = S.theme === "dark" ? "dark" : "light"; } catch {} };
+    box.querySelector(".jclose").onclick = closeJunior;
+  } else { const fr = box.querySelector("iframe"); try { fr.contentDocument.documentElement.dataset.theme = S.theme === "dark" ? "dark" : "light"; fr.contentWindow.location.reload(); } catch {} }
+  box.classList.add("on"); R.junior = true;
+}
+function closeJunior() { const box = $("#junior"); if (box) box.classList.remove("on"); R.junior = false; goHome(); }
+addEventListener("message", (e) => { if (e.data === "pv:close" && R.junior) closeJunior(); });
 async function startAdventure(skipSys = false) {
   if (!skipSys) { const sys = await pickSystem(); if (!sys) return; }
   if (!S.depth) { const d = await pickDepth(true); if (!d) return; }
+  if (S.depth === "F") return openJunior();
   const how = await intro(); if (!how) return;
   if (how === "fresh") { S.adv = { started: true, zone: 0, beat: 0, completed: S.adv.completed || [], done: false }; save(); }
   if (!S.cinematicSeen && how === "fresh") await playCinematic();
@@ -350,6 +367,7 @@ async function startAdventure(skipSys = false) {
 }
 async function resumeAdventure() {
   if (!S.depth) { const d = await pickDepth(true); if (!d) return; }
+  if (S.depth === "F") return openJunior();
   enterZone(S.adv.zone, S.adv.beat);
 }
 
@@ -509,7 +527,7 @@ function renderHUD() {
     <div id="dialog" class="glass" role="region" aria-live="polite" style="display:none"></div>`;
   bindCommon($("#hud"));
   $("#pauseB").onclick = openPause;
-  $("#depthB").onclick = async () => { await pickDepth(false); renderHUD(); paintDialog(true); };
+  $("#depthB").onclick = async () => { await pickDepth(false); if (S.depth === "F") return openJunior(); renderHUD(); paintDialog(true); };
   $("#mapB").onclick = () => { const mm = $("#minimap"); mm.classList.toggle("on"); $("#mapB").setAttribute("aria-expanded", mm.classList.contains("on")); };
   $$("[data-mz]").forEach((b) => (b.onclick = () => openAtlas(+b.dataset.mz)));
   $("#studyB").onclick = () => openStudy(Z);
@@ -899,7 +917,7 @@ function renderReview() {
     <div class="row" style="margin:10px 0 18px"><span class="chip">${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</b></span><button class="btn sm" id="rvDepth">✎ ${T(UI.depth)}</button></div>
     <div class="card"><h3>${due.length ? T(L(`${due.length} misi perlu perhatian`, `${due.length} missions need attention`)) : T(X.nothingDue)}</h3>
     ${due.length ? `<div class="scroll"><table><thead><tr><th>${T(X.zone)}</th><th>${T(UI.mission)}</th><th>Status</th><th></th></tr></thead><tbody>${due.map(row).join("")}</tbody></table></div>` : ""}</div>
-    <div class="card" style="margin-top:18px"><h3>${T(X.challenge)}</h3><p class="dim">${T(L("Semua misi chapter pada kedalaman yang dipilih. Opsi diacak dengan ID tetap.", "Every chapter mission at your chosen depth. Options are shuffled with fixed IDs."))}</p>
+    <div class="card" style="margin-top:18px"><h3>${T(X.challenge)}</h3><p class="dim">${T(L("Semua misi chapter pada jenjang yang dipilih. Opsi diacak dengan ID tetap.", "Every chapter mission at your chosen depth. Options are shuffled with fixed IDs."))}</p>
     <div class="scroll"><table><thead><tr><th>${T(X.zone)}</th><th>${T(UI.mission)}</th><th>${T(L("Bukti terakhir", "Latest evidence"))}</th><th></th></tr></thead><tbody>${ZONES.map(row).join("")}</tbody></table></div></div>`);
   bindCommon($("#review"));
   $("#rvDepth").onclick = async () => { await pickDepth(false); renderReview(); };
