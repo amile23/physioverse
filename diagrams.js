@@ -3,7 +3,7 @@ const defs = `<defs>
   <radialGradient id="gTis" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#f08a98"/><stop offset=".55" stop-color="#b52a40"/><stop offset="1" stop-color="#5a0a18"/></radialGradient>
   <linearGradient id="gWall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e57a8a"/><stop offset="1" stop-color="#8c1a2e"/></linearGradient>
   <radialGradient id="gRbc" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ff7480"/><stop offset=".6" stop-color="#c0182c"/><stop offset="1" stop-color="#6a0612"/></radialGradient>
-  <radialGradient id="gAir" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#2a1a2e"/><stop offset="1" stop-color="#140810"/></radialGradient>
+  <radialGradient id="gAir" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#2B3B52"/><stop offset="1" stop-color="#172231"/></radialGradient>
   <linearGradient id="gGold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e3862f"/></linearGradient>
   <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
 </defs>`;

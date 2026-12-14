@@ -332,7 +332,7 @@ export class World {
       else if (n === "white") { o.material = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }); }
     });
     // thin navy outline (inverted hull) so Oksi stays readable against red airway tissue (PV-031)
-    const outline = new THREE.MeshBasicMaterial({ color: "#001B48", side: THREE.BackSide, toneMapped: false });
+    const outline = new THREE.MeshBasicMaterial({ color: "#0B3A5C", side: THREE.BackSide, toneMapped: false });
     outline.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed += normalize(normal) * 0.022;"); };
     const hulls = []; gltf.scene.traverse((o) => { if (o.isMesh && o.material === body) hulls.push(o); });
     for (const o of hulls) { const h = o.clone(); h.material = outline; h.name = "OUTLINE"; h.renderOrder = -1; o.parent.add(h); }
@@ -615,21 +615,21 @@ const BUILDERS = {
     withRim(bubM, "#ffffff", 2.2, 0.5);
     const bubs = [];
     for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5 + R() * 1.3, 48, 32), bubM); m.position.set(-7 + R() * 16, -3 + R() * 6, -6 - R() * 6); m.userData.ph = R() * 6; group.add(m); bubs.push(m); }
-    const pal = ["#CCABD8", "#86E3CE", "#FFDD94", "#FAC172", "#6EC6CA", "#0F8ABE"];
+    const pal = ["#D6DCE6", "#D6DCE6", "#1F9AD8", "#D6DCE6", "#D6DCE6"]; // N₂ light grey, O₂ blue (teaching colours, ~4:1)
     const pair = (r, d) => { const a = new THREE.SphereGeometry(r, 28, 18), b = new THREE.SphereGeometry(r, 28, 18); a.translate(-d, 0, 0); b.translate(d, 0, 0); return mergeGeometries([a, b]); };
     const mols = [];
     for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(pair(0.14, 0.11), withRim(new THREE.MeshPhysicalMaterial({ color: pal[i % pal.length], roughness: 0.35, clearcoat: 0.6 }), "#ffffff", 2.4, 0.3)); m.position.set(-6 + R() * 12, -2.6 + R() * 5.2, -1 - R() * 3); m.userData.ph = R() * 6; m.userData.sp = 0.2 + R() * 0.4; group.add(m); mols.push(m); }
-    const rbc = new THREE.Mesh(rbcGeometry(0.55), tissueMat("rbc", { repeat: [1, 1], rim: "#6EC6CA", rimS: 0.6, sheen: 0.3 })); rbc.position.set(4.2, -1.6, -2.2); group.add(rbc);
-    group.add(bokeh(120, V3(24, 12, 10), V3(0, 0, -4), ["#ffffff", "#86E3CE", "#FFDD94", "#CCABD8"], [0.15, 0.7], 33));
+    const rbc = new THREE.Mesh(rbcGeometry(0.55), tissueMat("rbc", { repeat: [1, 1], rim: "#FFC988", rimS: 0.6, sheen: 0.3 })); rbc.position.set(4.2, -1.6, -2.2); group.add(rbc);
+    group.add(bokeh(120, V3(24, 12, 10), V3(0, 0, -4), ["#ffffff", "#86E3CE", "#FFDD94", "#CCABD8", "#FFC988"], [0.15, 0.7], 33));
     const key = new THREE.DirectionalLight("#fff4ea", 2.6); key.position.set(-4, 6, 8); group.add(key);
     const fill = new THREE.DirectionalLight("#cfe8ff", 1.2); fill.position.set(6, -2, 4); group.add(fill);
     const hemi = new THREE.HemisphereLight("#ffffff", "#b9c7e6", 0.9); group.add(hemi);
     return {
-      group, bg: "#13233B", bgL: "#d7ecfb", tint: "#0a1424", linear: true, exposure: 0.95, bloom: 0.25, bloomT: 1.2, oxyScale: 1.45, lookLimit: [0.9, 0.4], hsRange: 0,
+      group, bg: "#1A2230", bgL: "#F3F0F7", tint: "#121824", linear: true, exposure: 0.95, bloom: 0.25, bloomT: 1.2, oxyScale: 1.45, lookLimit: [0.9, 0.4], hsRange: 0,
       oxyPos: (s, t) => { const a = world.camera.aspect; return V3(a > 1.6 ? 1.9 : a > 1.1 ? 1.4 : 0.9, a > 1.1 ? -0.25 : -0.9, 0).add(V3(0, Math.sin(t * 1.2) * 0.12, 0)); },
       camera: () => ({ pos: V3(0, 0.3, 7.2), look: V3(0, 0, 0), stiff: 2 }),
       hotspots: [],
-      onTheme(light) { skyU.uTop.value.set(light ? "#b9def7" : "#1b3557"); skyU.uMid.value.set(light ? "#e4dcfa" : "#2a2450"); skyU.uBot.value.set(light ? "#e3f3f6" : "#12345e"); bubM.color.set(light ? "#d7ecfb" : "#0F8ABE"); bubM.opacity = light ? 0.55 : 0.35; hemi.intensity = light ? 0.9 : 0.5; },
+      onTheme(light) { skyU.uTop.value.set(light ? "#CFEDEE" : "#173039"); skyU.uMid.value.set(light ? "#EFE7F5" : "#241F36"); skyU.uBot.value.set(light ? "#FFF3DE" : "#2A2318"); bubM.color.set(light ? "#e3f3f6" : "#2a4a66"); bubM.opacity = light ? 0.55 : 0.35; hemi.intensity = light ? 0.9 : 0.5; },
       update(dt, time, w) {
         for (const b of bubs) b.position.y += Math.sin(time * 0.4 + b.userData.ph) * dt * 0.08;
         for (const m of mols) { m.rotation.y += dt * m.userData.sp; m.rotation.z += dt * m.userData.sp * 0.5; m.position.y += Math.sin(time * 0.7 + m.userData.ph) * dt * 0.12; }
@@ -667,7 +667,7 @@ const BUILDERS = {
     const tri = () => { const a = sph(0.17), b = sph(0.14), c = sph(0.14); b.translate(-0.27, 0, 0); c.translate(0.27, 0, 0); return mergeGeometries([a, b, c]); };
     const gm = (c) => withRim(new THREE.MeshPhysicalMaterial({ color: c, roughness: STYLE === 0 ? 0.45 : 0.3, clearcoat: STYLE === 0 ? 0.4 : 1, clearcoatRoughness: 0.15, sheen: 0.5, sheenColor: new THREE.Color("#ffffff") }), "#ffe9d6", 2.4, 0.3);
     const kid = STYLE === 0;
-    const kinds = [{ g: pair(0.15, 0.12), m: gm(kid ? "#CCABD8" : "#9b8fb8"), n: 120, lab: "N₂" }, { g: pair(0.14, 0.11), m: gm(kid ? "#86E3CE" : "#5fb3d8"), n: 42, lab: "O₂" }, { g: tri(), m: gm(kid ? "#FFDD94" : "#6f6f78"), n: 8, lab: "CO₂" }, { g: sph(0.13), m: gm(kid ? "#FA897B" : "#c9a1c6"), n: 5, lab: "Ar" }];
+    const kinds = [{ g: pair(0.15, 0.12), m: gm(kid ? "#D6DCE6" : "#aab4c4"), n: 120, lab: "N₂" }, { g: pair(0.14, 0.11), m: gm(kid ? "#1F9AD8" : "#4fb3e8"), n: 42, lab: "O₂" }, { g: tri(), m: gm(kid ? "#9D90AE" : "#7d6f8d"), n: 8, lab: "CO₂" }, { g: sph(0.13), m: gm(kid ? "#FFDD94" : "#d8c48a"), n: 5, lab: "Ar" }];
     const mols = [];
     for (const k of kinds) {
       const im = new THREE.InstancedMesh(k.g, k.m, k.n); group.add(im); const arr = [];
@@ -693,7 +693,7 @@ const BUILDERS = {
     const dummy = new THREE.Object3D();
     let phase = 0, flowOn = 0;
     const z = {
-      group, bg: "#07030a", bgL: "#eaf2fb", tint: "#120818", fog: new THREE.FogExp2("#07030a", 0.0028), exposure: 1.12, bloom: 0.45, bloomT: 1.0, oxyScale: 0.62, lookLimit: [1.2, 0.5], hsRange: 40,
+      group, bg: "#0b111c", bgL: "#eaf2fb", tint: "#101826", fog: new THREE.FogExp2("#07030a", 0.0028), exposure: 1.12, bloom: 0.45, bloomT: 1.0, oxyScale: 0.62, lookLimit: [1.2, 0.5], hsRange: 40,
       oxyPos: (s, t) => path.getPointAt(clamp(s, 0, 1)).add(V3(0, Math.sin(t * 0.8) * 0.15, 0)).addScaledVector(nNow.clone().sub(nRest), THREE.MathUtils.smoothstep(s, 0.6, 1)),
       camera: (s, t, shot) => {
         const o = path.getPointAt(clamp(s, 0, 1));
@@ -706,7 +706,7 @@ const BUILDERS = {
       hotspots: [{ id: "H01", pos: V3(-5.5, -0.6, -0.4) }, { id: "H02", pos: V3(6, -0.4, -1.2) }, { id: "H03", pos: V3(10, -4.6, -0.6) }],
       labels: [],
       onTheme(light) {
-        skyU.uTop.value.set(light ? "#cfe6fb" : "#160b1e"); skyU.uBot.value.set(light ? "#fde9ef" : "#05020a"); skyU.uSun.value.set(light ? "#fff3d6" : "#ffb878");
+        skyU.uTop.value.set(light ? "#cfe6fb" : "#14233a"); skyU.uBot.value.set(light ? "#FFF3DE" : "#0b111c"); skyU.uSun.value.set(light ? "#fff3d6" : "#ffb878");
         for (const m of shafts) m.material.opacity = light ? 0.32 : 0.2;
         hemi.intensity = light ? 1.1 : 0.6; hemi.color.set(light ? "#e6f2ff" : "#8fa0c8");
       },

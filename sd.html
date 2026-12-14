@@ -10,26 +10,29 @@
 /* VOICE: warm, curious storybook science for primary school (SD).
    IDEA: Oksi's journey card — an O2 molecule travelling the airway on an illustrated anatomy map.
    PICTURE: the anatomy map with checkpoint dots; the camera follows Oksi; short tap activities at each organ.
-   COLOUR (player's palette, no pink; fixed roles): Ice #EEF5FB background · Teal #08979D CTA (navy text) · Oksi = blue #1f9ad8 (same as 3D)
-     · Sky Blue #0F8ABE air (light #97CADB on buttons) · Warm Yellow #FAC172 checkpoints & discoveries · Orange #FF8357 'try again' · Deep Navy #001B48 text.
+   COLOUR — playful "Colorful Scientific" (player's six palettes): warm cream base, colour by meaning.
+     · CTA = orange #FF8357 (ink text) · Move/air = light sky #97CADB · Oksi/O₂ = blue #1F9AD8 · Kodi/CO₂ = grey-violet · N₂ = light grey
+     · Each organ keeps the same colour as its 3D zone: nose orange, pharynx apricot, larynx green, trachea cyan, bronchus blue,
+       bronchiole violet, alveolus lilac. Tissue in drawings keeps natural tones (soft rose lungs/alveoli, blush brain).
+     · Right = green + ✓, try again = orange + word. Ink #1C2433 for text.
    TYPE: Fredoka display + Nunito body (same families as the dashboard). LAYOUT: phone = map above, card below; wide = map left, card right. */
 :root{color-scheme:light dark;
---soft:#EEF5FB;--oksi:#08979D;--sky:#0F8ABE;--sun:#FAC172;--plum:#001B48;--bad:#FF8357;
---bg:light-dark(#EEF5FB,#00122F);--card:light-dark(#ffffff,#0A2A5A);--card2:light-dark(#F6FAFD,#123566);
---ink:light-dark(#001B48,#EEF5FB);--mute:light-dark(#2E4A6B,#C9DDEA);--line:light-dark(#CFE3EC,#24497A);
---tB:light-dark(#E1EEF6,#12345E);--tY:light-dark(#FFF3D9,#3D3418);--tP:light-dark(#D7F0F1,#0B3F4A);--fs:1}
+--oksi:#FF8357;--oxy:#1F9AD8;--sky:#0F8ABE;--sun:#FAC172;--plum:#1C2433;--bad:#FF8357;--good:#7EA00E;
+--bg:light-dark(#FFF9F0,#141A22);--card:light-dark(#ffffff,#1E2530);--card2:light-dark(#FBF6EE,#262E3B);
+--ink:light-dark(#1C2433,#F1F3F7);--mute:light-dark(#4B5567,#C3CAD6);--line:light-dark(#EFE3D3,#353E4F);
+--tB:light-dark(#DCEEF7,#15334A);--tY:light-dark(#FFF3D6,#3A3120);--tP:light-dark(#DDF3F2,#163A3B);--tG:light-dark(#EEF4DC,#2C3519);--tC:light-dark(#FFE6DC,#40281F);--tL:light-dark(#EFE7F5,#2F2942);--fs:1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:calc(16px*var(--fs))/1.55 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
-button{font:800 calc(16px*var(--fs))/1.2 Nunito,sans-serif;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:10px 20px;color:var(--plum);background:var(--oksi);box-shadow:0 4px 0 #05757A}
-button:active{transform:translateY(2px);box-shadow:0 2px 0 #05757A}
+button{font:800 calc(16px*var(--fs))/1.2 Nunito,sans-serif;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:10px 20px;color:#1C2433;background:var(--oksi);box-shadow:0 4px 0 #D9643B}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #D9643B}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
 :root[data-theme=dark] button:focus-visible{outline-color:var(--sun)}
 button.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line)}
-button.sky{background:#97CADB;color:var(--plum);box-shadow:0 4px 0 #5FA6BF}
-button.sun{background:var(--sun);color:var(--plum);box-shadow:0 4px 0 #D99A45}
+button.sky{background:#97CADB;color:#1C2433;box-shadow:0 4px 0 #5FA6BF}
+button.sun{background:var(--sun);color:#1C2433;box-shadow:0 4px 0 #D99A45}
 button.small{min-height:38px;padding:6px 14px;font-size:calc(14px*var(--fs))}
 button[disabled]{opacity:.45;pointer-events:none}
 .screen{position:fixed;inset:0;display:none;flex-direction:column}
@@ -40,7 +43,7 @@ button[disabled]{opacity:.45;pointer-events:none}
 #title{align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px;overflow:auto}
 #title svg.hero{width:min(240px,56vw);height:auto}
 #title h1{font-size:clamp(34px,7vw,52px);color:var(--ink)}
-#title h1 span{color:var(--oksi)}
+#title h1 span{color:var(--oxy)}
 #title p{margin:0;max-width:34em;color:var(--mute)}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 /* opening */
@@ -48,30 +51,30 @@ button[disabled]{opacity:.45;pointer-events:none}
 #open .top{width:100%;max-width:760px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 #scene{flex:1;width:100%;max-width:760px;display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:28px;border:3px solid var(--line);overflow:hidden}
 #scene svg{width:100%;height:100%;max-height:100%}
-.dlg{width:100%;max-width:760px;background:var(--card);border:3px solid var(--oksi);border-radius:24px;padding:16px 16px 12px;position:relative}
-.who{position:absolute;top:-15px;left:18px;background:var(--oksi);color:var(--plum);font:800 calc(14px*var(--fs)) Nunito;padding:2px 14px;border-radius:999px}
+.dlg{width:100%;max-width:760px;background:var(--card);border:3px solid var(--oxy);border-radius:24px;padding:16px 16px 12px;position:relative}
+.who{position:absolute;top:-15px;left:18px;background:#CDEBFA;color:#0B4F7A;font:800 calc(14px*var(--fs)) Nunito;padding:2px 14px;border-radius:999px}
 #dtext{margin:6px 0 10px;font-size:calc(18px*var(--fs));min-height:4.6em}
 .dlg .row{justify-content:space-between}
-.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--oksi)}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--c,var(--oksi))}
 /* game */
 #game.on{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
 .bar h2{font-size:calc(22px*var(--fs));margin-right:auto}
-.prog{display:flex;gap:5px}.prog i{width:22px;height:8px;border-radius:9px;background:var(--line)}.prog i.done{background:var(--oksi)}
+.prog{display:flex;gap:5px}.prog i{width:22px;height:8px;border-radius:9px;background:var(--line)}.prog i.done{background:var(--c,var(--oksi))}
 .tog{display:inline-flex;align-items:center;gap:8px;font:800 calc(14px*var(--fs)) Nunito;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;min-height:40px;cursor:pointer}
-.tog input{width:22px;height:22px;accent-color:#08979D;margin:0}
+.tog input{width:22px;height:22px;accent-color:#FF8357;margin:0}
 .stage{position:relative;margin:0 12px;background:#fff;border-radius:26px;border:3px solid var(--line);overflow:hidden;touch-action:manipulation}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #move{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);min-height:56px;padding:10px 22px;display:flex;align-items:center;gap:10px}
 #move .ic{width:24px;height:24px;flex:none}
 #move.go{background:#fff;color:var(--plum);box-shadow:0 4px 0 var(--sky);outline:3px solid var(--sky)}
-#tip{position:absolute;top:10px;left:10px;right:10px;margin:auto;max-width:460px;background:rgba(0,27,72,.94);color:#fff;border-radius:16px;padding:10px 14px;font-size:calc(14px*var(--fs));opacity:0;transition:opacity .4s;pointer-events:none}
+#tip{position:absolute;top:10px;left:10px;right:10px;margin:auto;max-width:460px;background:rgba(28,36,51,.94);color:#fff;border-radius:16px;padding:10px 14px;font-size:calc(14px*var(--fs));opacity:0;transition:opacity .4s;pointer-events:none}
 #tip.on{opacity:1}
-#alv{opacity:0;pointer-events:none;transition:opacity .6s;background:#F6FAFD}
+#alv{opacity:0;pointer-events:none;transition:opacity .6s;background:#FBF6EE}
 #alv.on{opacity:1}
 .panel{margin:10px 12px 12px;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:14px 16px;max-height:46dvh;overflow:auto}
 .panel h3{font-size:calc(27px*var(--fs));color:var(--ink);margin:2px 0 4px}
-.panel .k{font:800 calc(12px*var(--fs)) Nunito;color:var(--ink);background:var(--tB);padding:3px 10px;border-radius:999px;display:inline-block;margin-bottom:6px}
+.panel .k{font:800 calc(12px*var(--fs)) Nunito;color:var(--ink);background:color-mix(in srgb,var(--c,var(--sky)) 22%,var(--card));padding:3px 10px;border-radius:999px;display:inline-block;margin-bottom:6px}
 .panel p{margin:6px 0}
 .box{border-radius:16px;padding:10px 12px;margin:10px 0;background:var(--tY)}
 .box b{display:block;font-size:calc(13px*var(--fs))}
@@ -81,11 +84,11 @@ details.more summary{cursor:pointer;font-weight:800;min-height:32px;display:flex
 .choices{display:grid;gap:8px;margin:10px 0}
 .choices button{background:var(--card2);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line);border-radius:16px;text-align:left;display:flex;gap:10px;align-items:center}
 .choices button .mk{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:15px;background:#fff;border:2px solid var(--line);color:var(--plum)}
-.choices button.ok{border-color:var(--sky);background:var(--tB)}.choices button.ok .mk{background:var(--sky);border-color:var(--sky)}
+.choices button.ok{border-color:var(--good);background:var(--tG)}.choices button.ok .mk{background:var(--good);border-color:var(--good);color:#fff}
 .choices button.no{border-color:var(--bad);background:var(--card2)}.choices button.no .mk{background:var(--bad);border-color:var(--bad)}
-.fb{border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--card2);border-left:5px solid var(--sky)}
+.fb{border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--card2);border-left:5px solid var(--good)}
 .fb.no{border-left-color:var(--bad)}
-.mini{display:block;width:100%;max-width:360px;margin:6px auto;height:auto;background:#F6FAFD;border-radius:16px}
+.mini{display:block;width:100%;max-width:360px;margin:6px auto;height:auto;background:#FBF6EE;border-radius:16px}
 .sticker{display:inline-flex;align-items:center;gap:8px;background:var(--tY);border-radius:999px;padding:4px 12px 4px 4px;font-weight:800;margin:6px 0}
 .sticker svg{width:34px;height:34px}
 @media (min-width:900px) and (min-aspect-ratio:1/1){
@@ -98,11 +101,11 @@ details.more summary{cursor:pointer;font-weight:800;min-height:32px;display:flex
 .stars{display:flex;gap:8px;justify-content:center;margin:10px 0}
 .order{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .order button{background:var(--card2);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
-.order button.done{background:var(--tB);border-color:var(--sky)}
+.order button.done{background:var(--tG);border-color:var(--good)}
 .seq{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;padding:8px;border-radius:14px;background:var(--card2);margin:8px 0}
-.seq span{background:var(--sky);color:var(--plum);border-radius:999px;padding:4px 10px;font-weight:800;font-size:calc(14px*var(--fs))}
+.seq span{background:var(--c,#97CADB);color:#1C2433;border-radius:999px;padding:4px 10px;font-weight:800;font-size:calc(14px*var(--fs))}
 .bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
-.bk{background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.bk{background:var(--card2);border:2px solid var(--line);border-top:6px solid var(--c,var(--line));border-radius:18px;padding:12px;text-align:center}
 .bk svg{width:56px;height:56px;display:block;margin:0 auto 6px}
 .bk.lock{opacity:.55}
 .bk p{margin:6px 0 0;font-size:calc(13.5px*var(--fs))}
@@ -115,7 +118,7 @@ details.more summary{cursor:pointer;font-weight:800;min-height:32px;display:flex
 @keyframes fl{50%{transform:translate(6px,-10px)}}
 .pulse{animation:pl 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pl{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.8);opacity:0}}
-.lbl{font:800 14px Nunito,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:#001B48}
+.lbl{font:800 14px Nunito,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:#1C2433}
 .rm .bob,.rm .float,.rm .pulse{animation:none}
 @media (prefers-reduced-motion:reduce){.bob,.float,.pulse{animation:none}}
 </style>
@@ -128,21 +131,21 @@ details.more summary{cursor:pointer;font-weight:800;min-height:32px;display:flex
   <radialGradient id="gC" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f1ecf4"/><stop offset=".5" stop-color="#b7a9c4"/><stop offset="1" stop-color="#7d6f8d"/></radialGradient>
   <radialGradient id="gC2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d8cfe0"/></radialGradient>
   <symbol id="oksi" viewBox="-42 -30 84 60" overflow="visible">
-   <ellipse cx="0" cy="26" rx="26" ry="4" fill="#001B48" opacity=".12"/>
+   <ellipse cx="0" cy="26" rx="26" ry="4" fill="#1C2433" opacity=".12"/>
    <circle cx="-14" cy="-2" r="17" fill="url(#gO)" stroke="#0b6aa0" stroke-width="2"/>
    <circle cx="10" cy="0" r="21" fill="url(#gO)" stroke="#0b6aa0" stroke-width="2"/>
-   <circle cx="3" cy="-3" r="3.4" fill="#001B48"/><circle cx="17" cy="-3" r="3.4" fill="#001B48"/>
+   <circle cx="3" cy="-3" r="3.4" fill="#1C2433"/><circle cx="17" cy="-3" r="3.4" fill="#1C2433"/>
    <circle cx="4" cy="-4.2" r="1.1" fill="#fff"/><circle cx="18" cy="-4.2" r="1.1" fill="#fff"/>
-   <path d="M5 5 Q10 10 15 5" fill="none" stroke="#001B48" stroke-width="2.2" stroke-linecap="round"/>
+   <path d="M5 5 Q10 10 15 5" fill="none" stroke="#1C2433" stroke-width="2.2" stroke-linecap="round"/>
    <ellipse cx="4" cy="-14" rx="6" ry="3" fill="#fff" opacity=".8"/>
   </symbol>
   <symbol id="kodi" viewBox="-46 -30 92 60" overflow="visible">
-   <ellipse cx="0" cy="26" rx="30" ry="4" fill="#001B48" opacity=".12"/>
+   <ellipse cx="0" cy="26" rx="30" ry="4" fill="#1C2433" opacity=".12"/>
    <circle cx="-26" cy="0" r="13" fill="url(#gC2)" stroke="#7d6f8d" stroke-width="2"/>
    <circle cx="26" cy="0" r="13" fill="url(#gC2)" stroke="#7d6f8d" stroke-width="2"/>
    <circle cx="0" cy="0" r="19" fill="url(#gC)" stroke="#5d4f6d" stroke-width="2"/>
-   <circle cx="-6" cy="-3" r="3" fill="#001B48"/><circle cx="6" cy="-3" r="3" fill="#001B48"/>
-   <path d="M-5 6 q5 4 10 0" fill="none" stroke="#001B48" stroke-width="2.2" stroke-linecap="round"/>
+   <circle cx="-6" cy="-3" r="3" fill="#1C2433"/><circle cx="6" cy="-3" r="3" fill="#1C2433"/>
+   <path d="M-5 6 q5 4 10 0" fill="none" stroke="#1C2433" stroke-width="2.2" stroke-linecap="round"/>
    <ellipse cx="-6" cy="-12" rx="5" ry="2.5" fill="#fff" opacity=".6"/>
   </symbol>
  </defs>
@@ -150,8 +153,8 @@ details.more summary{cursor:pointer;font-weight:800;min-height:32px;display:flex
 
 <section id="title" class="screen on" aria-labelledby="tT">
  <svg class="hero" viewBox="0 0 260 190" aria-hidden="true">
-  <circle cx="130" cy="95" r="82" fill="#F6FAFD"/><circle cx="130" cy="95" r="62" fill="#fff"/>
-  <g class="float"><circle cx="40" cy="40" r="7" fill="#0F8ABE"/><circle cx="51" cy="40" r="7" fill="#0F8ABE"/></g>
+  <circle cx="130" cy="95" r="82" fill="#FBF6EE"/><circle cx="130" cy="95" r="62" fill="#fff"/>
+  <g class="float"><circle cx="40" cy="40" r="7" fill="#1F9AD8"/><circle cx="51" cy="40" r="7" fill="#1F9AD8"/></g><g class="float" style="animation-delay:-1s"><circle cx="222" cy="44" r="5" fill="#ADC965"/></g><g class="float" style="animation-delay:-3s"><circle cx="34" cy="150" r="6" fill="#CCABD8"/></g>
   <g class="float" style="animation-delay:-2s"><circle cx="210" cy="150" r="6" fill="#FAC172"/></g>
   <g class="bob"><use href="#oksi" x="60" y="45" width="140" height="100"/></g>
  </svg>
@@ -192,12 +195,12 @@ details.more summary{cursor:pointer;font-weight:800;min-height:32px;display:flex
   </svg>
   <svg id="alv" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="alvT"><title id="alvT"></title>
    <defs><linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#8f7fc4"/><stop offset=".5" stop-color="#9A4A6E"/><stop offset="1" stop-color="#e2333f"/></linearGradient>
-   <marker id="ahB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0F8ABE"/></marker>
+   <marker id="ahB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F9AD8"/></marker>
    <marker id="ahY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D99A45"/></marker></defs>
    <rect x="182" y="-5" width="36" height="50" fill="#cfe8fb" stroke="#0F8ABE" stroke-width="3"/>
-   <circle cx="200" cy="125" r="92" fill="#DDF2F3" stroke="#6EC6CA" stroke-width="3"/>
+   <circle cx="200" cy="125" r="92" fill="#FBE4DF" stroke="#E79796" stroke-width="3"/>
    <path d="M-10 236 C80 236 110 262 200 262 C290 262 320 236 410 236" fill="none" stroke="url(#cap)" stroke-width="38" stroke-linecap="round"/>
-   <g id="netArrows" opacity="0"><path d="M150 150 V222" stroke="#0F8ABE" stroke-width="6" marker-end="url(#ahB)"/><path d="M250 228 V156" stroke="#D99A45" stroke-width="6" marker-end="url(#ahY)"/></g>
+   <g id="netArrows" opacity="0"><path d="M150 150 V222" stroke="#1F9AD8" stroke-width="6" marker-end="url(#ahB)"/><path d="M250 228 V156" stroke="#D99A45" stroke-width="6" marker-end="url(#ahY)"/></g>
    <text class="lbl" x="200" y="22" text-anchor="middle" font-size="13" id="aL1"></text>
    <text class="lbl" x="128" y="95" font-size="15" id="aL2"></text>
    <text class="lbl" x="392" y="206" font-size="12" text-anchor="end" id="aL3"></text>
@@ -281,19 +284,21 @@ const OPEN = [
  { t: { id: 'Halo! Aku Oksi, sebuah molekul oksigen (O₂) — dua atom oksigen yang bergandengan. Aku melayang di udara di sekitarmu. Tidak terlihat, tapi selalu ada!', en: 'Hi! I’m Oxy, an oxygen molecule (O₂) — two oxygen atoms holding hands. I float in the air around you. You can’t see me, but I’m always there!' },
   s: () => `<rect width="400" height="240" fill="#E1EEF6"/><circle cx="200" cy="120" r="80" fill="#fff"/>${pair(40, 50, 0)}${pair(320, 40, -1)}${pair(60, 190, -2)}${pair(330, 180, -3)}${U(130, 70, 140)}` },
  { t: { id: 'Udara yang kamu hirup bukan cuma aku. Isinya kira-kira 78% nitrogen, 21% oksigen, dan sedikit gas lain. Tubuhmu memakai oksigennya.', en: 'The air you breathe isn’t only me. It is about 78% nitrogen, 21% oxygen and a little of other gases. Your body uses the oxygen.' },
-  s: () => `<rect width="400" height="240" fill="#F6FAFD"/>${T(200, 46, L({ id: 'Isi udara', en: 'What air is made of' }), 20)}<rect x="30" y="100" width="265" height="46" rx="10" fill="#D6E4EE"/><rect x="295" y="100" width="64" height="46" fill="#08979D"/><rect x="359" y="100" width="11" height="46" rx="4" fill="#FAC172"/>${T(160, 130, L({ id: 'Nitrogen ±78%', en: 'Nitrogen ±78%' }), 15)}${T(327, 172, L({ id: 'Oksigen ±21%', en: 'Oxygen ±21%' }), 14)}${T(362, 196, L({ id: 'lainnya', en: 'other' }), 12)}${U(298, 48, 62)}` },
+  s: () => `<rect width="400" height="240" fill="#FBF6EE"/>${T(200, 46, L({ id: 'Isi udara', en: 'What air is made of' }), 20)}<rect x="30" y="100" width="265" height="46" rx="10" fill="#D6E4EE"/><rect x="295" y="100" width="64" height="46" fill="#1F9AD8"/><rect x="359" y="100" width="11" height="46" rx="4" fill="#FAC172"/>${T(160, 130, L({ id: 'Nitrogen ±78%', en: 'Nitrogen ±78%' }), 15)}${T(327, 172, L({ id: 'Oksigen ±21%', en: 'Oxygen ±21%' }), 14)}${T(362, 196, L({ id: 'lainnya', en: 'other' }), 12)}${U(298, 48, 62)}` },
  { t: { id: 'Tubuhmu tersusun dari triliunan sel. Sebagian besar sel tubuh menggunakan oksigen untuk membantu menghasilkan energi — supaya kamu bisa bergerak, berpikir, dan tumbuh.', en: 'Your body is made of trillions of cells. Most body cells use oxygen to help make energy — so you can move, think and grow.' },
-  s: () => `<rect width="400" height="240" fill="#FFF3D9"/><ellipse cx="190" cy="125" rx="110" ry="80" fill="#EEF5FB" stroke="#08979D" stroke-width="4"/><circle cx="160" cy="120" r="26" fill="#6EC6CA"/>${T(160, 175, L({ id: 'sel', en: 'cell' }), 16)}<g transform="translate(220 95)"><rect width="56" height="30" rx="6" fill="#fff" stroke="#001B48" stroke-width="3"/><rect x="56" y="9" width="6" height="12" fill="#001B48"/><rect x="4" y="4" width="48" height="22" rx="3" fill="#0F8ABE"/></g>${T(250, 145, L({ id: 'energi', en: 'energy' }), 13)}${U(300, 30, 80)}` },
+  s: () => `<rect width="400" height="240" fill="#FFF3D9"/><ellipse cx="190" cy="125" rx="110" ry="80" fill="#EEF4DC" stroke="#7EA00E" stroke-width="4"/><circle cx="160" cy="120" r="26" fill="#CCABD8"/>${T(160, 175, L({ id: 'sel', en: 'cell' }), 16)}<g transform="translate(220 95)"><rect width="56" height="30" rx="6" fill="#fff" stroke="#1C2433" stroke-width="3"/><rect x="56" y="9" width="6" height="12" fill="#1C2433"/><rect x="4" y="4" width="48" height="22" rx="3" fill="#ADC965"/></g>${T(250, 145, L({ id: 'energi', en: 'energy' }), 13)}${U(300, 30, 80)}` },
  { t: { id: 'Otak dan organ tubuh sangat membutuhkan oksigen. Kekurangan oksigen dapat membahayakan tubuh. Karena itu tubuh bernapas terus, bahkan saat kamu tidur, tanpa perlu diingat.', en: 'The brain and other organs need oxygen very much. Not getting enough oxygen can harm the body. That’s why the body keeps breathing, even while you sleep, without you having to remember.' },
-  s: () => `<rect width="400" height="240" fill="#F6FAFD"/><g transform="translate(120 120)"><path d="M-50 10 C-60 -40 -10 -60 10 -50 C40 -70 80 -40 60 0 C80 30 40 60 10 50 C-20 70 -60 50 -50 10Z" fill="#6EC6CA" stroke="#001B48" stroke-width="3"/><path d="M-20 -20 q10 10 0 20 M15 -30 q-8 14 4 26 M35 0 q-12 6 -6 22" stroke="#001B48" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>${T(120, 205, L({ id: 'otak', en: 'brain' }), 14)}<g transform="translate(270 120)" class="${RM ? '' : 'bob'}"><path d="M-8 -60 V-20 M-8 -20 Q-20 -10 -30 0 M-8 -20 Q4 -10 14 0" stroke="#0F8ABE" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-12 -30 C-60 -30 -70 30 -60 60 C-40 70 -20 60 -14 40Z M-4 -30 C44 -30 54 30 44 60 C24 70 4 60 -2 40Z" fill="#6EC6CA" stroke="#08979D" stroke-width="3"/></g>${T(270, 205, L({ id: 'paru-paru', en: 'lungs' }), 14)}` },
+  s: () => `<rect width="400" height="240" fill="#FBF6EE"/><g transform="translate(120 120)"><path d="M-50 10 C-60 -40 -10 -60 10 -50 C40 -70 80 -40 60 0 C80 30 40 60 10 50 C-20 70 -60 50 -50 10Z" fill="#F5CEC7" stroke="#B5736C" stroke-width="3"/><path d="M-20 -20 q10 10 0 20 M15 -30 q-8 14 4 26 M35 0 q-12 6 -6 22" stroke="#B5736C" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>${T(120, 205, L({ id: 'otak', en: 'brain' }), 14)}<g transform="translate(270 120)" class="${RM ? '' : 'bob'}"><path d="M-8 -60 V-20 M-8 -20 Q-20 -10 -30 0 M-8 -20 Q4 -10 14 0" stroke="#0F8ABE" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-12 -30 C-60 -30 -70 30 -60 60 C-40 70 -20 60 -14 40Z M-4 -30 C44 -30 54 30 44 60 C24 70 4 60 -2 40Z" fill="#E79796" stroke="#B5605F" stroke-width="3"/></g>${T(270, 205, L({ id: 'paru-paru', en: 'lungs' }), 14)}` },
  { t: { id: 'Seberapa cepat kita bernapas? Itu berbeda-beda, tergantung usia, aktivitas, dan kondisi tubuh. Saat berlari napas menjadi lebih cepat, saat tidur lebih tenang.', en: 'How fast do we breathe? It depends on age, activity and how the body is doing. Running makes breathing faster; sleeping makes it calmer.' },
-  s: () => `<rect width="400" height="240" fill="#E1EEF6"/><g transform="translate(110 130)"><circle r="54" fill="#fff" stroke="#001B48" stroke-width="3"/><path d="M-30 10 q15 -40 30 0 q15 40 30 0" stroke="#08979D" stroke-width="5" fill="none"/></g>${T(110, 214, L({ id: 'berlari: lebih cepat', en: 'running: faster' }), 13)}<g transform="translate(290 130)"><circle r="54" fill="#fff" stroke="#001B48" stroke-width="3"/><path d="M-36 6 q36 -22 72 0" stroke="#0F8ABE" stroke-width="5" fill="none"/></g>${T(290, 214, L({ id: 'tidur: lebih tenang', en: 'sleeping: calmer' }), 13)}` },
+  s: () => `<rect width="400" height="240" fill="#F4F1F8"/><g transform="translate(110 130)"><circle r="54" fill="#fff" stroke="#1C2433" stroke-width="3"/><path d="M-30 10 q15 -40 30 0 q15 40 30 0" stroke="#FF8357" stroke-width="5" fill="none"/></g>${T(110, 214, L({ id: 'berlari: lebih cepat', en: 'running: faster' }), 13)}<g transform="translate(290 130)"><circle r="54" fill="#fff" stroke="#1C2433" stroke-width="3"/><path d="M-36 6 q36 -22 72 0" stroke="#8474A1" stroke-width="5" fill="none"/></g>${T(290, 214, L({ id: 'tidur: lebih tenang', en: 'sleeping: calmer' }), 13)}` },
  { t: { id: 'Bernapas punya dua tahap. Inspirasi: udara masuk dan membawa aku ke paru-paru. Ekspirasi: udara keluar membawa temanku Kodi (karbon dioksida), sisa kerja sel-sel tubuh.', en: 'Breathing has two parts. Inhaling: air flows in and carries me to the lungs. Exhaling: air flows out carrying my friend Kodi (carbon dioxide), left over from the work of body cells.' },
-  s: () => `<rect width="400" height="240" fill="#F6FAFD"/><rect x="14" y="20" width="180" height="200" rx="20" fill="#E1EEF6"/><rect x="206" y="20" width="180" height="200" rx="20" fill="#EAF1F7"/>${T(104, 50, L({ id: 'Inspirasi', en: 'Inhale' }), 18)}${T(296, 50, L({ id: 'Ekspirasi', en: 'Exhale' }), 18)}<path d="M40 150 H150" stroke="#001B48" stroke-width="6" marker-end="url(#ar)"/><path d="M360 150 H250" stroke="#001B48" stroke-width="6" marker-end="url(#ar)"/><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#001B48"/></marker></defs>${U(64, 72, 80)}${U(256, 72, 84, 'kodi')}${T(104, 190, L({ id: 'oksigen masuk', en: 'oxygen in' }), 13)}${T(296, 190, L({ id: 'CO₂ keluar', en: 'CO₂ out' }), 13)}` },
- { t: { id: 'Sekarang kamu ikut perjalananku! Ketuk tombol biru untuk menggerakkan aku. Di setiap titik kuning kita berhenti, bermain sebentar, lalu belajar. Siap?', en: 'Now come along on my journey! Tap the blue button to move me. At each yellow dot we stop, play a quick activity and learn. Ready?' },
-  s: () => `<rect width="400" height="240" fill="#FFF3D9"/>${CP.map((c, i) => { const x = 40 + i * 53, y = i % 2 ? 150 : 100; return `<circle cx="${x}" cy="${y}" r="14" fill="#FAC172" stroke="#001B48" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-weight="800" font-size="13" fill="#001B48">${i + 1}</text>${T(x, i % 2 ? 184 : 76, L(c.n), 12)}`; }).join('')}<path d="M40 100 L93 150 L146 100 L199 150 L252 100 L305 150 L358 100" fill="none" stroke="#08979D" stroke-width="3" stroke-dasharray="5 6"/>${U(6, 180, 60)}` },
+  s: () => `<rect width="400" height="240" fill="#FBF6EE"/><rect x="14" y="20" width="180" height="200" rx="20" fill="#E1EEF6"/><rect x="206" y="20" width="180" height="200" rx="20" fill="#EAF1F7"/>${T(104, 50, L({ id: 'Inspirasi', en: 'Inhale' }), 18)}${T(296, 50, L({ id: 'Ekspirasi', en: 'Exhale' }), 18)}<path d="M40 150 H150" stroke="#1C2433" stroke-width="6" marker-end="url(#ar)"/><path d="M360 150 H250" stroke="#1C2433" stroke-width="6" marker-end="url(#ar)"/><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1C2433"/></marker></defs>${U(64, 72, 80)}${U(256, 72, 84, 'kodi')}${T(104, 190, L({ id: 'oksigen masuk', en: 'oxygen in' }), 13)}${T(296, 190, L({ id: 'CO₂ keluar', en: 'CO₂ out' }), 13)}` },
+ { t: { id: 'Sekarang kamu ikut perjalananku! Ketuk tombol biru untuk menggerakkan aku. Di setiap titik berwarna kita berhenti, bermain sebentar, lalu belajar. Siap?', en: 'Now come along on my journey! Tap the blue button to move me. At each coloured dot we stop, play a quick activity and learn. Ready?' },
+  s: () => `<rect width="400" height="240" fill="#FFF3D9"/>${CP.map((c, i) => { const x = 40 + i * 53, y = i % 2 ? 150 : 100; return `<circle cx="${x}" cy="${y}" r="14" fill="${CPC[i]}" stroke="#1C2433" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-weight="800" font-size="13" fill="${CPT(i)}">${i + 1}</text>${T(x, i % 2 ? 184 : 76, L(c.n), 12)}`; }).join('')}<path d="M40 100 L93 150 L146 100 L199 150 L252 100 L305 150 L358 100" fill="none" stroke="#FAC172" stroke-width="3" stroke-dasharray="5 6"/>${U(6, 180, 60)}` },
 ];
 /* seven checkpoints: one activity + a short card (1-3 sentences) + detail. Science per PV-061/062/063. */
+const CPC = ["#FF8357", "#FAC172", "#ADC965", "#54C0CC", "#018ABE", "#8474A1", "#CCABD8"]; // nose · pharynx · larynx · trachea · bronchus · bronchiole · alveolus
+const CPT = (i) => (i === 4 || i === 5 ? "#fff" : "#1C2433");
 const CP = [
  { n: { id: 'Hidung', en: 'Nose' }, x: 640, y: 362, icon: 'nose',
   short: { id: 'Hidung adalah pintu masuk udara. Rambut hidung dan lendir menangkap debu dan kuman, lalu udara dihangatkan dan dilembapkan.', en: 'The nose is where air comes in. Nose hairs and mucus catch dust and germs, and the air is warmed and moistened.' },
@@ -408,7 +413,7 @@ function smooth(p) { let d = `M${p[0]}`; for (let i = 0; i < p.length - 1; i++) 
 const route = $('#route'); route.setAttribute('d', smooth(PTS));
 const LEN = route.getTotalLength();
 const cpLen = CP.map((c) => { let best = 0, bd = 1e9; for (let s = 0; s <= LEN; s += 1) { const q = route.getPointAtLength(s), d = (q.x - c.x) ** 2 + (q.y - c.y) ** 2; if (d < bd) { bd = d; best = s; } } return best; });
-$('#cps').innerHTML = CP.map((c, i) => `<g id="cp${i}" transform="translate(${c.x} ${c.y})"><circle r="10" fill="#FAC172" class="pulse" id="pr${i}"/><circle r="10" fill="#FAC172" stroke="#001B48" stroke-width="2.5"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#001B48" font-family="Nunito">${i + 1}</text><text class="lbl cpl" id="cl${i}" x="-16" y="-14" text-anchor="end" font-size="15" opacity="0"></text></g>`).join('');
+$('#cps').innerHTML = CP.map((c, i) => `<g id="cp${i}" transform="translate(${c.x} ${c.y})"><circle r="10" fill="${CPC[i]}" class="pulse" id="pr${i}"/><circle r="10" fill="${CPC[i]}" stroke="#1C2433" stroke-width="2.5"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="${CPT(i)}" font-family="Nunito">${i + 1}</text><text class="lbl cpl" id="cl${i}" x="-16" y="-14" text-anchor="end" font-size="15" opacity="0"></text></g>`).join('');
 /* ================= game state & controls (PV-036: tap to start/stop, keyboard, auto-move) ================= */
 const map = $('#map'), hero = $('#hero'), move = $('#move'), panel = $('#panel');
 let raf = 0, s = 0, moving = false, paused = false, state = 'in', dia = 0, firstMove = true, last = 0, view = { kind: 'guide' };
@@ -423,7 +428,7 @@ function startGame(resume) {
  drawProg(); if (P.phase === 'done') { state = 'done'; move.hidden = true; view = { kind: 'done' }; redrawPanel(); } else if (state === 'alv') alveolus(); else if (state === 'out') exhaleStart(); else { view = { kind: 'guide' }; redrawPanel(); }
  raf = requestAnimationFrame((tt) => { last = tt; raf = requestAnimationFrame(loop); });
 }
-function drawProg() { const n = state === 'in' ? P.next : 7; $('#prog').innerHTML = CP.map((_, i) => `<i class="${i < n ? 'done' : ''}"></i>`).join(''); $('#prog').setAttribute('aria-label', `${n} ${t('of')} 7`); }
+function drawProg() { const n = state === 'in' ? P.next : 7; $('#prog').innerHTML = CP.map((_, i) => `<i style="--c:${CPC[i]}" class="${i < n ? 'done' : ''}"></i>`).join(''); $('#prog').setAttribute('aria-label', `${n} ${t('of')} 7`); }
 function setMoveLabel() { $('#moveT').textContent = moving ? t('pause') : state === 'out' ? t('moveOut') : t('moveIn'); $('#moveIc').setAttribute('d', moving ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'); move.setAttribute('aria-pressed', String(moving)); move.classList.toggle('go', moving); }
 function startMove() { if (paused || (state !== 'in' && state !== 'out')) return; moving = true; setMoveLabel(); post('pv:active'); if (firstMove) { firstMove = false; tip(state === 'in' ? t('tipIn') : t('tipOut')); } }
 function stopMove() { moving = false; setMoveLabel(); }
@@ -448,7 +453,7 @@ function loop(tt) {
 }
 function arrive(i) { paused = true; stopMove(); view = { kind: 'act', i, st: {} }; redrawPanel(); say(L(CP[i].n)); }
 /* ================= panel views ================= */
-const kTag = (i) => `<span class="k">${L({ id: 'Titik', en: 'Stop' })} ${i + 1} ${t('of')} 7 · ${L(CP[i].n)}</span>`;
+const kTag = (i) => `<span class="k" style="--c:${CPC[i]}">${L({ id: 'Titik', en: 'Stop' })} ${i + 1} ${t('of')} 7 · ${L(CP[i].n)}</span>`;
 function redrawPanel() {
  const v = view;
  if (v.kind === 'guide') { const c = CP[Math.min(P.next, 6)]; panel.innerHTML = `<span class="k">${t('nextPt')}: ${P.next + 1} ${t('of')} 7</span><h3>${t('guideH')}</h3><p>${t('guideP')} <b>${esc(L(c.n))}</b>.</p><p class="small">${t('moveNote')}</p><p class="small">${t('diaNote')}</p>`; if ($('#auto').checked && P.next < 7) setTimeout(startMove, 400); return; }
@@ -466,12 +471,12 @@ const ACT = [
  { h: { id: 'Jalan yang benar', en: 'The right way' }, steps: [
    { q: { id: 'Udara lanjut ke mana?', en: 'Where does air go next?' }, opts: [{ l: { id: 'Ke laring, menuju paru-paru', en: 'Into the larynx, toward the lungs' }, ok: true }, { l: { id: 'Ke kerongkongan, menuju lambung', en: 'Into the oesophagus, toward the stomach' } }], f: { id: 'Udara lewat laring di bagian depan.', en: 'Air goes through the larynx at the front.' } },
    { q: { id: 'Makanan lanjut ke mana?', en: 'Where does food go next?' }, opts: [{ l: { id: 'Ke laring', en: 'Into the larynx' } }, { l: { id: 'Ke kerongkongan', en: 'Into the oesophagus' }, ok: true }], f: { id: 'Makanan lewat kerongkongan di bagian belakang.', en: 'Food goes down the oesophagus at the back.' } }],
-  svg: () => `<svg class="mini" viewBox="0 0 320 170" role="img" aria-label="${esc(L({ id: 'Diagram samping: laring di depan, kerongkongan di belakang', en: 'Side diagram: larynx at the front, oesophagus at the back' }))}"><rect width="320" height="170" fill="#F6FAFD"/><path d="M60 20 Q140 20 160 70" stroke="#6EC6CA" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M150 80 L120 160" stroke="#0F8ABE" stroke-width="22" stroke-linecap="round"/><path d="M178 80 L210 160" stroke="#FAC172" stroke-width="22" stroke-linecap="round"/>${T(70, 52, L({ id: 'faring', en: 'pharynx' }), 13)}${T(100, 150, L({ id: 'laring (depan)', en: 'larynx (front)' }), 11)}${T(232, 150, L({ id: 'kerongkongan (belakang)', en: 'oesophagus (back)' }), 11)}</svg>` },
+  svg: () => `<svg class="mini" viewBox="0 0 320 170" role="img" aria-label="${esc(L({ id: 'Diagram samping: laring di depan, kerongkongan di belakang', en: 'Side diagram: larynx at the front, oesophagus at the back' }))}"><rect width="320" height="170" fill="#FBF6EE"/><path d="M60 20 Q140 20 160 70" stroke="#E79796" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M150 80 L120 160" stroke="#0F8ABE" stroke-width="22" stroke-linecap="round"/><path d="M178 80 L210 160" stroke="#FAC172" stroke-width="22" stroke-linecap="round"/>${T(70, 52, L({ id: 'faring', en: 'pharynx' }), 13)}${T(100, 150, L({ id: 'laring (depan)', en: 'larynx (front)' }), 11)}${T(232, 150, L({ id: 'kerongkongan (belakang)', en: 'oesophagus (back)' }), 11)}</svg>` },
  { h: { id: 'Gerbang ajaib', en: 'The magic gate' }, mode: 'states', q: { id: 'Pilih keadaannya, lalu amati epiglotis.', en: 'Choose what we are doing, then watch the epiglottis.' },
   states: [{ k: 'b', l: { id: 'Bernapas', en: 'Breathing' }, f: { id: 'Epiglotis terbuka, udara masuk ke laring.', en: 'The epiglottis is open; air flows into the larynx.' } }, { k: 's', l: { id: 'Menelan', en: 'Swallowing' }, f: { id: 'Laring terangkat dan epiglotis menutup jalan napas, makanan lewat ke kerongkongan.', en: 'The larynx moves up and the epiglottis closes over the airway; food goes to the oesophagus.' } }],
-  svg: (st) => `<svg class="mini" viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#F6FAFD"/><path d="M130 ${st === 's' ? 60 : 72} L130 160" stroke="#0F8ABE" stroke-width="30" stroke-linecap="round"/><path d="M200 40 L200 160" stroke="#FAC172" stroke-width="26" stroke-linecap="round"/><path d="M${st === 's' ? '104 58 L160 50' : '150 40 L162 74'}" stroke="#08979D" stroke-width="9" stroke-linecap="round"/>${T(130, 32, L({ id: 'epiglotis', en: 'epiglottis' }), 12)}${T(110, 166, L({ id: 'laring', en: 'larynx' }), 12)}${T(236, 166, L({ id: 'kerongkongan', en: 'oesophagus' }), 12)}${st === 's' ? `<circle cx="200" cy="${RM ? 120 : 90}" r="10" fill="#c98a5c"/>` : `<circle cx="130" cy="110" r="7" fill="#08979D"/>`}</svg>` },
+  svg: (st) => `<svg class="mini" viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#FBF6EE"/><path d="M130 ${st === 's' ? 60 : 72} L130 160" stroke="#0F8ABE" stroke-width="30" stroke-linecap="round"/><path d="M200 40 L200 160" stroke="#FAC172" stroke-width="26" stroke-linecap="round"/><path d="M${st === 's' ? '104 58 L160 50' : '150 40 L162 74'}" stroke="#7EA00E" stroke-width="9" stroke-linecap="round"/>${T(130, 32, L({ id: 'epiglotis', en: 'epiglottis' }), 12)}${T(110, 166, L({ id: 'laring', en: 'larynx' }), 12)}${T(236, 166, L({ id: 'kerongkongan', en: 'oesophagus' }), 12)}${st === 's' ? `<circle cx="200" cy="${RM ? 120 : 90}" r="10" fill="#c98a5c"/>` : `<circle cx="130" cy="110" r="7" fill="#08979D"/>`}</svg>` },
  { h: { id: 'Kru pembersih', en: 'The cleaning crew' }, steps: [{ q: { id: 'Lendir dan silia menyapu kotoran ke arah mana?', en: 'Which way do mucus and cilia sweep the dirt?' }, opts: [{ l: { id: 'Ke atas, menuju tenggorokan', en: 'Up, toward the throat' }, ok: true }, { l: { id: 'Ke bawah, menuju paru-paru', en: 'Down, toward the lungs' } }], f: { id: 'Silia menyapu lendir ke atas supaya kotoran tidak masuk ke paru-paru. Silia tidak mendorong udara.', en: 'Cilia sweep mucus upward so dirt stays out of the lungs. Cilia don’t push air.' } }],
-  svg: () => `<svg class="mini" viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#F6FAFD"/><rect x="20" y="40" width="280" height="70" rx="20" fill="#E1EEF6" stroke="#0F8ABE" stroke-width="3"/>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${40 + i * 38} 104 q4 -14 ${i % 2 ? 8 : -2} -22" stroke="#001B48" stroke-width="2.5" fill="none"/>`).join('')}<rect x="30" y="98" width="260" height="8" rx="4" fill="#FAC172" opacity=".8"/>${T(160, 30, L({ id: 'trakea (dari samping)', en: 'trachea (side view)' }), 12)}${T(160, 138, L({ id: 'lendir + silia', en: 'mucus + cilia' }), 12)}</svg>` },
+  svg: () => `<svg class="mini" viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#FBF6EE"/><rect x="20" y="40" width="280" height="70" rx="20" fill="#E1EEF6" stroke="#0F8ABE" stroke-width="3"/>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${40 + i * 38} 104 q4 -14 ${i % 2 ? 8 : -2} -22" stroke="#1C2433" stroke-width="2.5" fill="none"/>`).join('')}<rect x="30" y="98" width="260" height="8" rx="4" fill="#FAC172" opacity=".8"/>${T(160, 30, L({ id: 'trakea (dari samping)', en: 'trachea (side view)' }), 12)}${T(160, 138, L({ id: 'lendir + silia', en: 'mucus + cilia' }), 12)}</svg>` },
  { h: { id: 'Jalan bercabang', en: 'Branching roads' }, steps: [{ q: { id: 'Trakea bercabang menjadi…', en: 'The trachea splits into…' }, opts: [{ l: { id: 'Dua bronkus: kanan dan kiri', en: 'Two bronchi: right and left' }, ok: true }, { l: { id: 'Satu bronkus saja', en: 'Just one bronchus' } }, { l: { id: 'Langsung alveolus', en: 'Straight into alveoli' } }], f: { id: 'Dua cabang membawa udara ke kedua paru-paru. Oksi hanya mengikuti satu jalan, tetapi kedua paru-paru menerima udara.', en: 'Two branches carry air to both lungs. Oxy follows just one path, but both lungs get air.' } }] },
  { h: { id: 'Jalan mungil', en: 'Tiny pathways' }, steps: [{ q: { id: 'Semakin dalam ke paru-paru, saluran udara menjadi…', en: 'Deeper into the lungs, the airways become…' }, opts: [{ l: { id: 'Semakin kecil dan bercabang banyak', en: 'Smaller, with many branches' }, ok: true }, { l: { id: 'Semakin besar', en: 'Bigger' } }, { l: { id: 'Tetap sama', en: 'The same' } }], f: { id: 'Bronkiolus makin kecil dan banyak, jadi udara tersebar ke seluruh paru-paru. Cabang lain juga menerima udara.', en: 'Bronchioles get smaller and more numerous, spreading air through the whole lung. The other branches get air too.' } }] },
  { h: { id: 'Pertukaran besar', en: 'The great exchange' }, steps: [
@@ -544,7 +549,7 @@ function askQ() {
   qState ||= { pool: shuf(CP.map((_, i) => i)), seq: [], wrong: false };
   const st = qState, doneQ = st.seq.length === 7;
   $('#qcard').innerHTML = `<span class="chip">${t('qOf')} ${qi + 1} ${t('of')} ${QS.length}</span><h2>${t('orderQ')}</h2>
-   <div class="seq" aria-label="${esc(t('orderQ'))}">${st.seq.map((i) => `<span>${esc(L(CP[i].n))}</span>`).join('')}</div>
+   <div class="seq" aria-label="${esc(t('orderQ'))}">${st.seq.map((i) => `<span style="--c:${CPC[i]};${i === 4 || i === 5 ? 'color:#fff' : ''}">${esc(L(CP[i].n))}</span>`).join('')}</div>
    <div class="order">${st.pool.map((i) => `<button data-p="${i}" class="${st.seq.includes(i) ? 'done' : ''}" ${st.seq.includes(i) || doneQ ? 'disabled' : ''}>${esc(L(CP[i].n))}</button>`).join('')}</div>
    <p id="qfb" role="status">${doneQ ? `<b>${t('right')}</b> ${L({ id: 'Hidung → faring → laring → trakea → bronkus → bronkiolus → alveolus.', en: 'Nose → pharynx → larynx → trachea → bronchus → bronchiole → alveolus.' })}` : st.wrong ? `<b>${t('tryAgain')}</b> ${L({ id: 'Petunjuk: udara masuk dari luar tubuh dulu.', en: 'Hint: air comes in from outside the body first.' })}` : ''}</p>
    <div class="row" style="justify-content:space-between"><button class="ghost small" id="qr">${t('reset')}</button><button class="sky" id="qn" ${doneQ ? '' : 'disabled'}>${t('qRes')}</button></div>`;
@@ -582,23 +587,26 @@ function result() {
 let bookFrom = 'title';
 function openBook(from) {
  bookFrom = from; stopMove(); show('book');
- $('#bcard').innerHTML = `<h2>📖 ${t('bookH')}</h2><p class="small">${t('bookP')}</p><div class="bookgrid">${CP.map((c, i) => { const got = P.stickers.includes(i); return `<div class="bk ${got ? '' : 'lock'}">${got ? ICON(c.icon) : ICON('lock')}<b>${got ? esc(L(c.n)) : t('locked')}</b>${got ? `<p>${esc(L(c.one))}</p><button class="ghost small" data-rd="${i}" style="margin-top:6px">${t('listen')}</button>` : ''}</div>`; }).join('')}</div><div class="row"><button class="sky" id="bkClose">${t('close')}</button></div>`;
+ $('#bcard').innerHTML = `<h2>📖 ${t('bookH')}</h2><p class="small">${t('bookP')}</p><div class="bookgrid">${CP.map((c, i) => { const got = P.stickers.includes(i); return `<div class="bk ${got ? '' : 'lock'}" style="--c:${got ? CPC[i] : 'var(--line)'}">${got ? ICON(c.icon) : ICON('lock')}<b>${got ? esc(L(c.n)) : t('locked')}</b>${got ? `<p>${esc(L(c.one))}</p><button class="ghost small" data-rd="${i}" style="margin-top:6px">${t('listen')}</button>` : ''}</div>`; }).join('')}</div><div class="row"><button class="sky" id="bkClose">${t('close')}</button></div>`;
  $$('[data-rd]').forEach((b) => (b.onclick = () => speak(L(CP[+b.dataset.rd].n) + '. ' + L(CP[+b.dataset.rd].short), b)));
  $('#bkClose').onclick = () => { speakStop(); if (bookFrom === 'game') startGame(true); else if (bookFrom === 'quiz') { show('quiz'); result(); } else { show('title'); staticText(); } }; $('#bkClose').focus();
 }
 function ICON(k) {
- const w = (b) => `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFF3D9" stroke="#FAC172" stroke-width="3"/>${b}</svg>`;
+ // sticker frame = the organ's journey colour; the drawing inside keeps natural tones (skin, rose tissue, blue airways like the map)
+ const col = { nose: 0, pharynx: 1, larynx: 2, trachea: 3, bronchus: 4, bronchiole: 5, alveolus: 6 }, c = CPC[col[k]] || '#FAC172';
+ const w = (b) => `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="${c}33" stroke="${c}" stroke-width="3"/>${b}</svg>`;
  return ({
-  nose: w('<path d="M30 14 C26 26 20 34 22 42 C24 48 32 48 36 46 C40 48 46 46 44 40 C42 34 36 26 34 14Z" fill="#6EC6CA" stroke="#001B48" stroke-width="2.5"/><circle cx="28" cy="43" r="2.5" fill="#001B48"/><circle cx="38" cy="43" r="2.5" fill="#001B48"/>'),
-  pharynx: w('<path d="M20 16 Q32 30 32 40 V52" stroke="#6EC6CA" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M28 40 L24 52 M36 40 L40 52" stroke="#001B48" stroke-width="4" stroke-linecap="round"/>'),
-  larynx: w('<rect x="24" y="16" width="16" height="34" rx="7" fill="#0F8ABE" stroke="#001B48" stroke-width="2.5"/><path d="M26 30 q6 5 12 0" stroke="#001B48" stroke-width="2.5" fill="none"/><path d="M18 18 L30 12" stroke="#08979D" stroke-width="5" stroke-linecap="round"/>'),
-  trachea: w('<rect x="26" y="12" width="12" height="40" rx="6" fill="#E1EEF6" stroke="#001B48" stroke-width="2.5"/>' + [18, 26, 34, 42].map((y) => `<path d="M26 ${y} h12" stroke="#001B48" stroke-width="2.5"/>`).join('')),
-  bronchus: w('<path d="M32 12 V30 M32 30 L18 48 M32 30 L46 48" stroke="#0F8ABE" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M32 12 V30 M32 30 L18 48 M32 30 L46 48" stroke="#001B48" stroke-width="2" fill="none" stroke-linecap="round"/>'),
-  bronchiole: w('<path d="M32 10 V26 M32 26 L20 38 M32 26 L44 38 M20 38 L14 50 M20 38 L26 50 M44 38 L38 50 M44 38 L50 50" stroke="#001B48" stroke-width="3" fill="none" stroke-linecap="round"/>'),
-  alveolus: w('<circle cx="26" cy="30" r="9" fill="#6EC6CA" stroke="#001B48" stroke-width="2"/><circle cx="38" cy="28" r="9" fill="#6EC6CA" stroke="#001B48" stroke-width="2"/><circle cx="32" cy="40" r="9" fill="#6EC6CA" stroke="#001B48" stroke-width="2"/><path d="M32 10 V20" stroke="#001B48" stroke-width="3"/>'),
+  nose: w('<path d="M30 14 C26 26 20 34 22 42 C24 48 32 48 36 46 C40 48 46 46 44 40 C42 34 36 26 34 14Z" fill="#F3C9A8" stroke="#9A6A4A" stroke-width="2.5"/><circle cx="28" cy="43" r="2.5" fill="#7A4E36"/><circle cx="38" cy="43" r="2.5" fill="#7A4E36"/>'),
+  pharynx: w('<path d="M20 16 Q32 30 32 40 V52" stroke="#E79796" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M28 40 L24 52 M36 40 L40 52" stroke="#B5605F" stroke-width="4" stroke-linecap="round"/>'),
+  larynx: w('<rect x="24" y="16" width="16" height="34" rx="7" fill="#F2EAD3" stroke="#1C2433" stroke-width="2.5"/><path d="M26 30 q6 5 12 0" stroke="#1C2433" stroke-width="2.5" fill="none"/><path d="M18 18 L30 12" stroke="#7EA00E" stroke-width="5" stroke-linecap="round"/>'),
+  trachea: w('<rect x="26" y="12" width="12" height="40" rx="6" fill="#DCF3F5" stroke="#1C2433" stroke-width="2.5"/>' + [18, 26, 34, 42].map((y) => `<path d="M26 ${y} h12" stroke="#1C2433" stroke-width="2.5"/>`).join('')),
+  bronchus: w('<path d="M32 12 V30 M32 30 L18 48 M32 30 L46 48" stroke="#54C0CC" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M32 12 V30 M32 30 L18 48 M32 30 L46 48" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+  bronchiole: w('<path d="M32 10 V26 M32 26 L20 38 M32 26 L44 38 M20 38 L14 50 M20 38 L26 50 M44 38 L38 50 M44 38 L50 50" stroke="#5C4D7D" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+  alveolus: w('<circle cx="26" cy="30" r="9" fill="#E79796" stroke="#9A4A4A" stroke-width="2"/><circle cx="38" cy="28" r="9" fill="#E79796" stroke="#9A4A4A" stroke-width="2"/><circle cx="32" cy="40" r="9" fill="#E79796" stroke="#9A4A4A" stroke-width="2"/><path d="M32 10 V20" stroke="#54C0CC" stroke-width="3"/>'),
   lock: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 6"/><rect x="22" y="30" width="20" height="16" rx="4" fill="currentColor" opacity=".5"/><path d="M26 30 v-5 a6 6 0 0 1 12 0 v5" stroke="currentColor" stroke-width="3" fill="none" opacity=".5"/></svg>`,
  })[k];
 }
+
 /* ================= boot ================= */
 { const M = readMain(); applySettings({ lang: M.lang || 'id', theme: M.theme, reduced: !!M.reduced, textScale: M.textScale, voice: M.voice !== false, rate: M.voiceRate, auto: !!M.sdAuto }); }
 document.body.classList.toggle('rm', RM); document.documentElement.lang = lang; staticText();

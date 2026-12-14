@@ -79,10 +79,10 @@ const X = {
   recentT: L("Penemuan Terbaru", "Recent Discoveries"), recentNone: L("Buka titik bercahaya di zona untuk mengisi jurnalmu.", "Open glowing points in a zone to fill your journal."),
   milestone: L("Selesaikan 9 zona untuk membuka Recap Chapter", "Finish 9 zones to unlock the Chapter Recap"),
   factT: L("Fakta Hari Ini", "Fact of the Day"), friendsT: L("Teman Petualangan", "Adventure Buddies"), daysOn: L("hari belajar", "learning days"),
-  friends: [["oxy", L("Oksi", "Oxy"), L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#08979D", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#08979D", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#0F8ABE", L("Semua bab", "All chapters")]],
+  friends: [["oxy", L("Oksi", "Oxy"), L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#1F9AD8", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#E25B45", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#8474A1", L("Semua bab", "All chapters")]],
   promoT: L("Chapter berikutnya", "Next chapter"), promoB: L("Peredaran Darah bersama Ery — sedang disiapkan.", "Circulation with Ery — in preparation."),
   week: [L("Sen", "Mon"), L("Sel", "Tue"), L("Rab", "Wed"), L("Kam", "Thu"), L("Jum", "Fri"), L("Sab", "Sat"), L("Min", "Sun")],
-  systems: [[L("Pernapasan", "Respiratory"), "Chapter 01", "#08979D", true], [L("Peredaran Darah", "Circulatory"), "—", "#EEF5FB", false], [L("Pencernaan", "Digestive"), "—", "#EEF5FB", false], [L("Saraf", "Nervous"), "—", "#EEF5FB", false], [L("Otot & Rangka", "Muscles & Bones"), "—", "#EEF5FB", false]],
+  systems: [[L("Pernapasan", "Respiratory"), "Chapter 01", "#54C0CC", true, "#05656A"], [L("Peredaran Darah", "Circulatory"), "—", "#E25B45", false, "#A92F1E"], [L("Pencernaan", "Digestive"), "—", "#FAC172", false, "#7A5200"], [L("Saraf", "Nervous"), "—", "#8474A1", false, "#5C4D7D"], [L("Otot & Rangka", "Muscles & Bones"), "—", "#ADC965", false, "#4A6304"]] /* respiratory cyan · circulatory red · digestive apricot · nervous violet · muscles & bones green */,
   tapMe: L("Ketuk Oksi untuk fakta seru!", "Tap Oxy for a fun fact!"),
 };
 
@@ -148,8 +148,8 @@ const IC = {
 };
 const I = (n, s = 22) => `<svg class="i" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IC[n] || ""}</svg>`;
 const SCALE = { Z00: 0, Z01: 1, Z02: 1, Z03: 1, Z04: 1, Z05: 1, Z06: 2, Z07: 2, Z08: 3 }; // where each zone sits on the body → molecule scale (PV-048)
-const ZCOL = ["#0F8ABE", "#08979D", "#08979D", "#08979D", "#08979D", "#08979D", "#08979D", "#FAC172", "#08979D"]; // Z00 outside air = blue, airways = pink, Z07 discovery climax = sunshine
-const zoneThumb = (i) => `background:radial-gradient(circle at 70% 70%, ${ZCOL[i]}, transparent 60%), radial-gradient(circle at 25% 35%, #EEF5FB, transparent 55%), linear-gradient(135deg, ${i === 0 ? "#E1EEF6" : "#EEF5FB"}, ${i === 0 ? "#F6FAFD" : "#6EC6CA"})`;
+const ZCOL = ["#97CADB", "#FF8357", "#FAC172", "#ADC965", "#54C0CC", "#018ABE", "#8474A1", "#CCABD8", "#E25B45"]; // airway journey spectrum: air · nose · pharynx · larynx · trachea · bronchus · bronchiole · alveolus · capillary (blood)
+const zoneThumb = (i) => `background:radial-gradient(circle at 72% 70%, ${ZCOL[i]} 0, transparent 62%), radial-gradient(circle at 25% 30%, #ffffff, transparent 55%), linear-gradient(135deg, ${ZCOL[i]}33, ${ZCOL[i]}88)`;
 
 // ---------- canvas mount & screens ----------
 function mountCanvas(target) {
@@ -176,12 +176,12 @@ const fade = (on) => new Promise((r) => { $("#fade").classList.toggle("on", on);
 const langSeg = () => `<div class="seg" role="group" aria-label="${T(UI.lang)}"><button data-lang="id" aria-pressed="${S.lang === "id"}">ID</button><button data-lang="en" aria-pressed="${S.lang === "en"}">EN</button></div>`;
 const themeBtn = () => `<button class="btn ico" data-act="theme" aria-label="${T(X.theme)}: ${T(S.theme === "dark" ? X.dark : X.light)}" title="${T(X.theme)}">${I(S.theme === "dark" ? "moon" : "sun")}</button>`;
 function shell(active, content) {
-  const nav = [["home", "home", "#001B48"], ["adventure", "play", "#001B48"], ["atlas", "atlas", "#001B48"], ["lab", "lab", "#001B48"], ["review", "review", "#001B48"], ["progress", "chart", "#001B48"]]; // one icon colour; active item = Oksi Pink (CSS)
+  const nav = [["home", "home", "#08979D"], ["adventure", "play", "#FF8357"], ["atlas", "atlas", "#018ABE"], ["lab", "lab", "#8474A1"], ["review", "review", "#FAC172"], ["progress", "chart", "#7EA00E"]]; // each feature keeps its own identity colour
   const daysOn = Object.values(S.days || {}).filter((v) => v > 0).length;
   const done = S.adv.completed.length, disc = Object.keys(S.discoveries).length;
   return `<div class="shell"><aside class="side" aria-label="Navigasi">
       <div class="logo"><span class="mk"><i></i><i></i><b></b><b></b></span><span><strong>PhysioVerse</strong><small>${T(L("Amati • Prediksi • Jelaskan", "Observe • Predict • Explain"))}</small></span></div>
-      ${nav.map(([k, ic, c]) => `<button class="nav" style="--c:${c}" data-go="${k}" ${active === k ? 'aria-current="page"' : ""}><span class="ni">${I(ic, 19)}</span>${T(X.nav[k])}</button>`).join("")}
+      ${nav.map(([k, ic, c]) => `<button class="nav" style="--c:${c};--ci:${["#FAC172", "#FF8357"].includes(c) ? "#1C2433" : "#fff"}" data-go="${k}" ${active === k ? 'aria-current="page"' : ""}><span class="ni">${I(ic, 19)}</span>${T(X.nav[k])}</button>`).join("")}
       <div class="promo">${ART.heart()}<b>${T(X.promoT)}</b><p>${T(X.promoB)}</p><span class="chip c">${T(X.soon)}</span></div>
       <div class="me"><span class="av" style="background-position:33.333% 0"></span><span style="flex:1"><b>${esc(S.name || T(X.explorer))}</b><span>${T(UI.depth)}: ${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</span></span><button class="btn ico ghost" data-act="settings" aria-label="${T(UI.settings)}">${I("gear")}</button></div>
     </aside>
@@ -191,7 +191,7 @@ function shell(active, content) {
       <span class="stat hidem s1" title="${T(X.dimStory)}">${I("map", 18)} ${done}/9</span><span class="stat hidem s2" title="${T(X.dimDisc)}">${I("spark", 18)} ${disc}</span><span class="stat hidem s3" title="${T(X.daysOn)}">${I("sun", 18)} ${daysOn}</span>
       ${themeBtn()}${langSeg()}<button class="btn ico hidem" data-act="settings" aria-label="${T(UI.settings)}">${I("gear")}</button>
     </header><div class="content">${content}</div></main></div>
-    <nav class="bnav">${[["home", "home"], ["adventure", "play"], ["atlas", "atlas"], ["lab", "lab"], ["progress", "chart"]].map(([k, ic]) => `<button data-go="${k}" ${active === k ? 'aria-current="page"' : ""}>${I(ic)}${T(X.nav[k])}</button>`).join("")}</nav>`;
+    <nav class="bnav">${[["home", "home", "#08979D"], ["adventure", "play", "#FF8357"], ["atlas", "atlas", "#018ABE"], ["lab", "lab", "#8474A1"], ["progress", "chart", "#7EA00E"]].map(([k, ic, c]) => `<button style="--c:${c}" data-go="${k}" ${active === k ? 'aria-current="page"' : ""}>${I(ic)}${T(X.nav[k])}</button>`).join("")}</nav>`;
 }
 function bindCommon(root) {
   $$("[data-lang]", root).forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
@@ -243,19 +243,19 @@ function goHome() {
 
 // ---------- little illustrations (inline SVG, palette colours) ----------
 const ART = {
-  oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".5" stop-color="#1f9ad8"/><stop offset="1" stop-color="#0b6aa0"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#001B48"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#001B48"/><path d="M37 35q3.5 3 7 0" stroke="#001B48" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#9fdcff" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#9fdcff" opacity=".55"/></svg>`,
+  oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".5" stop-color="#1f9ad8"/><stop offset="1" stop-color="#0b6aa0"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#1C2433"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#1C2433"/><path d="M37 35q3.5 3 7 0" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#9fdcff" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#9fdcff" opacity=".55"/></svg>`,
   ery: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="ge" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb3b8"/><stop offset=".55" stop-color="#e8414f"/><stop offset="1" stop-color="#9b1024"/></radialGradient></defs><ellipse cx="40" cy="29" rx="28" ry="22" fill="url(#ge)"/><ellipse cx="40" cy="30" rx="15" ry="10" fill="#c4202f" opacity=".55"/><ellipse cx="34" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><ellipse cx="46" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><path d="M36 34q4 3 8 0" stroke="#2a0610" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M22 16q6-6 14-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>`,
-  nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#0F8ABE" stroke="#001B48" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#001B48"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#001B48"/><path d="M37 33q3 2.5 6 0" stroke="#001B48" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
-  heart: () => `<svg class="pdeco" viewBox="0 0 90 70" aria-hidden="true"><path d="M45 62S12 42 12 22a15 15 0 0 1 33-8 15 15 0 0 1 33 8c0 20-33 40-33 40z" fill="#08979D" opacity=".9"/><path d="M24 22a8 8 0 0 1 9-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 40h14l5-9 6 18 5-11h32" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="12" r="3" fill="#FAC172"/><circle cx="8" cy="10" r="2" fill="#0F8ABE"/></svg>`,
-  gift: () => `<svg class="gdeco" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="92" rx="40" ry="6" fill="#000" opacity=".08"/><rect x="22" y="44" width="76" height="46" rx="8" fill="#001B48"/><rect x="16" y="32" width="88" height="18" rx="7" fill="#6EC6CA"/><rect x="53" y="32" width="14" height="58" fill="#FAC172"/><path d="M60 32c-8-16-26-14-22-4 3 6 22 4 22 4zm0 0c8-16 26-14 22-4-3 6-22 4-22 4z" fill="#08979D"/><g fill="#fff" opacity=".9"><path d="M38 64a7 7 0 0 0-7 7v4h10v-11z" opacity=".35"/></g><g class="tw"><path d="M100 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FAC172"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#0F8ABE"/><circle cx="108" cy="48" r="3" fill="#0F8ABE"/><circle cx="8" cy="52" r="2.5" fill="#08979D"/></g></svg>`,
+  nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#CCABD8" stroke="#5C4D7D" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#1C2433"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#1C2433"/><path d="M37 33q3 2.5 6 0" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  heart: () => `<svg class="pdeco" viewBox="0 0 90 70" aria-hidden="true"><path d="M45 62S12 42 12 22a15 15 0 0 1 33-8 15 15 0 0 1 33 8c0 20-33 40-33 40z" fill="#E25B45" opacity=".9"/><path d="M24 22a8 8 0 0 1 9-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 40h14l5-9 6 18 5-11h32" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="12" r="3" fill="#FAC172"/><circle cx="8" cy="10" r="2" fill="#0F8ABE"/></svg>`,
+  gift: () => `<svg class="gdeco" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="92" rx="40" ry="6" fill="#000" opacity=".08"/><rect x="22" y="44" width="76" height="46" rx="8" fill="#8474A1"/><rect x="16" y="32" width="88" height="18" rx="7" fill="#CCABD8"/><rect x="53" y="32" width="14" height="58" fill="#FAC172"/><path d="M60 32c-8-16-26-14-22-4 3 6 22 4 22 4zm0 0c8-16 26-14 22-4-3 6-22 4-22 4z" fill="#FF8357"/><g fill="#fff" opacity=".9"><path d="M38 64a7 7 0 0 0-7 7v4h10v-11z" opacity=".35"/></g><g class="tw"><path d="M100 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FAC172"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#0F8ABE"/><circle cx="108" cy="48" r="3" fill="#0F8ABE"/><circle cx="8" cy="52" r="2.5" fill="#08979D"/></g></svg>`,
   hero: () => `<svg class="hdeco" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g class="cl"><path d="M-20 300c40-40 90-50 140-30 30-40 100-44 130-6 40-20 90-8 110 36z" fill="var(--cloud1)"/><path d="M560 300c20-34 70-46 110-26 26-30 80-30 100 4 30-8 60 6 70 22z" fill="var(--cloud2)"/></g>
     <g class="fl1"><circle cx="400" cy="46" r="7" fill="#FAC172"/><circle cx="414" cy="52" r="5" fill="#FAC172"/></g>
-    <g class="fl2"><circle cx="700" cy="230" r="9" fill="#0F8ABE"/><circle cx="716" cy="236" r="9" fill="#0F8ABE"/></g>
-    <g class="fl3"><circle cx="350" cy="250" r="6" fill="#6EC6CA"/><circle cx="362" cy="250" r="6" fill="#6EC6CA"/><circle cx="356" cy="240" r="5" fill="#6EC6CA"/></g>
-    <g class="tw"><path d="M470 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FAC172"/><path d="M760 70l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#08979D"/><path d="M300 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#0F8ABE"/><circle cx="740" cy="150" r="3" fill="#fff"/><circle cx="520" cy="270" r="3" fill="#fff"/><circle cx="430" cy="120" r="2.5" fill="#fff"/></g>
+    <g class="fl2"><circle cx="700" cy="230" r="9" fill="#1F9AD8"/><circle cx="716" cy="236" r="9" fill="#1F9AD8"/></g>
+    <g class="fl3"><circle cx="350" cy="250" r="6" fill="#86E3CE"/><circle cx="362" cy="250" r="6" fill="#86E3CE"/><circle cx="356" cy="240" r="5" fill="#86E3CE"/></g>
+    <g class="tw"><path d="M470 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FAC172"/><path d="M760 70l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#CCABD8"/><path d="M300 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#0F8ABE"/><circle cx="740" cy="150" r="3" fill="#fff"/><circle cx="520" cy="270" r="3" fill="#fff"/><circle cx="430" cy="120" r="2.5" fill="#fff"/></g>
     <path class="dash1" d="M330 200c40-30 70 20 110-6" stroke="#0F8ABE" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
-    <path class="dash1" d="M600 40c30 14 50-10 80 6" stroke="#6EC6CA" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`,
+    <path class="dash1" d="M600 40c30 14 50-10 80 6" stroke="#FAC172" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`,
 };
 
 // ---------- dashboard ----------
@@ -284,21 +284,21 @@ function renderHome() {
         <div class="heroTxt"><h1>${T(g)},<span>${esc(S.name || T(X.explorer))}!</span></h1><p>${T(X.heroLine)}</p>
           ${sd ? `<button class="btn pri" data-act="sd">${T(sdP.next || sdP.done ? X.contT : X.startT)} ${I("arrow", 20)}</button>` : `<button class="btn pri" data-go="${canCont ? "continue" : "start"}">${T(canCont ? X.contT : X.startT)} ${I("arrow", 20)}</button>`}</div>
       </section>
-      <div class="sec"><h2>${T(X.contT)}</h2><button class="link" data-go="atlas">${T(X.seeAll)}</button></div>
+      <div class="sec" style="--sc:var(--orange)"><h2>${T(X.contT)}</h2><button class="link" data-go="atlas">${T(X.seeAll)}</button></div>
       ${contCard || `<div class="cont"><div class="thumb" style="${zoneThumb(zi)}"><span>${esc(z.id)}</span></div>
         <div><h3>${esc(T(z.name))} · ${esc(T(z.title))}</h3><div class="meta">${T(X.zone)} ${zi + 1} ${T(X.of)} 9 • ${esc(z.code)}</div><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div></div>
         <button class="btn pri go" data-go="${canCont ? "continue" : "start"}">${I("play", 20)} ${T(X.go)}</button></div>`}
-      <div class="sec"><h2>${T(X.skillsT)}</h2></div>
+      <div class="sec" style="--sc:var(--violet)"><h2>${T(X.skillsT)}</h2></div>
       <div class="skills">
-        ${(sd ? [["atlas", X.nav.atlas, T(X.zonesN), "#0F8ABE", "var(--tB)", "book"], ["sdbook", L("Buku Tubuhku", "My Body Book"), `${sdP.stickers || 0}/7 ${T(L("stiker", "stickers"))}`, "#FAC172", "var(--tY)", "spark"]]
-          : [["atlas", X.nav.atlas, T(X.zonesN), "#0F8ABE", "var(--tB)", "book"], ["lab", X.nav.lab, T(X.simsN), "#FAC172", "var(--tY)", "lab"], ["review", X.nav.review, `${due} ${T(X.dueN)}`, "#08979D", "var(--tP)", "review"], ["progress", X.nav.progress, `${disc.length} ${T(X.discN)}`, "#FAC172", "var(--tY)", "chart"]])
-          .map(([k, t, s, c, bg, ic]) => `<button class="skill" data-go="${k}" style="background:${bg}"><span class="bub" style="background:${c}">${I(ic)}</span><span><b>${T(t)}</b><span>${esc(s)}</span></span><span class="arr">${I("arrow", 18)}</span><i class="sdec" style="color:${c}">${I(ic, 74)}</i></button>`).join("")}
+        ${(sd ? [["atlas", X.nav.atlas, T(X.zonesN), "#018ABE", "var(--tB)", "book"], ["sdbook", L("Buku Tubuhku", "My Body Book"), `${sdP.stickers || 0}/7 ${T(L("stiker", "stickers"))}`, "#FAC172", "var(--tY)", "spark"]]
+          : [["atlas", X.nav.atlas, T(X.zonesN), "#018ABE", "var(--tB)", "book"], ["lab", X.nav.lab, T(X.simsN), "#8474A1", "var(--tL)", "lab"], ["review", X.nav.review, `${due} ${T(X.dueN)}`, "#FAC172", "var(--tY)", "review"], ["progress", X.nav.progress, `${disc.length} ${T(X.discN)}`, "#7EA00E", "var(--tG)", "chart"]])
+          .map(([k, t, s, c, bg, ic]) => `<button class="skill" data-go="${k}" style="background:${bg}"><span class="bub ${c === "#FAC172" ? "dk" : ""}" style="background:${c}">${I(ic)}</span><span><b>${T(t)}</b><span>${esc(s)}</span></span><span class="arr">${I("arrow", 18)}</span><i class="sdec" style="color:${c}">${I(ic, 74)}</i></button>`).join("")}
       </div>
-      <div class="sec"><h2>${T(X.sysT)}</h2></div>
-      <div class="sys">${X.systems.map(([n, sub, c, ok], i) => `<button class="syscard" ${ok ? 'data-go="start"' : "disabled"}><span class="em" style="background:${c}33;color:${c}">${I(["lungs", "heart", "gut", "brain", "bone"][i], 20)}</span><span><b>${T(n)}</b><span>${ok ? esc(sub) : T(X.soon)}</span></span></button>`).join("")}</div>
+      <div class="sec" style="--sc:var(--cyan)"><h2>${T(X.sysT)}</h2></div>
+      <div class="sys">${X.systems.map(([n, sub, c, ok, ic], i) => `<button class="syscard" ${ok ? 'data-go="start"' : "disabled"} style="border-top:4px solid ${c}"><span class="em" style="background:${c}2e;color:${ic}">${I(["lungs", "heart", "gut", "brain", "bone"][i], 20)}</span><span><b>${T(n)}</b><span>${ok ? esc(sub) : T(X.soon)}</span></span></button>`).join("")}</div>
     </div>
     <aside class="rail">
-      <div class="card"><h3>${T(X.goalT)}</h3><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08979D"/><stop offset="1" stop-color="#08979D"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring * 314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="22" font-weight="600" fill="var(--ink)">${mins}/${goal}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">${T(X.min)} · ${T(X.today)}</text></svg>
+      <div class="card"><h3>${T(X.goalT)}</h3><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ADC965"/><stop offset="1" stop-color="#54C0CC"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring * 314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="22" font-weight="600" fill="var(--ink)">${mins}/${goal}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">${T(X.min)} · ${T(X.today)}</text></svg>
         <div><b>${T(ring >= 1 ? X.goalGreat : X.goalKeep)}</b><p class="dim" style="margin:4px 0 0">${T(X.goalNote)}</p></div></div>
         <div class="week">${week.map((d) => `<div><i class="${d.on ? "on" : ""}"></i>${T(d.w)}</div>`).join("")}</div></div>
       <div class="card fact"><div class="fh"><span class="av" style="background-position:33.333% 0"></span><h3>${T(X.factT)}</h3><span class="chip y">${I("spark", 14)} ${esc(new Date().toLocaleDateString(S.lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short" }))}</span></div><p>${esc(T(dayFact()))}</p></div>
@@ -338,7 +338,7 @@ function pickDepth(required = true) {
       const x = $("#dlg [data-x]"); if (x) x.onclick = () => { closeModal(); res(null); };
     };
     openModal(() => `<h2>${T(X.pickDepth)}</h2><p class="muted">${T(X.depthNote)}</p>
-      <div class="cards">${DEPTHS.map((d, i) => `<button class="pick" data-depth="${d.id}" aria-pressed="${sel === d.id}"><span class="chip ${["m", "t", "l"][i]}">${T(X.depthLook[i])}</span><b>${T(d.name)}</b><span>${T(d.desc)}</span></button>`).join("")}</div>
+      <div class="cards">${DEPTHS.map((d, i) => `<button class="pick" data-depth="${d.id}" aria-pressed="${sel === d.id}"><span class="chip ${["c", "t", "m"][i]}">${T(X.depthLook[i])}</span><b>${T(d.name)}</b><span>${T(d.desc)}</span></button>`).join("")}</div>
       <div class="row"><button class="btn pri" data-ok ${sel ? "" : "disabled"}>${T(X.saveGo)}</button><button class="btn" data-x>${T(UI.back)}</button></div>`);
   });
 }
@@ -553,7 +553,7 @@ function renderHUD() {
   $("#hud").innerHTML = `<div id="hs"></div><div id="labels"></div>
     <div class="top">
       <button class="btn ico hb" id="pauseB" aria-label="${T(UI.pause)}">${I("pause")}</button>
-      <div class="loc glass"><b>${esc(Z.id)} · ${esc(T(Z.name))}</b><small>${T(X.act)} ${Z.act}: ${esc(T(ACTS[Z.act]))}${T(ACTS[Z.act]) === T(Z.title) ? "" : ` · ${esc(T(Z.title))}`}</small></div>
+      <div class="loc glass" style="box-shadow:inset 5px 0 0 ${ZCOL[R.zi]},var(--shadow2)"><b>${esc(Z.id)} · ${esc(T(Z.name))}</b><small>${T(X.act)} ${Z.act}: ${esc(T(ACTS[Z.act]))}${T(ACTS[Z.act]) === T(Z.title) ? "" : ` · ${esc(T(Z.title))}`}</small></div>
       <span style="flex:1"></span>
       <span class="chip hb hidem">${T(X.scen)}: <b>${esc(T(scn.name))}</b></span>
       <button class="chip y hidem" id="depthB">${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name))}</b></button>
@@ -567,7 +567,7 @@ function renderHUD() {
       <button class="btn sm" data-go="atlas">${I("atlas", 18)} <span>${T(X.nav.atlas)}</span></button>
       ${Z.sim ? `<button class="btn sm" data-go="lab">${I("lab", 18)} <span>${T(X.nav.lab)}</span></button>` : ""}
     </div>
-    <nav id="minimap" class="glass" aria-label="${T(UI.map)}"><ol>${ZONES.map((z, i) => `<li class="${i === R.zi ? "cur" : ""} ${S.adv.completed.includes(z.id) ? "done" : ""}"><button data-mz="${i}"><i></i><span><b>${z.id}</b> ${esc(T(z.name))}</span></button></li>`).join("")}</ol>
+    <nav id="minimap" class="glass" aria-label="${T(UI.map)}"><ol>${ZONES.map((z, i) => `<li style="--zc:${ZCOL[i]}" class="${i === R.zi ? "cur" : ""} ${S.adv.completed.includes(z.id) ? "done" : ""}"><button data-mz="${i}"><i></i><span><b>${z.id}</b> ${esc(T(z.name))}</span></button></li>`).join("")}</ol>
       <p class="dim" style="margin:8px 4px 0">${T(L("Ketuk zona untuk membukanya di Atlas (Oksi tidak dipindah).", "Tap a zone to open it in the Atlas (Oxy isn’t moved)."))}</p></nav>
     <div class="scale glass" aria-label="${T(L("Skala", "Scale"))}">${["Tubuh|Body", "Organ|Organ", "Jaringan|Tissue", "Sel & molekul|Cell & molecule"].map((n, k) => `<span class="${k === SCALE[Z.id] ? "on" : ""}">${esc(n.split("|")[S.lang === "en" ? 1 : 0])}</span>`).join("")}<small>${T(L("ilustrasi diperbesar", "magnified illustration"))}</small></div>
     ${S.depth === "A" && (Z.id === "Z07" || Z.id === "Z08") ? `<div class="pdata glass"><b>${T(L("Data tekanan parsial (kira-kira)", "Partial pressure data (approx.)"))}</b><table><tr><th></th><th>PO₂</th><th>PCO₂</th></tr><tr><td>${T(L("Udara alveolus", "Alveolar air"))}</td><td>~100</td><td>~40</td></tr><tr><td>${T(L("Darah vena (masuk kapiler)", "Venous blood (entering)"))}</td><td>~40</td><td>~45</td></tr></table><small>mmHg · ${T(L("nilai khas saat istirahat; bisa berbeda", "typical resting values; can vary"))}</small></div>` : ""}
@@ -617,7 +617,7 @@ function oxyReact(kind, lineKey) {
 function confetti(n = 80) {
   if (S.reduced) return;
   const cv = $("#confetti"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ["#08979D", "#0F8ABE", "#FAC172", "#08979D", "#EEF5FB", "#001B48"];
+  const cols = ["#FF8357", "#FAC172", "#ADC965", "#54C0CC", "#018ABE", "#8474A1", "#CCABD8", "#86E3CE"];
   const ps = Array.from({ length: n }, () => ({ x: innerWidth * (0.3 + Math.random() * 0.4), y: innerHeight * 0.55, vx: (Math.random() - 0.5) * 12, vy: -8 - Math.random() * 10, r: 4 + Math.random() * 5, c: pick(cols), a: Math.random() * 6, s: Math.random() < 0.5 }));
   let f = 0; const step = () => { x.clearRect(0, 0, cv.width, cv.height); for (const p of ps) { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.a += 0.15; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; if (p.s) x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); else { x.beginPath(); x.arc(0, 0, p.r * 0.7, 0, 7); x.fill(); } x.restore(); } if (++f < 110) requestAnimationFrame(step); else x.clearRect(0, 0, cv.width, cv.height); };
   step();
@@ -701,7 +701,7 @@ function openStudy(Z) {
   R.panelBind = null;
   openPanel(() => `<div class="ph"><div style="flex:1"><span class="chip t">${esc(Z.id)} · ${esc(Z.code)}</span><h3>${esc(T(Z.name))} — ${esc(T(Z.title))}</h3></div><button class="btn ico" data-close aria-label="${T(UI.close)}">${I("x", 20)}</button></div>
     <div class="pb"><p class="q">${esc(T(Z.question))}</p>
-      ${DEPTHS.map((d, i) => `<div class="card" style="margin-bottom:8px;box-shadow:none;${d.id === S.depth ? "border-color:var(--pri);background:var(--priS)" : ""}"><span class="chip ${["m", "t", "l"][i]}">${T(d.name)}</span><p style="margin:6px 0 0;font-weight:600">${esc(T(Z.summary[d.id]))}</p></div>`).join("")}
+      ${DEPTHS.map((d, i) => `<div class="card" style="margin-bottom:8px;box-shadow:none;${d.id === S.depth ? "border-color:var(--pri);background:var(--priS)" : ""}"><span class="chip ${["c", "t", "m"][i]}">${T(d.name)}</span><p style="margin:6px 0 0;font-weight:600">${esc(T(Z.summary[d.id]))}</p></div>`).join("")}
       <h3 style="font-size:16px;margin:14px 0 6px">${T(X.misc)}</h3><p class="muted">${esc(T(Z.misconceptions))}</p>
       <p class="dim">${T(X.concepts)}: ${Z.concepts.map((c) => `<code>${esc(c)}</code>`).join(", ")}</p></div>
     ${Z.sim ? `<div class="pf"><button class="btn soft sm" data-go="lab">${I("lab", 18)} ${T(X.openLab)} · ${esc(T(SIMS[Z.sim].name))}</button></div>` : ""}`);
@@ -841,7 +841,7 @@ const fmt = (n) => (Math.abs(n) >= 10 ? n.toFixed(1) : n.toFixed(Math.abs(n) < 0
 function labVisual(sim, v, res) {
   if (sim === "SIM01") {
     const d = res.dir, col = d === "in" ? "#0F8ABE" : d === "out" ? "#FAC172" : "#a07f88", y = 64 + v.palv * -8;
-    return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#12050a"/>
+    return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#172231"/>
       <path d="M200 20 v60" stroke="#e7b8c0" stroke-width="14" stroke-linecap="round"/>
       <path d="M110 ${200 - v.palv * 6} C70 90 170 80 190 110 L190 ${210 - v.palv * 4} Z M290 ${200 - v.palv * 6} C330 90 230 80 210 110 L210 ${210 - v.palv * 4} Z" fill="#c0304a" opacity=".9"/>
       <path d="M70 ${236 - v.palv * 8} Q200 ${186 - v.palv * 8} 330 ${236 - v.palv * 8}" stroke="#FAC172" stroke-width="6" fill="none"/>
@@ -852,7 +852,7 @@ function labVisual(sim, v, res) {
   }
   if (sim === "SIM02") {
     const r = v.r;
-    return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#12050a"/>
+    return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#172231"/>
       <g transform="translate(110,140)"><circle r="80" fill="#a52a3f"/><circle r="50" fill="#12050a"/><text y="118" text-anchor="middle" fill="#C9D6E2" font-size="13" font-family="Lexend">baseline r₀</text></g>
       <g transform="translate(290,140)"><circle r="80" fill="#a52a3f"/><circle r="${Math.max(6, 50 * r)}" fill="#12050a" stroke="#0F8ABE" stroke-width="2"/><text y="118" text-anchor="middle" fill="#9fdcff" font-size="13" font-family="Lexend">r = ${fmt(r)} r₀</text></g></svg>`;
   }
@@ -866,7 +866,7 @@ function labAnim() {
   const step = () => {
     if (tok !== R.labTok || !cv.isConnected || R.screen !== "lab") return;
     const v = R.labIn, J = validate("SIM03", v) ? (v.A * v.dP) / v.T : 0, mid = H / 2, th = 16 * v.T, win = W * 0.3 * v.A;
-    x.fillStyle = "#12050a"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#172231"; x.fillRect(0, 0, W, H);
     x.fillStyle = "#1c2a3a"; x.fillRect(0, 0, W, mid - th); x.fillStyle = "#5a0a18"; x.fillRect(0, mid + th, W, H);
     x.fillStyle = "#3a0a14"; x.fillRect(0, mid - th, W, th * 2);
     x.fillStyle = "#f2b9c4"; x.fillRect(W / 2 - win / 2, mid - th, win, th * 0.66); x.fillStyle = "#FAC172"; x.fillRect(W / 2 - win / 2, mid - th * 0.33, win, th * 0.66); x.fillStyle = "#d8566c"; x.fillRect(W / 2 - win / 2, mid + th * 0.33, win, th * 0.67);
@@ -890,7 +890,7 @@ function renderLab() {
   const hypOpts = sim === "SIM01" ? [["in", L("masuk", "in")], ["out", L("keluar", "out")], ["none", L("nol", "zero")]] : [["up", X.up], ["down", X.down], ["same", X.same]];
   const maxAbs = Math.max(1, ...runs.map((r) => Math.abs(r.main)), Math.abs(base.main));
   $("#lab").innerHTML = shell("lab", `${R.ret ? `<button class="btn pri sm" id="retB">↩ ${T(UI.returnAdv)}</button>` : ""}
-    <span class="chip c">${T(X.nav.lab)}</span><h1 class="ptitle">${esc(T(cfg.name))}</h1><p class="muted">${T(X.labSub)}</p>
+    <span class="chip m">${T(X.nav.lab)}</span><h1 class="ptitle">${esc(T(cfg.name))}</h1><p class="muted">${T(X.labSub)}</p>
     <div class="tabs">${Object.keys(SIMS).map((k) => `<button data-sim="${k}" aria-pressed="${k === sim}">${esc(T(SIMS[k].name))}</button>`).join("")}</div>
     <div class="grid2">
       <div class="card"><p class="q" style="margin-top:0">${esc(T(cfg.q))}</p>
@@ -956,8 +956,8 @@ function openAtlas(zi, hsId) {
 }
 function renderAtlas() {
   const Z = ZONES[R.atlasZ];
-  $("#atlas").innerHTML = shell("atlas", `<div class="row spread"><div><span class="chip l">${T(X.nav.atlas)}</span><h1 class="ptitle">${esc(Z.id)} · ${esc(T(Z.name))}</h1><p class="muted" style="margin:0 0 12px">${T(X.atlasSub)}</p></div><div class="row"><button class="btn soft" id="studyA">${I("book", 18)} ${T(X.study)}</button>${R.ret ? `<button class="btn pri" id="retB">↩ ${T(UI.returnAdv)}</button>` : ""}</div></div>
-    <div class="alay"><div class="card zl" style="padding:8px">${ZONES.map((z, i) => `<button data-az="${i}" aria-pressed="${i === R.atlasZ}"><span class="zid" style="background:${ZCOL[i]}">${z.id}</span><span><b>${esc(T(z.name))}</b><small>${esc(T(z.title))}</small></span></button>`).join("")}</div>
+  $("#atlas").innerHTML = shell("atlas", `<div class="row spread"><div><span class="chip b">${T(X.nav.atlas)}</span><h1 class="ptitle">${esc(Z.id)} · ${esc(T(Z.name))}</h1><p class="muted" style="margin:0 0 12px">${T(X.atlasSub)}</p></div><div class="row"><button class="btn soft" id="studyA">${I("book", 18)} ${T(X.study)}</button>${R.ret ? `<button class="btn pri" id="retB">↩ ${T(UI.returnAdv)}</button>` : ""}</div></div>
+    <div class="alay"><div class="card zl" style="padding:8px">${ZONES.map((z, i) => `<button style="--zc:${ZCOL[i]}" data-az="${i}" aria-pressed="${i === R.atlasZ}"><span class="zid" style="background:${ZCOL[i]}">${z.id}</span><span><b>${esc(T(z.name))}</b><small>${esc(T(z.title))}</small></span></button>`).join("")}</div>
       <div id="atlasStage"><div id="ahs"></div><div class="scrub glass"><div class="slider"><label for="ascrub"><span>${T(X.position)}</span><b>${Math.round(R.atlasS * 100)}%</b></label><input id="ascrub" type="range" min="0.02" max="0.98" step="0.01" value="${R.atlasS}"></div><div class="dim">${T(X.dragAtlas)}</div></div></div></div>`);
   bindCommon($("#atlas"));
   mountCanvas($("#atlasStage"));
@@ -984,7 +984,7 @@ function mountFlat(host, Z) { if (!host || !flat()) return; host.insertAdjacentH
 function renderReview() {
   const due = ZONES.filter((z) => ["deferred", "needs_review"].includes(S.missions[z.id]?.assess));
   const row = (z) => { const m = S.missions[z.id] || {}; const ev = m.evidence || "none"; return `<tr><td><b>${z.id}</b></td><td>${esc(z.code)} · ${esc(T(z.title))}</td><td><span class="st ${ev}">${T(X[ev === "deferred" ? "deferredS" : ev] || X.none)}</span></td><td><button class="btn sm ${["deferred", "needs_review"].includes(m.assess) ? "pri" : ""}" data-rv="${z.id}">${T(X.doIt)}</button></td></tr>`; };
-  $("#review").innerHTML = shell("review", `<span class="chip m">${T(X.nav.review)}</span><h1 class="ptitle">${T(UI.review)}</h1><p class="muted">${T(X.reviewSub)}</p>
+  $("#review").innerHTML = shell("review", `<span class="chip y">${T(X.nav.review)}</span><h1 class="ptitle">${T(UI.review)}</h1><p class="muted">${T(X.reviewSub)}</p>
     <div class="row" style="margin:10px 0 18px"><span class="chip">${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</b></span><button class="btn sm" id="rvDepth">✎ ${T(UI.depth)}</button></div>
     <div class="card"><h3>${due.length ? T(L(`${due.length} misi perlu perhatian`, `${due.length} missions need attention`)) : T(X.nothingDue)}</h3>
     ${due.length ? `<div class="scroll"><table><thead><tr><th>${T(X.zone)}</th><th>${T(UI.mission)}</th><th>Status</th><th></th></tr></thead><tbody>${due.map(row).join("")}</tbody></table></div>` : ""}</div>
@@ -1115,7 +1115,7 @@ function onboarding() {
       const skip = `<button class="btn ghost sm" data-skip>${T(L("Lewati", "Skip"))}</button>`;
       if (step === 0) return `${dots()}<div class="ob1">${ART.oxy()}<div><h2>${T(L("Halo! Aku Oksi.", "Hi! I'm Oxy."))}</h2><p class="muted">${T(L("Aku molekul oksigen. Ayo ikuti perjalananku dari udara sampai ke darah — kamu yang memimpin.", "I'm an oxygen molecule. Follow my journey from the air into the blood — you lead the way."))}</p></div></div><div class="row spread">${skip}<button class="btn pri" data-next>${T(L("Lanjut", "Next"))} ${I("arrow", 18)}</button></div>`;
       if (step === 1) return `${dots()}<h2>${T(X.pickDepth)}</h2><p class="muted">${T(L("Pilih yang sesuai jenjangmu. Bisa diganti kapan saja di Pengaturan; progres tiap jenjang disimpan terpisah.", "Choose your school level. You can change it any time in Settings; each level keeps its own progress."))}</p>
-        <div class="cards">${DEPTHS.map((dd, i) => `<button class="pick" data-depth="${dd.id}" aria-pressed="${S.depth === dd.id}"><span class="chip ${["m", "t", "l"][i]}">${T(X.depthLook[i])}</span><b>${T(dd.name)}</b><span>${T(dd.desc)}</span></button>`).join("")}</div>
+        <div class="cards">${DEPTHS.map((dd, i) => `<button class="pick" data-depth="${dd.id}" aria-pressed="${S.depth === dd.id}"><span class="chip ${["c", "t", "m"][i]}">${T(X.depthLook[i])}</span><b>${T(dd.name)}</b><span>${T(dd.desc)}</span></button>`).join("")}</div>
         <div class="row spread"><button class="btn ghost sm" data-prev>${T(UI.back)}</button>${skip}</div>`;
       if (step === 2) return `${dots()}<h2>${T(L("Bahasa & kenyamanan", "Language & comfort"))}</h2><div class="row spread" style="margin:12px 0"><span>${T(UI.lang)}</span>${langSeg()}</div><p class="muted">${T(L("Pilih bantuan yang cocok (boleh lebih dari satu, boleh tidak sama sekali):", "Pick any helpers you like (more than one, or none):"))}</p>${presetRow()}
         <div class="row spread"><button class="btn ghost sm" data-prev>${T(UI.back)}</button><button class="btn pri" data-next>${T(L("Lanjut", "Next"))} ${I("arrow", 18)}</button></div>`;
