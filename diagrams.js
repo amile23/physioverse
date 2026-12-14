@@ -24,7 +24,7 @@ export function diagram(kind, T, opts = {}) {
           <path d="M70 ${150 + dy * 0.2} C40 60 120 50 150 80 L150 ${160 + dy * 0.3} Z" fill="url(#gTis)" opacity=".92"/>
           <path d="M250 ${150 + dy * 0.2} C280 60 200 50 170 80 L170 ${160 + dy * 0.3} Z" fill="url(#gTis)" opacity=".92"/>
         </g>
-        <path d="M40 ${168 + dy} Q160 ${118 + dy} 280 ${168 + dy}" stroke="#FFCD3C" stroke-width="6" fill="none" class="${opts.animate ? "dome" : ""}"/>
+        <path d="M40 ${168 + dy} Q160 ${118 + dy} 280 ${168 + dy}" stroke="#FAC172" stroke-width="6" fill="none" class="${opts.animate ? "dome" : ""}"/>
         ${txt(160, 206, t("Diafragma turun → volume dada naik → tekanan alveolus turun sementara", "Diaphragm moves down → chest volume up → alveolar pressure briefly falls"), "lb sm")}
         ${txt(292, 150, t("diafragma", "diaphragm"), "lb gold", "end")}
         ${txt(160, 14, t("udara luar: tekanan 0 (acuan)", "outside air: pressure 0 (reference)"), "lb sm")}`, t("Diagram diafragma", "Diaphragm diagram"));
@@ -47,8 +47,8 @@ export function diagram(kind, T, opts = {}) {
         return `<g transform="translate(${cx},92)"><ellipse rx="44" ry="56" fill="#5a0a18"/>
           <path d="M${-gap} -40 Q${-gap - 14} 0 -4 44 L-30 44 Q-34 0 -26 -40Z" fill="#f2d2d0"/>
           <path d="M${gap} -40 Q${gap + 14} 0 4 44 L30 44 Q34 0 26 -40Z" fill="#f2d2d0"/>
-          ${mode === "swallow" ? `<path d="M-40 -48 Q0 -70 40 -48" stroke="#FFCD3C" stroke-width="5" fill="none"/>` : ""}
-          ${mode === "voice" ? `<path d="M-6 -30 q3 6 0 12 q-3 6 0 12 q3 6 0 12" stroke="#5AB8F2" stroke-width="2" fill="none"/>` : ""}</g>`;
+          ${mode === "swallow" ? `<path d="M-40 -48 Q0 -70 40 -48" stroke="#FAC172" stroke-width="5" fill="none"/>` : ""}
+          ${mode === "voice" ? `<path d="M-6 -30 q3 6 0 12 q-3 6 0 12 q3 6 0 12" stroke="#0F8ABE" stroke-width="2" fill="none"/>` : ""}</g>`;
       };
       return svg("0 0 330 190", `<rect width="330" height="190" fill="url(#gAir)" rx="14"/>
         ${fold(60, "breath")}${fold(165, "swallow")}${fold(270, "voice")}
@@ -91,13 +91,13 @@ export function diagram(kind, T, opts = {}) {
         ${txt(306, 26, "O₂ " + t("tinggi", "high") + " · CO₂ " + t("rendah", "low"), "lb cyan", "end")}
         ${txt(306, 212, "O₂ " + t("rendah", "low") + " · CO₂ " + t("tinggi", "high"), "lb cyan", "end")}
         ${txt(306, 96 - h / 2 - 6, t("membran respirasi", "respiratory membrane") + (th !== 1 ? ` · ×${th}` : ""), "lb gold", "end")}
-        ${opts.arrows ? `<g color="#5AB8F2" stroke="#5AB8F2" stroke-width="4"><path d="M120 40 V150" marker-end="url(#ah)"/></g><g color="#FFCD3C" stroke="#FFCD3C" stroke-width="4"><path d="M200 150 V40" marker-end="url(#ah)"/></g>${txt(130, 62, "O₂", "lb cyan", "start")}${txt(210, 62, "CO₂", "lb gold", "start")}` : ""}`, t("Inset membran respirasi", "Respiratory membrane inset"));
+        ${opts.arrows ? `<g color="#0F8ABE" stroke="#0F8ABE" stroke-width="4"><path d="M120 40 V150" marker-end="url(#ah)"/></g><g color="#FAC172" stroke="#FAC172" stroke-width="4"><path d="M200 150 V40" marker-end="url(#ah)"/></g>${txt(130, 62, "O₂", "lb cyan", "start")}${txt(210, 62, "CO₂", "lb gold", "start")}` : ""}`, t("Inset membran respirasi", "Respiratory membrane inset"));
     }
     case "hb": {
       const n = opts.bound ?? 0;
       return svg("0 0 320 200", `<rect width="320" height="200" fill="url(#gAir)" rx="14"/>
         <ellipse cx="160" cy="104" rx="120" ry="70" fill="url(#gRbc)"/><ellipse cx="160" cy="104" rx="56" ry="28" fill="#8a0c1e" opacity=".55"/>
-        ${[0, 1, 2, 3].map((i) => { const x = 100 + i * 40, y = 104 + (i % 2 ? 18 : -18); const on = i < n; return `<g><circle cx="${x}" cy="${y}" r="13" fill="#3a0610" stroke="#ffb3c2" stroke-width="1.5"/>${on ? `<g transform="translate(${x},${y})"><circle cx="-5" r="6" fill="#5AB8F2"/><circle cx="5" r="6" fill="#5AB8F2"/></g>` : ""}</g>`; }).join("")}
+        ${[0, 1, 2, 3].map((i) => { const x = 100 + i * 40, y = 104 + (i % 2 ? 18 : -18); const on = i < n; return `<g><circle cx="${x}" cy="${y}" r="13" fill="#3a0610" stroke="#ffb3c2" stroke-width="1.5"/>${on ? `<g transform="translate(${x},${y})"><circle cx="-5" r="6" fill="#0F8ABE"/><circle cx="5" r="6" fill="#0F8ABE"/></g>` : ""}</g>`; }).join("")}
         ${txt(160, 22, t("Eritrosit · 4 situs Hb ilustratif (bukan struktur nyata)", "Red blood cell · 4 illustrative Hb sites (not real structure)"), "lb sm")}
         ${txt(160, 192, t(`${n}/4 situs terisi · ikatan reversibel`, `${n}/4 sites filled · reversible binding`), "lb cyan")}`, t("Model hemoglobin", "Haemoglobin model"));
     }

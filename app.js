@@ -79,10 +79,10 @@ const X = {
   recentT: L("Penemuan Terbaru", "Recent Discoveries"), recentNone: L("Buka titik bercahaya di zona untuk mengisi jurnalmu.", "Open glowing points in a zone to fill your journal."),
   milestone: L("Selesaikan 9 zona untuk membuka Recap Chapter", "Finish 9 zones to unlock the Chapter Recap"),
   factT: L("Fakta Hari Ini", "Fact of the Day"), friendsT: L("Teman Petualangan", "Adventure Buddies"), daysOn: L("hari belajar", "learning days"),
-  friends: [["oxy", L("Oksi", "Oxy"), L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#FF7AA8", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#FF7AA8", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#5AB8F2", L("Semua bab", "All chapters")]],
+  friends: [["oxy", L("Oksi", "Oxy"), L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#08979D", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#08979D", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#0F8ABE", L("Semua bab", "All chapters")]],
   promoT: L("Chapter berikutnya", "Next chapter"), promoB: L("Peredaran Darah bersama Ery — sedang disiapkan.", "Circulation with Ery — in preparation."),
   week: [L("Sen", "Mon"), L("Sel", "Tue"), L("Rab", "Wed"), L("Kam", "Thu"), L("Jum", "Fri"), L("Sab", "Sat"), L("Min", "Sun")],
-  systems: [[L("Pernapasan", "Respiratory"), "Chapter 01", "#FF7AA8", true], [L("Peredaran Darah", "Circulatory"), "—", "#FFE3EE", false], [L("Pencernaan", "Digestive"), "—", "#FFE3EE", false], [L("Saraf", "Nervous"), "—", "#FFE3EE", false], [L("Otot & Rangka", "Muscles & Bones"), "—", "#FFE3EE", false]],
+  systems: [[L("Pernapasan", "Respiratory"), "Chapter 01", "#08979D", true], [L("Peredaran Darah", "Circulatory"), "—", "#EEF5FB", false], [L("Pencernaan", "Digestive"), "—", "#EEF5FB", false], [L("Saraf", "Nervous"), "—", "#EEF5FB", false], [L("Otot & Rangka", "Muscles & Bones"), "—", "#EEF5FB", false]],
   tapMe: L("Ketuk Oksi untuk fakta seru!", "Tap Oxy for a fun fact!"),
 };
 
@@ -148,8 +148,8 @@ const IC = {
 };
 const I = (n, s = 22) => `<svg class="i" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IC[n] || ""}</svg>`;
 const SCALE = { Z00: 0, Z01: 1, Z02: 1, Z03: 1, Z04: 1, Z05: 1, Z06: 2, Z07: 2, Z08: 3 }; // where each zone sits on the body → molecule scale (PV-048)
-const ZCOL = ["#5AB8F2", "#FF7AA8", "#FF7AA8", "#FF7AA8", "#FF7AA8", "#FF7AA8", "#FF7AA8", "#FFCD3C", "#FF7AA8"]; // Z00 outside air = blue, airways = pink, Z07 discovery climax = sunshine
-const zoneThumb = (i) => `background:radial-gradient(circle at 70% 70%, ${ZCOL[i]}, transparent 60%), radial-gradient(circle at 25% 35%, #FFE3EE, transparent 55%), linear-gradient(135deg, ${i === 0 ? "#E3F2FC" : "#FFE3EE"}, ${i === 0 ? "#FFF5F9" : "#FFB3CE"})`;
+const ZCOL = ["#0F8ABE", "#08979D", "#08979D", "#08979D", "#08979D", "#08979D", "#08979D", "#FAC172", "#08979D"]; // Z00 outside air = blue, airways = pink, Z07 discovery climax = sunshine
+const zoneThumb = (i) => `background:radial-gradient(circle at 70% 70%, ${ZCOL[i]}, transparent 60%), radial-gradient(circle at 25% 35%, #EEF5FB, transparent 55%), linear-gradient(135deg, ${i === 0 ? "#E1EEF6" : "#EEF5FB"}, ${i === 0 ? "#F6FAFD" : "#6EC6CA"})`;
 
 // ---------- canvas mount & screens ----------
 function mountCanvas(target) {
@@ -176,7 +176,7 @@ const fade = (on) => new Promise((r) => { $("#fade").classList.toggle("on", on);
 const langSeg = () => `<div class="seg" role="group" aria-label="${T(UI.lang)}"><button data-lang="id" aria-pressed="${S.lang === "id"}">ID</button><button data-lang="en" aria-pressed="${S.lang === "en"}">EN</button></div>`;
 const themeBtn = () => `<button class="btn ico" data-act="theme" aria-label="${T(X.theme)}: ${T(S.theme === "dark" ? X.dark : X.light)}" title="${T(X.theme)}">${I(S.theme === "dark" ? "moon" : "sun")}</button>`;
 function shell(active, content) {
-  const nav = [["home", "home", "#4A1838"], ["adventure", "play", "#4A1838"], ["atlas", "atlas", "#4A1838"], ["lab", "lab", "#4A1838"], ["review", "review", "#4A1838"], ["progress", "chart", "#4A1838"]]; // one icon colour; active item = Oksi Pink (CSS)
+  const nav = [["home", "home", "#001B48"], ["adventure", "play", "#001B48"], ["atlas", "atlas", "#001B48"], ["lab", "lab", "#001B48"], ["review", "review", "#001B48"], ["progress", "chart", "#001B48"]]; // one icon colour; active item = Oksi Pink (CSS)
   const daysOn = Object.values(S.days || {}).filter((v) => v > 0).length;
   const done = S.adv.completed.length, disc = Object.keys(S.discoveries).length;
   return `<div class="shell"><aside class="side" aria-label="Navigasi">
@@ -243,19 +243,19 @@ function goHome() {
 
 // ---------- little illustrations (inline SVG, palette colours) ----------
 const ART = {
-  oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#FFF1F6"/><stop offset=".5" stop-color="#FF7AA8"/><stop offset="1" stop-color="#e5588d"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#4A1838"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#4A1838"/><path d="M37 35q3.5 3 7 0" stroke="#4A1838" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#ff9aa6" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#ff9aa6" opacity=".55"/></svg>`,
+  oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".5" stop-color="#1f9ad8"/><stop offset="1" stop-color="#0b6aa0"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#001B48"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#001B48"/><path d="M37 35q3.5 3 7 0" stroke="#001B48" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#9fdcff" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#9fdcff" opacity=".55"/></svg>`,
   ery: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="ge" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb3b8"/><stop offset=".55" stop-color="#e8414f"/><stop offset="1" stop-color="#9b1024"/></radialGradient></defs><ellipse cx="40" cy="29" rx="28" ry="22" fill="url(#ge)"/><ellipse cx="40" cy="30" rx="15" ry="10" fill="#c4202f" opacity=".55"/><ellipse cx="34" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><ellipse cx="46" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><path d="M36 34q4 3 8 0" stroke="#2a0610" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M22 16q6-6 14-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>`,
-  nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#5AB8F2" stroke="#4A1838" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#4A1838"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#4A1838"/><path d="M37 33q3 2.5 6 0" stroke="#4A1838" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
-  heart: () => `<svg class="pdeco" viewBox="0 0 90 70" aria-hidden="true"><path d="M45 62S12 42 12 22a15 15 0 0 1 33-8 15 15 0 0 1 33 8c0 20-33 40-33 40z" fill="#FF7AA8" opacity=".9"/><path d="M24 22a8 8 0 0 1 9-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 40h14l5-9 6 18 5-11h32" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="12" r="3" fill="#FFCD3C"/><circle cx="8" cy="10" r="2" fill="#5AB8F2"/></svg>`,
-  gift: () => `<svg class="gdeco" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="92" rx="40" ry="6" fill="#000" opacity=".08"/><rect x="22" y="44" width="76" height="46" rx="8" fill="#4A1838"/><rect x="16" y="32" width="88" height="18" rx="7" fill="#FFB3CE"/><rect x="53" y="32" width="14" height="58" fill="#FFCD3C"/><path d="M60 32c-8-16-26-14-22-4 3 6 22 4 22 4zm0 0c8-16 26-14 22-4-3 6-22 4-22 4z" fill="#FF7AA8"/><g fill="#fff" opacity=".9"><path d="M38 64a7 7 0 0 0-7 7v4h10v-11z" opacity=".35"/></g><g class="tw"><path d="M100 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFCD3C"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#5AB8F2"/><circle cx="108" cy="48" r="3" fill="#5AB8F2"/><circle cx="8" cy="52" r="2.5" fill="#FF7AA8"/></g></svg>`,
+  nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#0F8ABE" stroke="#001B48" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#001B48"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#001B48"/><path d="M37 33q3 2.5 6 0" stroke="#001B48" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  heart: () => `<svg class="pdeco" viewBox="0 0 90 70" aria-hidden="true"><path d="M45 62S12 42 12 22a15 15 0 0 1 33-8 15 15 0 0 1 33 8c0 20-33 40-33 40z" fill="#08979D" opacity=".9"/><path d="M24 22a8 8 0 0 1 9-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 40h14l5-9 6 18 5-11h32" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="12" r="3" fill="#FAC172"/><circle cx="8" cy="10" r="2" fill="#0F8ABE"/></svg>`,
+  gift: () => `<svg class="gdeco" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="92" rx="40" ry="6" fill="#000" opacity=".08"/><rect x="22" y="44" width="76" height="46" rx="8" fill="#001B48"/><rect x="16" y="32" width="88" height="18" rx="7" fill="#6EC6CA"/><rect x="53" y="32" width="14" height="58" fill="#FAC172"/><path d="M60 32c-8-16-26-14-22-4 3 6 22 4 22 4zm0 0c8-16 26-14 22-4-3 6-22 4-22 4z" fill="#08979D"/><g fill="#fff" opacity=".9"><path d="M38 64a7 7 0 0 0-7 7v4h10v-11z" opacity=".35"/></g><g class="tw"><path d="M100 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FAC172"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#0F8ABE"/><circle cx="108" cy="48" r="3" fill="#0F8ABE"/><circle cx="8" cy="52" r="2.5" fill="#08979D"/></g></svg>`,
   hero: () => `<svg class="hdeco" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g class="cl"><path d="M-20 300c40-40 90-50 140-30 30-40 100-44 130-6 40-20 90-8 110 36z" fill="var(--cloud1)"/><path d="M560 300c20-34 70-46 110-26 26-30 80-30 100 4 30-8 60 6 70 22z" fill="var(--cloud2)"/></g>
-    <g class="fl1"><circle cx="400" cy="46" r="7" fill="#FFCD3C"/><circle cx="414" cy="52" r="5" fill="#FFCD3C"/></g>
-    <g class="fl2"><circle cx="700" cy="230" r="9" fill="#5AB8F2"/><circle cx="716" cy="236" r="9" fill="#5AB8F2"/></g>
-    <g class="fl3"><circle cx="350" cy="250" r="6" fill="#FFB3CE"/><circle cx="362" cy="250" r="6" fill="#FFB3CE"/><circle cx="356" cy="240" r="5" fill="#FFB3CE"/></g>
-    <g class="tw"><path d="M470 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFCD3C"/><path d="M760 70l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#FF7AA8"/><path d="M300 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#5AB8F2"/><circle cx="740" cy="150" r="3" fill="#fff"/><circle cx="520" cy="270" r="3" fill="#fff"/><circle cx="430" cy="120" r="2.5" fill="#fff"/></g>
-    <path class="dash1" d="M330 200c40-30 70 20 110-6" stroke="#5AB8F2" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
-    <path class="dash1" d="M600 40c30 14 50-10 80 6" stroke="#FFB3CE" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`,
+    <g class="fl1"><circle cx="400" cy="46" r="7" fill="#FAC172"/><circle cx="414" cy="52" r="5" fill="#FAC172"/></g>
+    <g class="fl2"><circle cx="700" cy="230" r="9" fill="#0F8ABE"/><circle cx="716" cy="236" r="9" fill="#0F8ABE"/></g>
+    <g class="fl3"><circle cx="350" cy="250" r="6" fill="#6EC6CA"/><circle cx="362" cy="250" r="6" fill="#6EC6CA"/><circle cx="356" cy="240" r="5" fill="#6EC6CA"/></g>
+    <g class="tw"><path d="M470 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FAC172"/><path d="M760 70l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#08979D"/><path d="M300 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#0F8ABE"/><circle cx="740" cy="150" r="3" fill="#fff"/><circle cx="520" cy="270" r="3" fill="#fff"/><circle cx="430" cy="120" r="2.5" fill="#fff"/></g>
+    <path class="dash1" d="M330 200c40-30 70 20 110-6" stroke="#0F8ABE" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <path class="dash1" d="M600 40c30 14 50-10 80 6" stroke="#6EC6CA" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`,
 };
 
 // ---------- dashboard ----------
@@ -290,15 +290,15 @@ function renderHome() {
         <button class="btn pri go" data-go="${canCont ? "continue" : "start"}">${I("play", 20)} ${T(X.go)}</button></div>`}
       <div class="sec"><h2>${T(X.skillsT)}</h2></div>
       <div class="skills">
-        ${(sd ? [["atlas", X.nav.atlas, T(X.zonesN), "#5AB8F2", "var(--tB)", "book"], ["sdbook", L("Buku Tubuhku", "My Body Book"), `${sdP.stickers || 0}/7 ${T(L("stiker", "stickers"))}`, "#FFCD3C", "var(--tY)", "spark"]]
-          : [["atlas", X.nav.atlas, T(X.zonesN), "#5AB8F2", "var(--tB)", "book"], ["lab", X.nav.lab, T(X.simsN), "#FFCD3C", "var(--tY)", "lab"], ["review", X.nav.review, `${due} ${T(X.dueN)}`, "#FF7AA8", "var(--tP)", "review"], ["progress", X.nav.progress, `${disc.length} ${T(X.discN)}`, "#FFCD3C", "var(--tY)", "chart"]])
+        ${(sd ? [["atlas", X.nav.atlas, T(X.zonesN), "#0F8ABE", "var(--tB)", "book"], ["sdbook", L("Buku Tubuhku", "My Body Book"), `${sdP.stickers || 0}/7 ${T(L("stiker", "stickers"))}`, "#FAC172", "var(--tY)", "spark"]]
+          : [["atlas", X.nav.atlas, T(X.zonesN), "#0F8ABE", "var(--tB)", "book"], ["lab", X.nav.lab, T(X.simsN), "#FAC172", "var(--tY)", "lab"], ["review", X.nav.review, `${due} ${T(X.dueN)}`, "#08979D", "var(--tP)", "review"], ["progress", X.nav.progress, `${disc.length} ${T(X.discN)}`, "#FAC172", "var(--tY)", "chart"]])
           .map(([k, t, s, c, bg, ic]) => `<button class="skill" data-go="${k}" style="background:${bg}"><span class="bub" style="background:${c}">${I(ic)}</span><span><b>${T(t)}</b><span>${esc(s)}</span></span><span class="arr">${I("arrow", 18)}</span><i class="sdec" style="color:${c}">${I(ic, 74)}</i></button>`).join("")}
       </div>
       <div class="sec"><h2>${T(X.sysT)}</h2></div>
       <div class="sys">${X.systems.map(([n, sub, c, ok], i) => `<button class="syscard" ${ok ? 'data-go="start"' : "disabled"}><span class="em" style="background:${c}33;color:${c}">${I(["lungs", "heart", "gut", "brain", "bone"][i], 20)}</span><span><b>${T(n)}</b><span>${ok ? esc(sub) : T(X.soon)}</span></span></button>`).join("")}</div>
     </div>
     <aside class="rail">
-      <div class="card"><h3>${T(X.goalT)}</h3><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7AA8"/><stop offset="1" stop-color="#FF7AA8"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring * 314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="22" font-weight="600" fill="var(--ink)">${mins}/${goal}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">${T(X.min)} · ${T(X.today)}</text></svg>
+      <div class="card"><h3>${T(X.goalT)}</h3><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08979D"/><stop offset="1" stop-color="#08979D"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring * 314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="22" font-weight="600" fill="var(--ink)">${mins}/${goal}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">${T(X.min)} · ${T(X.today)}</text></svg>
         <div><b>${T(ring >= 1 ? X.goalGreat : X.goalKeep)}</b><p class="dim" style="margin:4px 0 0">${T(X.goalNote)}</p></div></div>
         <div class="week">${week.map((d) => `<div><i class="${d.on ? "on" : ""}"></i>${T(d.w)}</div>`).join("")}</div></div>
       <div class="card fact"><div class="fh"><span class="av" style="background-position:33.333% 0"></span><h3>${T(X.factT)}</h3><span class="chip y">${I("spark", 14)} ${esc(new Date().toLocaleDateString(S.lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short" }))}</span></div><p>${esc(T(dayFact()))}</p></div>
@@ -617,7 +617,7 @@ function oxyReact(kind, lineKey) {
 function confetti(n = 80) {
   if (S.reduced) return;
   const cv = $("#confetti"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ["#FF7AA8", "#5AB8F2", "#FFCD3C", "#FF7AA8", "#FFE3EE", "#4A1838"];
+  const cols = ["#08979D", "#0F8ABE", "#FAC172", "#08979D", "#EEF5FB", "#001B48"];
   const ps = Array.from({ length: n }, () => ({ x: innerWidth * (0.3 + Math.random() * 0.4), y: innerHeight * 0.55, vx: (Math.random() - 0.5) * 12, vy: -8 - Math.random() * 10, r: 4 + Math.random() * 5, c: pick(cols), a: Math.random() * 6, s: Math.random() < 0.5 }));
   let f = 0; const step = () => { x.clearRect(0, 0, cv.width, cv.height); for (const p of ps) { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.a += 0.15; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; if (p.s) x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); else { x.beginPath(); x.arc(0, 0, p.r * 0.7, 0, 7); x.fill(); } x.restore(); } if (++f < 110) requestAnimationFrame(step); else x.clearRect(0, 0, cv.width, cv.height); };
   step();
@@ -840,21 +840,21 @@ function validate(sim, v) { for (const i of SIMS[sim].inputs) { const x = v[i.k]
 const fmt = (n) => (Math.abs(n) >= 10 ? n.toFixed(1) : n.toFixed(Math.abs(n) < 0.1 && n !== 0 ? 4 : 2)).replace(/\.?0+$/, "") || "0";
 function labVisual(sim, v, res) {
   if (sim === "SIM01") {
-    const d = res.dir, col = d === "in" ? "#5AB8F2" : d === "out" ? "#FFCD3C" : "#a07f88", y = 64 + v.palv * -8;
+    const d = res.dir, col = d === "in" ? "#0F8ABE" : d === "out" ? "#FAC172" : "#a07f88", y = 64 + v.palv * -8;
     return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#12050a"/>
       <path d="M200 20 v60" stroke="#e7b8c0" stroke-width="14" stroke-linecap="round"/>
       <path d="M110 ${200 - v.palv * 6} C70 90 170 80 190 110 L190 ${210 - v.palv * 4} Z M290 ${200 - v.palv * 6} C330 90 230 80 210 110 L210 ${210 - v.palv * 4} Z" fill="#c0304a" opacity=".9"/>
-      <path d="M70 ${236 - v.palv * 8} Q200 ${186 - v.palv * 8} 330 ${236 - v.palv * 8}" stroke="#FFCD3C" stroke-width="6" fill="none"/>
+      <path d="M70 ${236 - v.palv * 8} Q200 ${186 - v.palv * 8} 330 ${236 - v.palv * 8}" stroke="#FAC172" stroke-width="6" fill="none"/>
       ${d !== "none" ? `<g color="${col}" stroke="${col}" stroke-width="6"><path d="${d === "in" ? "M260 20 L218 60" : "M218 60 L260 20"}" marker-end="url(#ah)"/></g>` : ""}
       <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-      <text x="300" y="${y}" fill="#f6dbe2" font-size="14" font-family="Lexend">${d === "in" ? T(L("udara masuk", "air flows in")) : d === "out" ? T(L("udara keluar", "air flows out")) : T(L("aliran netto nol", "zero net flow"))}</text>
-      <text x="20" y="290" fill="#d9b3bc" font-size="12" font-family="Lexend">P atm = 0 · P alv = ${fmt(v.palv)} cmH₂O</text></svg>`;
+      <text x="300" y="${y}" fill="#E6EEF5" font-size="14" font-family="Lexend">${d === "in" ? T(L("udara masuk", "air flows in")) : d === "out" ? T(L("udara keluar", "air flows out")) : T(L("aliran netto nol", "zero net flow"))}</text>
+      <text x="20" y="290" fill="#C9D6E2" font-size="12" font-family="Lexend">P atm = 0 · P alv = ${fmt(v.palv)} cmH₂O</text></svg>`;
   }
   if (sim === "SIM02") {
     const r = v.r;
     return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#12050a"/>
-      <g transform="translate(110,140)"><circle r="80" fill="#a52a3f"/><circle r="50" fill="#12050a"/><text y="118" text-anchor="middle" fill="#d9b3bc" font-size="13" font-family="Lexend">baseline r₀</text></g>
-      <g transform="translate(290,140)"><circle r="80" fill="#a52a3f"/><circle r="${Math.max(6, 50 * r)}" fill="#12050a" stroke="#5AB8F2" stroke-width="2"/><text y="118" text-anchor="middle" fill="#9fdcff" font-size="13" font-family="Lexend">r = ${fmt(r)} r₀</text></g></svg>`;
+      <g transform="translate(110,140)"><circle r="80" fill="#a52a3f"/><circle r="50" fill="#12050a"/><text y="118" text-anchor="middle" fill="#C9D6E2" font-size="13" font-family="Lexend">baseline r₀</text></g>
+      <g transform="translate(290,140)"><circle r="80" fill="#a52a3f"/><circle r="${Math.max(6, 50 * r)}" fill="#12050a" stroke="#0F8ABE" stroke-width="2"/><text y="118" text-anchor="middle" fill="#9fdcff" font-size="13" font-family="Lexend">r = ${fmt(r)} r₀</text></g></svg>`;
   }
   if (sim === "SIM04") return diagram("hb", T, { bound: Math.max(0, Math.min(4, Math.round(4 * Math.min(1, res.main) * 0.999 + 0.0001))) }).replace('class="dgm"', 'class="dgm" style="margin:0;height:300px"');
   return `<canvas id="labcv" width="800" height="600"></canvas>`;
@@ -869,16 +869,16 @@ function labAnim() {
     x.fillStyle = "#12050a"; x.fillRect(0, 0, W, H);
     x.fillStyle = "#1c2a3a"; x.fillRect(0, 0, W, mid - th); x.fillStyle = "#5a0a18"; x.fillRect(0, mid + th, W, H);
     x.fillStyle = "#3a0a14"; x.fillRect(0, mid - th, W, th * 2);
-    x.fillStyle = "#f2b9c4"; x.fillRect(W / 2 - win / 2, mid - th, win, th * 0.66); x.fillStyle = "#FFCD3C"; x.fillRect(W / 2 - win / 2, mid - th * 0.33, win, th * 0.66); x.fillStyle = "#d8566c"; x.fillRect(W / 2 - win / 2, mid + th * 0.33, win, th * 0.67);
+    x.fillStyle = "#f2b9c4"; x.fillRect(W / 2 - win / 2, mid - th, win, th * 0.66); x.fillStyle = "#FAC172"; x.fillRect(W / 2 - win / 2, mid - th * 0.33, win, th * 0.66); x.fillStyle = "#d8566c"; x.fillRect(W / 2 - win / 2, mid + th * 0.33, win, th * 0.67);
     for (const p of parts) {
       p.x += (Math.random() - 0.5) * 6; p.y += (Math.random() - 0.5) * 6 + (S.reduced ? 0 : J * 1.6);
       const inWin = Math.abs(p.x - W / 2) < win / 2;
       if (!inWin && Math.abs(p.y - mid) < th + 4) p.y += p.y < mid ? -8 : 8;
       if (p.y < 0) p.y = H - 2; if (p.y > H) p.y = 2; if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
-      x.fillStyle = "#5AB8F2"; x.beginPath(); x.arc(p.x, p.y, 4, 0, 7); x.fill();
+      x.fillStyle = "#0F8ABE"; x.beginPath(); x.arc(p.x, p.y, 4, 0, 7); x.fill();
     }
-    x.font = "600 26px Lexend"; x.fillStyle = "#f6dbe2"; x.fillText(T(L("alveolus", "alveolus")), 20, 40); x.fillText(T(L("darah", "blood")), 20, H - 20);
-    if (J !== 0) { x.strokeStyle = "#5AB8F2"; x.fillStyle = "#5AB8F2"; x.lineWidth = 8; const y0 = J > 0 ? 90 : H - 90, y1 = J > 0 ? H - 90 : 90; x.beginPath(); x.moveTo(W - 80, y0); x.lineTo(W - 80, y1); x.stroke(); x.beginPath(); x.moveTo(W - 100, y1 - 26 * Math.sign(J)); x.lineTo(W - 60, y1 - 26 * Math.sign(J)); x.lineTo(W - 80, y1); x.fill(); x.fillText("O₂ " + T(L("netto", "net")), W - 210, y0 + (J > 0 ? -30 : 50)); }
+    x.font = "600 26px Lexend"; x.fillStyle = "#E6EEF5"; x.fillText(T(L("alveolus", "alveolus")), 20, 40); x.fillText(T(L("darah", "blood")), 20, H - 20);
+    if (J !== 0) { x.strokeStyle = "#0F8ABE"; x.fillStyle = "#0F8ABE"; x.lineWidth = 8; const y0 = J > 0 ? 90 : H - 90, y1 = J > 0 ? H - 90 : 90; x.beginPath(); x.moveTo(W - 80, y0); x.lineTo(W - 80, y1); x.stroke(); x.beginPath(); x.moveTo(W - 100, y1 - 26 * Math.sign(J)); x.lineTo(W - 60, y1 - 26 * Math.sign(J)); x.lineTo(W - 80, y1); x.fill(); x.fillText("O₂ " + T(L("netto", "net")), W - 210, y0 + (J > 0 ? -30 : 50)); }
     if (!S.reduced) requestAnimationFrame(step);
   };
   step();
@@ -906,7 +906,7 @@ function renderLab() {
       </div>
     </div>
     <div class="card" style="margin-top:18px"><div class="row spread"><h3>${T(X.runs)}</h3><div class="row"><button class="btn sm" id="csvB" ${runs.length ? "" : "disabled"}>${T(X.copyCsv)}</button><button class="btn sm" id="clrB" ${runs.length ? "" : "disabled"}>${T(X.clear)}</button></div></div>
-      ${runs.length ? `<div style="display:grid;gap:8px;margin:12px 0"><div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">baseline</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(base.main) / maxAbs) * 100}%;background:#a07f88"></i></div><b style="width:60px;text-align:right">${fmt(base.main)}</b></div>${runs.slice(-8).map((r, i) => `<div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">run ${runs.length - Math.min(8, runs.length) + i + 1}</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(r.main) / maxAbs) * 100}%;${r.main < 0 ? "background:linear-gradient(90deg,#FFCD3C,#ffe2a8)" : ""}"></i></div><b style="width:60px;text-align:right">${fmt(r.main)}</b></div>`).join("")}</div>
+      ${runs.length ? `<div style="display:grid;gap:8px;margin:12px 0"><div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">baseline</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(base.main) / maxAbs) * 100}%;background:#a07f88"></i></div><b style="width:60px;text-align:right">${fmt(base.main)}</b></div>${runs.slice(-8).map((r, i) => `<div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">run ${runs.length - Math.min(8, runs.length) + i + 1}</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(r.main) / maxAbs) * 100}%;${r.main < 0 ? "background:linear-gradient(90deg,#FAC172,#ffe2a8)" : ""}"></i></div><b style="width:60px;text-align:right">${fmt(r.main)}</b></div>`).join("")}</div>
       <div class="scroll"><table><thead><tr><th>#</th><th>${T(L("Input", "Inputs"))}</th><th>${T(L("Output", "Outputs"))}</th><th>${T(L("Hipotesis", "Hypothesis"))}</th><th>${T(L("Skenario", "Scenario"))}</th></tr></thead><tbody>
       ${runs.map((r, i) => `<tr><td>${i + 1}</td><td>${Object.entries(r.inputs).map(([k, n]) => `${esc(k)}=${fmt(n)}`).join(", ")}</td><td>${Object.entries(r.outputs).map(([k, n]) => `${esc(k)}=${fmt(n)}`).join(", ")}</td><td>${r.hyp ? `<span class="st ${r.hypOk ? "understood" : "needs_review"}">${T(r.hypOk ? X.hypOk : X.hypNo)}</span>` : "—"}</td><td>${esc(r.scenario)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">${T(X.noRuns)}</p>`}
     </div>`);
