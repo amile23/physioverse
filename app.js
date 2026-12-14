@@ -1,5 +1,5 @@
 // PhysioVerse — Chapter 01 "The First Breath" game shell.
-import { UI, DEPTHS, SCENARIOS, SYSTEMS, CINEMATIC, ZONES, ENDING, SIMS, FACTS, REACT, VOICES } from "./content.js";
+import { ACTS, UI, DEPTHS, SCENARIOS, SYSTEMS, CINEMATIC, ZONES, ENDING, SIMS, FACTS, REACT, VOICES } from "./content.js";
 import { diagram } from "./diagrams.js";
 import { AudioSys } from "./audio.js";
 import { LIB } from "./script3d.js";
@@ -16,7 +16,7 @@ const pick = (a) => a[(Math.random() * a.length) | 0];
 const ANCH = [0.05, 0.28, 0.5, 0.7, 0.92];
 const KEY = "physioverse.ch01.v1";
 const X = {
-  loadOxy: L("Memuat model Oxy…", "Loading the Oxy model…"), loadWorld: L("Membangun jaringan tubuh…", "Building body tissue…"), noGL: L("Grafis 3D tidak tersedia di perangkat ini. Petualangan tetap bisa dimainkan dengan tampilan sederhana.", "3D graphics aren’t available on this device. The adventure still works in a simple view."),
+  loadOxy: L("Memuat model Oksi…", "Loading the Oxy model…"), loadWorld: L("Membangun jaringan tubuh…", "Building body tissue…"), noGL: L("Grafis 3D tidak tersedia di perangkat ini. Petualangan tetap bisa dimainkan dengan tampilan sederhana.", "3D graphics aren’t available on this device. The adventure still works in a simple view."),
   pickSystem: L("Pilih sistem tubuh", "Choose a body system"), soon: L("Segera", "Soon"), open: L("Tersedia", "Available"),
   pickDepth: L("Pilih mode game", "Choose your game mode"), depthNote: L("Ada 3 mode: SD bermain cerita sains 2D, SMP dan SMA bermain petualangan 3D. Kamu bisa menggantinya kapan saja tanpa menghapus progres.", "There are 3 modes: SD plays a 2D science story, SMP and SMA play the 3D adventure. You can change it any time without losing progress."),
   depthLook: [L("Cerita 2D", "2D story"), L("Petualangan 3D", "3D adventure"), L("3D lanjutan", "Advanced 3D")],
@@ -35,7 +35,7 @@ const X = {
   numHint: L("Masukkan angka (boleh pakai koma).", "Enter a number (comma decimals ok)."), reasonQ: L("Alasan", "Reasoning"), readAloud: L("Bacakan", "Read aloud"),
   pauseT: L("Petualangan dijeda", "Adventure paused"), saved: L("Checkpoint tersimpan.", "Checkpoint saved."), saveHome: L("Simpan & ke Beranda", "Save & go Home"),
   study: L("Materi zona", "Zone notes"), misc: L("Miskonsepsi yang sering muncul", "Common misconceptions"), concepts: L("Konsep", "Concepts"), discovered: L("Tercatat di jurnal", "Logged in the journal"),
-  atlasSub: L("Jelajahi tiap zona tanpa memindahkan Oxy. Membuka materi hanya mencatat paparan, bukan penguasaan.", "Explore each zone without moving Oxy. Opening material logs exposure, not mastery."),
+  atlasSub: L("Jelajahi tiap zona tanpa memindahkan Oksi. Membuka materi hanya mencatat paparan, bukan penguasaan.", "Explore each zone without moving Oxy. Opening material logs exposure, not mastery."),
   position: L("Posisi kamera di zona", "Camera position in zone"), openLab: L("Buka di Lab", "Open in Lab"),
   labSub: L("Model pedagogis yang disederhanakan. Ubah satu faktor, bandingkan dengan baseline, simpan hasil.", "Simplified teaching models. Change one factor, compare with the baseline, save the result."),
   guided: L("Terpandu", "Guided"), free: L("Bebas", "Free"), hyp: L("Hipotesismu: hasil utama akan…", "Your hypothesis: the main result will…"),
@@ -79,20 +79,29 @@ const X = {
   recentT: L("Penemuan Terbaru", "Recent Discoveries"), recentNone: L("Buka titik bercahaya di zona untuk mengisi jurnalmu.", "Open glowing points in a zone to fill your journal."),
   milestone: L("Selesaikan 9 zona untuk membuka Recap Chapter", "Finish 9 zones to unlock the Chapter Recap"),
   factT: L("Fakta Hari Ini", "Fact of the Day"), friendsT: L("Teman Petualangan", "Adventure Buddies"), daysOn: L("hari belajar", "learning days"),
-  friends: [["oxy", "Oxy", L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#6EC6CA", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#FA897B", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#CCABD8", L("Semua bab", "All chapters")]],
+  friends: [["oxy", L("Oksi", "Oxy"), L("Molekul O₂ yang selalu penasaran", "A curious O₂ molecule"), "#FF7AA8", "Chapter 01"], ["ery", "Ery", L("Eritrosit, pengantar oksigen", "A red blood cell, oxygen courier"), "#FF7AA8", "Chapter 01–02"], ["nar", L("Narator", "Narrator"), L("Pemandu cerita dan pertanyaan", "Guides the story and questions"), "#5AB8F2", L("Semua bab", "All chapters")]],
   promoT: L("Chapter berikutnya", "Next chapter"), promoB: L("Peredaran Darah bersama Ery — sedang disiapkan.", "Circulation with Ery — in preparation."),
   week: [L("Sen", "Mon"), L("Sel", "Tue"), L("Rab", "Wed"), L("Kam", "Thu"), L("Jum", "Fri"), L("Sab", "Sat"), L("Min", "Sun")],
-  systems: [[L("Pernapasan", "Respiratory"), "Chapter 01", "#6EC6CA", true], [L("Peredaran Darah", "Circulatory"), "Ery", "#FA897B", false], [L("Pencernaan", "Digestive"), "—", "#FFDD94", false], [L("Saraf", "Nervous"), "—", "#CCABD8", false], [L("Otot & Rangka", "Muscles & Bones"), "—", "#86E3CE", false]],
-  tapMe: L("Ketuk Oxy untuk fakta seru!", "Tap Oxy for a fun fact!"),
+  systems: [[L("Pernapasan", "Respiratory"), "Chapter 01", "#FF7AA8", true], [L("Peredaran Darah", "Circulatory"), "—", "#FFE3EE", false], [L("Pencernaan", "Digestive"), "—", "#FFE3EE", false], [L("Saraf", "Nervous"), "—", "#FFE3EE", false], [L("Otot & Rangka", "Muscles & Bones"), "—", "#FFE3EE", false]],
+  tapMe: L("Ketuk Oksi untuk fakta seru!", "Tap Oxy for a fun fact!"),
 };
 
 // ---------- state ----------
 const sysTheme = () => { const v = document.documentElement.getAttribute("data-theme"); return v === "dark" || v === "light" ? v : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; };
-const defaults = () => ({ v: 2, lang: "id", depth: null, scenario: "healthy", theme: sysTheme(), reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, quality: innerWidth < 700 ? "low" : "med", music: true, musicVol: 0.5, voice: true, voiceVol: 0.9, sfx: true, name: "", goalMin: 15, days: {}, cinematicSeen: false, adv: { started: false, zone: 0, beat: 0, completed: [], done: false }, missions: {}, evidence: [], discoveries: {}, runs: [], notes: {}, session: uid() });
+const defaults = () => ({ v: 2, lang: "id", depth: null, scenario: "healthy", theme: sysTheme(), reduced: matchMedia("(prefers-reduced-motion: reduce)").matches, quality: innerWidth < 700 ? "low" : "med", music: true, musicVol: 0.5, voice: true, voiceVol: 0.85, sfx: true, sfxVol: 0.35, amb: true, ambVol: 0.22, voiceRate: 1, muteAll: false, name: "", goalMin: 15, days: {}, cinematicSeen: false, adv: { started: false, zone: 0, beat: 0, completed: [], done: false }, missions: {}, evidence: [], discoveries: {}, runs: [], notes: {}, session: uid() });
 let S;
-try { S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { S = defaults(); }
+let bootNote = null;
+try { const raw = localStorage.getItem(KEY); const v = raw ? JSON.parse(raw) : {}; if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("bad"); S = Object.assign(defaults(), v); if (!S.adv || !Array.isArray(S.adv.completed)) throw new Error("bad"); }
+catch { try { localStorage.setItem(KEY + ".corrupt", localStorage.getItem(KEY) || ""); } catch {} S = defaults(); bootNote = L("Data progres lama rusak, jadi kami mulai baru. Salinannya disimpan.", "Saved progress was damaged, so we started fresh. A copy was kept."); }
 if (S.v < 2) { S.v = 2; S.music = true; S.voice = true; S.sfx = true; S.musicVol ??= 0.5; S.voiceVol ??= 0.9; S.theme ??= sysTheme(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+// Progress is kept per grade: SD, SMP and SMA each have their own journey, missions and discoveries.
+const GRADE_KEYS = ["adv", "missions", "evidence", "discoveries", "runs", "cinematicSeen"];
+function switchGrade(from, to) {
+  if (!from || from === to) return; S.prog ||= {};
+  S.prog[from] = Object.fromEntries(GRADE_KEYS.map((k) => [k, S[k]]));
+  const d = defaults(), b = S.prog[to] || {}; GRADE_KEYS.forEach((k) => (S[k] = b[k] ?? d[k]));
+}
 const T = (o) => (o == null ? "" : typeof o === "string" ? o : o[S.lang] ?? o.id);
 const R = { run: 0, zi: 0, beat: 0, dialog: null, panelRender: null, ret: null, cue: null, mission: null, screen: "loading", hsEls: new Map(), labSim: "SIM03", labMode: "guided", labIn: {}, hyp: null, atlasZ: 0, factI: 0, lastAct: Date.now() };
 let world = null;
@@ -108,6 +117,8 @@ const readMs = (txt, min) => Math.max(min, Math.round(String(txt).length * (S.la
 function applyPrefs() {
   document.documentElement.dataset.ui = S.theme; document.documentElement.lang = S.lang;
   document.body.classList.toggle("rm", !!S.reduced); document.body.classList.toggle("kid", S.depth === "F" || !S.depth);
+  document.body.classList.toggle("hc", !!S.hc); document.documentElement.style.setProperty("--zoom", String(S.textScale || 1));
+  document.body.classList.toggle("ts", (S.textScale || 1) > 1); document.body.classList.toggle("simple", !!S.simple);
   world?.setReduced(!!S.reduced); world?.setTheme(S.theme); world?.setStyle(depthLevel());
   AU.applyVolumes();
 }
@@ -136,8 +147,9 @@ const IC = {
   bone: '<path d="M8 6a2.5 2.5 0 1 0-3 3l9.5 9.5a2.5 2.5 0 1 0 3-3"/><path d="M16 6a2.5 2.5 0 1 1 3 3"/><path d="M8 18a2.5 2.5 0 1 1-3-3"/>', gut: '<path d="M7 4c5 0 6 3 6 5s-4 2-4 5 3 3 6 3 4 2 3 4"/>',
 };
 const I = (n, s = 22) => `<svg class="i" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${IC[n] || ""}</svg>`;
-const ZCOL = ["#97CADB", "#FA897B", "#CCABD8", "#E79796", "#6EC6CA", "#08979D", "#8474A1", "#FFC98B", "#E25B45"];
-const zoneThumb = (i) => `background:radial-gradient(circle at 70% 70%, ${ZCOL[i]}, transparent 60%), radial-gradient(circle at 25% 35%, #ffd0d8, transparent 55%), linear-gradient(135deg, ${i === 0 ? "#cfe6fb" : "#f6b3bd"}, ${i === 0 ? "#fde9ef" : "#c0475c"})`;
+const SCALE = { Z00: 0, Z01: 1, Z02: 1, Z03: 1, Z04: 1, Z05: 1, Z06: 2, Z07: 2, Z08: 3 }; // where each zone sits on the body → molecule scale (PV-048)
+const ZCOL = ["#5AB8F2", "#FF7AA8", "#FF7AA8", "#FF7AA8", "#FF7AA8", "#FF7AA8", "#FF7AA8", "#FFCD3C", "#FF7AA8"]; // Z00 outside air = blue, airways = pink, Z07 discovery climax = sunshine
+const zoneThumb = (i) => `background:radial-gradient(circle at 70% 70%, ${ZCOL[i]}, transparent 60%), radial-gradient(circle at 25% 35%, #FFE3EE, transparent 55%), linear-gradient(135deg, ${i === 0 ? "#E3F2FC" : "#FFE3EE"}, ${i === 0 ? "#FFF5F9" : "#FFB3CE"})`;
 
 // ---------- canvas mount & screens ----------
 function mountCanvas(target) {
@@ -164,7 +176,7 @@ const fade = (on) => new Promise((r) => { $("#fade").classList.toggle("on", on);
 const langSeg = () => `<div class="seg" role="group" aria-label="${T(UI.lang)}"><button data-lang="id" aria-pressed="${S.lang === "id"}">ID</button><button data-lang="en" aria-pressed="${S.lang === "en"}">EN</button></div>`;
 const themeBtn = () => `<button class="btn ico" data-act="theme" aria-label="${T(X.theme)}: ${T(S.theme === "dark" ? X.dark : X.light)}" title="${T(X.theme)}">${I(S.theme === "dark" ? "moon" : "sun")}</button>`;
 function shell(active, content) {
-  const nav = [["home", "home", "#0E8FCB"], ["adventure", "play", "#FA897B"], ["atlas", "atlas", "#8474A1"], ["lab", "lab", "#08979D"], ["review", "review", "#2FB58A"], ["progress", "chart", "#E8A23A"]];
+  const nav = [["home", "home", "#4A1838"], ["adventure", "play", "#4A1838"], ["atlas", "atlas", "#4A1838"], ["lab", "lab", "#4A1838"], ["review", "review", "#4A1838"], ["progress", "chart", "#4A1838"]]; // one icon colour; active item = Oksi Pink (CSS)
   const daysOn = Object.values(S.days || {}).filter((v) => v > 0).length;
   const done = S.adv.completed.length, disc = Object.keys(S.discoveries).length;
   return `<div class="shell"><aside class="side" aria-label="Navigasi">
@@ -221,32 +233,33 @@ function go(where) {
   if (where === "lab") return openLab(R.screen === "hud" ? ZONES[R.zi].sim : null);
   if (where === "review") { show("review"); renderReview(); return; }
   if (where === "progress") { show("progress"); renderProgress(); return; }
+  if (where === "sdbook") return openJunior();
 }
 function goHome() {
-  R.run++; closeModal(); R.ret = null; R.dialog = null; AU.stopVoice();
+  R.run++; closeModal(); R.ret = null; R.dialog = null; AU.stopVoice(); AU.ambience(null);
   show("home"); renderHome();
   world?.setStyle(0); world?.loadZone("HOME", { mode: "home", s: 0 }); world?.setExpression("delighted"); world?.react("wave");
 }
 
 // ---------- little illustrations (inline SVG, palette colours) ----------
 const ART = {
-  oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#e6f8ff"/><stop offset=".5" stop-color="#5cc2ef"/><stop offset="1" stop-color="#1a86c0"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#0d2238"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#0d2238"/><path d="M37 35q3.5 3 7 0" stroke="#0d2238" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#ff9aa6" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#ff9aa6" opacity=".55"/></svg>`,
+  oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#FFF1F6"/><stop offset=".5" stop-color="#FF7AA8"/><stop offset="1" stop-color="#e5588d"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#4A1838"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#4A1838"/><path d="M37 35q3.5 3 7 0" stroke="#4A1838" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#ff9aa6" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#ff9aa6" opacity=".55"/></svg>`,
   ery: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="ge" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb3b8"/><stop offset=".55" stop-color="#e8414f"/><stop offset="1" stop-color="#9b1024"/></radialGradient></defs><ellipse cx="40" cy="29" rx="28" ry="22" fill="url(#ge)"/><ellipse cx="40" cy="30" rx="15" ry="10" fill="#c4202f" opacity=".55"/><ellipse cx="34" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><ellipse cx="46" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><path d="M36 34q4 3 8 0" stroke="#2a0610" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M22 16q6-6 14-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>`,
-  nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#CCABD8" stroke="#8474A1" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#3a2a55"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#3a2a55"/><path d="M37 33q3 2.5 6 0" stroke="#3a2a55" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
-  heart: () => `<svg class="pdeco" viewBox="0 0 90 70" aria-hidden="true"><path d="M45 62S12 42 12 22a15 15 0 0 1 33-8 15 15 0 0 1 33 8c0 20-33 40-33 40z" fill="#FA897B" opacity=".9"/><path d="M24 22a8 8 0 0 1 9-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 40h14l5-9 6 18 5-11h32" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="12" r="3" fill="#FFDD94"/><circle cx="8" cy="10" r="2" fill="#86E3CE"/></svg>`,
-  gift: () => `<svg class="gdeco" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="92" rx="40" ry="6" fill="#000" opacity=".08"/><rect x="22" y="44" width="76" height="46" rx="8" fill="#8474A1"/><rect x="16" y="32" width="88" height="18" rx="7" fill="#CCABD8"/><rect x="53" y="32" width="14" height="58" fill="#FFDD94"/><path d="M60 32c-8-16-26-14-22-4 3 6 22 4 22 4zm0 0c8-16 26-14 22-4-3 6-22 4-22 4z" fill="#FA897B"/><g fill="#fff" opacity=".9"><path d="M38 64a7 7 0 0 0-7 7v4h10v-11z" opacity=".35"/></g><g class="tw"><path d="M100 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFDD94"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#86E3CE"/><circle cx="108" cy="48" r="3" fill="#6EC6CA"/><circle cx="8" cy="52" r="2.5" fill="#FA897B"/></g></svg>`,
+  nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#5AB8F2" stroke="#4A1838" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#4A1838"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#4A1838"/><path d="M37 33q3 2.5 6 0" stroke="#4A1838" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  heart: () => `<svg class="pdeco" viewBox="0 0 90 70" aria-hidden="true"><path d="M45 62S12 42 12 22a15 15 0 0 1 33-8 15 15 0 0 1 33 8c0 20-33 40-33 40z" fill="#FF7AA8" opacity=".9"/><path d="M24 22a8 8 0 0 1 9-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 40h14l5-9 6 18 5-11h32" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="12" r="3" fill="#FFCD3C"/><circle cx="8" cy="10" r="2" fill="#5AB8F2"/></svg>`,
+  gift: () => `<svg class="gdeco" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="92" rx="40" ry="6" fill="#000" opacity=".08"/><rect x="22" y="44" width="76" height="46" rx="8" fill="#4A1838"/><rect x="16" y="32" width="88" height="18" rx="7" fill="#FFB3CE"/><rect x="53" y="32" width="14" height="58" fill="#FFCD3C"/><path d="M60 32c-8-16-26-14-22-4 3 6 22 4 22 4zm0 0c8-16 26-14 22-4-3 6-22 4-22 4z" fill="#FF7AA8"/><g fill="#fff" opacity=".9"><path d="M38 64a7 7 0 0 0-7 7v4h10v-11z" opacity=".35"/></g><g class="tw"><path d="M100 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFCD3C"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#5AB8F2"/><circle cx="108" cy="48" r="3" fill="#5AB8F2"/><circle cx="8" cy="52" r="2.5" fill="#FF7AA8"/></g></svg>`,
   hero: () => `<svg class="hdeco" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g class="cl"><path d="M-20 300c40-40 90-50 140-30 30-40 100-44 130-6 40-20 90-8 110 36z" fill="var(--cloud1)"/><path d="M560 300c20-34 70-46 110-26 26-30 80-30 100 4 30-8 60 6 70 22z" fill="var(--cloud2)"/></g>
-    <g class="fl1"><circle cx="400" cy="46" r="7" fill="#FFDD94"/><circle cx="414" cy="52" r="5" fill="#FFDD94"/></g>
-    <g class="fl2"><circle cx="700" cy="230" r="9" fill="#86E3CE"/><circle cx="716" cy="236" r="9" fill="#86E3CE"/></g>
-    <g class="fl3"><circle cx="350" cy="250" r="6" fill="#CCABD8"/><circle cx="362" cy="250" r="6" fill="#CCABD8"/><circle cx="356" cy="240" r="5" fill="#CCABD8"/></g>
-    <g class="tw"><path d="M470 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFC98B"/><path d="M760 70l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#FA897B"/><path d="M300 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#6EC6CA"/><circle cx="740" cy="150" r="3" fill="#fff"/><circle cx="520" cy="270" r="3" fill="#fff"/><circle cx="430" cy="120" r="2.5" fill="#fff"/></g>
-    <path class="dash1" d="M330 200c40-30 70 20 110-6" stroke="#6EC6CA" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
-    <path class="dash1" d="M600 40c30 14 50-10 80 6" stroke="#CCABD8" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`,
+    <g class="fl1"><circle cx="400" cy="46" r="7" fill="#FFCD3C"/><circle cx="414" cy="52" r="5" fill="#FFCD3C"/></g>
+    <g class="fl2"><circle cx="700" cy="230" r="9" fill="#5AB8F2"/><circle cx="716" cy="236" r="9" fill="#5AB8F2"/></g>
+    <g class="fl3"><circle cx="350" cy="250" r="6" fill="#FFB3CE"/><circle cx="362" cy="250" r="6" fill="#FFB3CE"/><circle cx="356" cy="240" r="5" fill="#FFB3CE"/></g>
+    <g class="tw"><path d="M470 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#FFCD3C"/><path d="M760 70l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#FF7AA8"/><path d="M300 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#5AB8F2"/><circle cx="740" cy="150" r="3" fill="#fff"/><circle cx="520" cy="270" r="3" fill="#fff"/><circle cx="430" cy="120" r="2.5" fill="#fff"/></g>
+    <path class="dash1" d="M330 200c40-30 70 20 110-6" stroke="#5AB8F2" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <path class="dash1" d="M600 40c30 14 50-10 80 6" stroke="#FFB3CE" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/></svg>`,
 };
 
 // ---------- dashboard ----------
-const todayKey = (d = new Date()) => d.toISOString().slice(0, 10);
+const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; // local date, not UTC
 function dayFact() { const all = Object.entries(FACTS).filter(([k]) => k !== "HOME").flatMap(([, v]) => v); const n = Math.floor(Date.now() / 864e5); return all[n % all.length]; }
 function renderHome() {
   const canCont = S.adv.started && !S.adv.done;
@@ -258,27 +271,34 @@ function renderHome() {
   const mins = Math.floor((S.days[todayKey()] || 0) / 60), goal = S.goalMin || 15, ring = Math.min(1, mins / goal);
   const monday = new Date(); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
   const week = X.week.map((w, i) => { const d = new Date(monday); d.setDate(monday.getDate() + i); return { w, on: (S.days[todayKey(d)] || 0) >= goal * 60 }; });
+  const sd = S.depth === "F", sdP = S.sd || { next: 0, stickers: 0, done: false }, sdPct = Math.round(((sdP.done ? 7 : sdP.next || 0) / 7) * 100);
+  const contCard = sd
+    ? `<div class="cont"><div class="thumb" style="${zoneThumb(1)}"><span>SD</span></div>
+        <div><h3>${T(L("Petualangan Oksi · Cerita 2D", "Oxy's Adventure · 2D story"))}</h3><div class="meta">${T(L("Titik", "Stop"))} ${Math.min(7, (sdP.next || 0) + (sdP.done ? 0 : 1))} ${T(X.of)} 7 • ${sdP.stickers || 0}/7 ${T(L("stiker", "stickers"))}</div><div class="prog"><div class="bar"><i style="width:${sdPct}%"></i></div><b>${sdPct}%</b></div></div>
+        <button class="btn pri go" data-act="sd">${I("play", 20)} ${T(X.go)}</button></div>`
+    : null;
   const hsName = (k) => { const [zid, hid] = k.split(":"); const zz = ZONES.find((x) => x.id === zid); return { z: zz, h: zz?.hotspots.find((h) => h.id === hid) }; };
   $("#home").innerHTML = shell("home", `<div class="dash"><div>
       <section class="hero" aria-label="${T(UI.chapter)}"><div id="heroStage"></div>${ART.hero()}
         <button class="chip heroChip" data-act="sys">${I("lungs", 18)} ${T(L("Sistem Pernapasan", "Respiratory System"))} ${I("chev", 16)}</button>
         <div class="heroTxt"><h1>${T(g)},<span>${esc(S.name || T(X.explorer))}!</span></h1><p>${T(X.heroLine)}</p>
-          <button class="btn pri" data-go="${canCont ? "continue" : "start"}">${T(canCont ? X.contT : X.startT)} ${I("arrow", 20)}</button></div>
+          ${sd ? `<button class="btn pri" data-act="sd">${T(sdP.next || sdP.done ? X.contT : X.startT)} ${I("arrow", 20)}</button>` : `<button class="btn pri" data-go="${canCont ? "continue" : "start"}">${T(canCont ? X.contT : X.startT)} ${I("arrow", 20)}</button>`}</div>
       </section>
       <div class="sec"><h2>${T(X.contT)}</h2><button class="link" data-go="atlas">${T(X.seeAll)}</button></div>
-      <div class="cont"><div class="thumb" style="${zoneThumb(zi)}"><span>${esc(z.id)}</span></div>
+      ${contCard || `<div class="cont"><div class="thumb" style="${zoneThumb(zi)}"><span>${esc(z.id)}</span></div>
         <div><h3>${esc(T(z.name))} · ${esc(T(z.title))}</h3><div class="meta">${T(X.zone)} ${zi + 1} ${T(X.of)} 9 • ${esc(z.code)}</div><div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b></div></div>
-        <button class="btn pri go" data-go="${canCont ? "continue" : "start"}">${I("play", 20)} ${T(X.go)}</button></div>
+        <button class="btn pri go" data-go="${canCont ? "continue" : "start"}">${I("play", 20)} ${T(X.go)}</button></div>`}
       <div class="sec"><h2>${T(X.skillsT)}</h2></div>
       <div class="skills">
-        ${[["atlas", X.nav.atlas, T(X.zonesN), "#8474A1", "var(--tL)", "book"], ["lab", X.nav.lab, T(X.simsN), "#FA897B", "var(--tC)", "lab"], ["review", X.nav.review, `${due} ${T(X.dueN)}`, "#2FB58A", "var(--tM)", "review"], ["progress", X.nav.progress, `${disc.length} ${T(X.discN)}`, "#E8A23A", "var(--tY)", "chart"]]
+        ${(sd ? [["atlas", X.nav.atlas, T(X.zonesN), "#5AB8F2", "var(--tB)", "book"], ["sdbook", L("Buku Tubuhku", "My Body Book"), `${sdP.stickers || 0}/7 ${T(L("stiker", "stickers"))}`, "#FFCD3C", "var(--tY)", "spark"]]
+          : [["atlas", X.nav.atlas, T(X.zonesN), "#5AB8F2", "var(--tB)", "book"], ["lab", X.nav.lab, T(X.simsN), "#FFCD3C", "var(--tY)", "lab"], ["review", X.nav.review, `${due} ${T(X.dueN)}`, "#FF7AA8", "var(--tP)", "review"], ["progress", X.nav.progress, `${disc.length} ${T(X.discN)}`, "#FFCD3C", "var(--tY)", "chart"]])
           .map(([k, t, s, c, bg, ic]) => `<button class="skill" data-go="${k}" style="background:${bg}"><span class="bub" style="background:${c}">${I(ic)}</span><span><b>${T(t)}</b><span>${esc(s)}</span></span><span class="arr">${I("arrow", 18)}</span><i class="sdec" style="color:${c}">${I(ic, 74)}</i></button>`).join("")}
       </div>
       <div class="sec"><h2>${T(X.sysT)}</h2></div>
       <div class="sys">${X.systems.map(([n, sub, c, ok], i) => `<button class="syscard" ${ok ? 'data-go="start"' : "disabled"}><span class="em" style="background:${c}33;color:${c}">${I(["lungs", "heart", "gut", "brain", "bone"][i], 20)}</span><span><b>${T(n)}</b><span>${ok ? esc(sub) : T(X.soon)}</span></span></button>`).join("")}</div>
     </div>
     <aside class="rail">
-      <div class="card"><h3>${T(X.goalT)}</h3><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EC6CA"/><stop offset=".5" stop-color="#0E8FCB"/><stop offset="1" stop-color="#CCABD8"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring * 314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="22" font-weight="600" fill="var(--ink)">${mins}/${goal}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">${T(X.min)} · ${T(X.today)}</text></svg>
+      <div class="card"><h3>${T(X.goalT)}</h3><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${mins}/${goal} ${T(X.min)}"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7AA8"/><stop offset="1" stop-color="#FF7AA8"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring * 314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="22" font-weight="600" fill="var(--ink)">${mins}/${goal}</text><text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="var(--dim)">${T(X.min)} · ${T(X.today)}</text></svg>
         <div><b>${T(ring >= 1 ? X.goalGreat : X.goalKeep)}</b><p class="dim" style="margin:4px 0 0">${T(X.goalNote)}</p></div></div>
         <div class="week">${week.map((d) => `<div><i class="${d.on ? "on" : ""}"></i>${T(d.w)}</div>`).join("")}</div></div>
       <div class="card fact"><div class="fh"><span class="av" style="background-position:33.333% 0"></span><h3>${T(X.factT)}</h3><span class="chip y">${I("spark", 14)} ${esc(new Date().toLocaleDateString(S.lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short" }))}</span></div><p>${esc(T(dayFact()))}</p></div>
@@ -288,12 +308,16 @@ function renderHome() {
     </aside></div>`);
   bindCommon($("#home"));
   $("[data-act=sys]", $("#home")).onclick = async () => { const s = await pickSystem(); if (s) startAdventure(true); };
+  $$("[data-act=sd], [data-go=sdbook]", $("#home")).forEach((b) => (b.onclick = () => { AU.sfx("click"); openJunior(); }));
   mountCanvas($("#heroStage"));
 }
 
 // ---------- modal ----------
-function openModal(render) { R.modalRender = () => { $("#dlg").innerHTML = render(); bindCommon($("#dlg")); R.modalBind?.(); }; R.modalRender(); $("#modal").classList.add("on"); setTimeout(() => $("#dlg").querySelector("button,select,input")?.focus(), 30); }
-function closeModal() { $("#modal").classList.remove("on"); R.modalRender = null; R.modalBind = null; R.modalDismiss = null; }
+function openModal(render) { if (!$("#modal").classList.contains("on")) R.modalReturn = document.activeElement; R.modalRender = () => { $("#dlg").innerHTML = render(); bindCommon($("#dlg")); R.modalBind?.(); }; R.modalRender(); $("#modal").classList.add("on"); setTimeout(() => $("#dlg").querySelector("button,select,input")?.focus(), 30); }
+function closeModal() { const was = $("#modal").classList.contains("on"); $("#modal").classList.remove("on"); R.modalRender = null; R.modalBind = null; R.modalDismiss = null;
+  if (was) { const r = R.modalReturn; R.modalReturn = null; setTimeout(() => { if (!$("#modal").classList.contains("on") && r?.isConnected) try { r.focus({ preventScroll: true }); } catch {} }, 0); } }
+function trapFocus(e, box) { const f = $$('button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex="-1"])', box).filter((x) => x.offsetParent !== null); if (!f.length) return; const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } else if (!box.contains(document.activeElement)) { e.preventDefault(); a.focus(); } }
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" && R.modalDismiss) R.modalDismiss(); });
 function pickSystem() {
   return new Promise((res) => {
@@ -310,7 +334,7 @@ function pickDepth(required = true) {
     R.modalDismiss = required && !S.depth ? null : () => { closeModal(); res(S.depth); };
     R.modalBind = () => {
       $$("[data-depth]", $("#dlg")).forEach((b) => (b.onclick = () => { sel = b.dataset.depth; $$("[data-depth]", $("#dlg")).forEach((x) => x.setAttribute("aria-pressed", x.dataset.depth === sel)); $("#dlg [data-ok]").disabled = !sel; }));
-      $("#dlg [data-ok]").onclick = () => { const changed = S.depth && S.depth !== sel; S.depth = sel; save(); applyPrefs(); closeModal(); if (changed) toast(T(L("Mode game diganti; progres lama tetap tersimpan.", "Game mode changed; earlier progress is kept. 3D look updates at the next zone."))); res(sel); };
+      $("#dlg [data-ok]").onclick = () => { const changed = S.depth && S.depth !== sel; if (changed) switchGrade(S.depth, sel); S.depth = sel; save(); applyPrefs(); closeModal(); if (changed) toast(T(L("Jenjang diganti. Progres tiap jenjang disimpan terpisah.", "Level changed. Each level keeps its own progress."))); res(sel); };
       const x = $("#dlg [data-x]"); if (x) x.onclick = () => { closeModal(); res(null); };
     };
     openModal(() => `<h2>${T(X.pickDepth)}</h2><p class="muted">${T(X.depthNote)}</p>
@@ -331,7 +355,7 @@ function intro() {
     openModal(() => {
       const can = S.adv.started && !S.adv.done && (S.adv.zone > 0 || S.adv.beat > 0); const z = ZONES[S.adv.zone];
       return `<div class="row" style="align-items:center;gap:16px;margin-bottom:10px"><div class="pt" style="background-position:33.333% 0;width:76px;height:76px"></div><div><span class="chip t">Chapter 01 · Oxy (O₂)</span><h2 style="margin-top:8px">${T(UI.chapter)}</h2></div></div>
-        <p class="muted">${T(L("Oxy adalah nama panggilan untuk satu molekul O₂. Kamu menjadi pengamat aktif: mengikuti lintasannya, membuka struktur, dan menguji penjelasan. Kamu tidak mengendalikan molekul secara fisik.", "Oxy is the nickname for one O₂ molecule. You are an active observer: follow its route, open structures and test explanations. You don’t steer the molecule physically."))}</p>
+        <p class="muted">${T(L("Oksi adalah nama panggilan untuk satu molekul O₂. Kamu menjadi pengamat aktif: mengikuti lintasannya, membuka struktur, dan menguji penjelasan. Kamu tidak mengendalikan molekul secara fisik.", "Oxy is the nickname for one O₂ molecule. You are an active observer: follow its route, open structures and test explanations. You don’t steer the molecule physically."))}</p>
         <div class="card" style="margin:14px 0;box-shadow:none"><b>${T(X.introGoals)}</b><p class="muted" style="margin:6px 0 0">${T(X.goals)}</p></div>
         <div class="row spread"><b>${T(UI.scenario)}</b><button class="chip y" data-chdepth>${T(UI.depth)}: <b>${T(DEPTHS.find((d) => d.id === S.depth)?.name)}</b> ✎</button></div>
         <div class="cards">${SCENARIOS.map((s) => `<button class="pick" data-scn="${s.id}" aria-pressed="${S.scenario === s.id}"><b>${T(s.name)}</b><span>${T(s.desc)}</span></button>`).join("")}</div>
@@ -341,21 +365,32 @@ function intro() {
   });
 }
 // ---------- SD mode: the 2D storybook "Petualangan Oksi" (sd.html), shown over the app ----------
+// Bridge (Master Revision Book PV-080/083): same-origin messages only, from this iframe only; no reload on reopen
+// (SD keeps its own progress in "physioverse.sd.v1"); settings are pushed to it live.
+const sdSettings = () => ({ type: "pv:settings", lang: S.lang, theme: S.theme === "dark" ? "dark" : "light", reduced: !!S.reduced, textScale: S.textScale || 1, voice: S.voice !== false, rate: S.voiceRate || 1 });
+function sendJunior(msg) { const fr = $("#junior iframe"); try { fr?.contentWindow?.postMessage(msg, location.origin); } catch {} }
 function openJunior() {
-  world?.setActive(false); AU.stopVoice(); AU.music("adventure");
+  world?.setActive(false); AU.stopVoice(); AU.ambience(null); AU.music("adventure");
   let box = $("#junior");
   if (!box) {
-    box = document.createElement("div"); box.id = "junior"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Petualangan Oksi · SD");
-    box.innerHTML = `<iframe src="sd.html" title="Petualangan Oksi"></iframe><button class="btn jclose" aria-label="${T(UI.close)}">✕</button>`;
+    box = document.createElement("div"); box.id = "junior"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", S.lang === "en" ? "Oxy's Adventure · Primary" : "Petualangan Oksi · SD");
+    box.innerHTML = `<iframe src="sd.html" title="${S.lang === "en" ? "Oxy's Adventure" : "Petualangan Oksi"}"></iframe>`;
     document.body.appendChild(box);
-    const fr = box.querySelector("iframe");
-    fr.onload = () => { try { fr.contentDocument.documentElement.dataset.theme = S.theme === "dark" ? "dark" : "light"; } catch {} };
-    box.querySelector(".jclose").onclick = closeJunior;
-  } else { const fr = box.querySelector("iframe"); try { fr.contentDocument.documentElement.dataset.theme = S.theme === "dark" ? "dark" : "light"; fr.contentWindow.location.reload(); } catch {} }
-  box.classList.add("on"); R.junior = true;
+  } else sendJunior(sdSettings());
+  R.junior = true; R.sdReturn = document.activeElement; box.classList.add("on");
+  setTimeout(() => $("#junior iframe")?.focus(), 60);
 }
-function closeJunior() { const box = $("#junior"); if (box) box.classList.remove("on"); R.junior = false; goHome(); }
-addEventListener("message", (e) => { if (e.data === "pv:close" && R.junior) closeJunior(); });
+function closeJunior() { const box = $("#junior"); if (box) box.classList.remove("on"); sendJunior({ type: "pv:hidden" }); R.junior = false; goHome(); try { R.sdReturn?.focus?.(); } catch {} }
+addEventListener("message", (e) => {
+  const fr = $("#junior iframe");
+  if (!fr || e.source !== fr.contentWindow || e.origin !== location.origin) return;
+  const d = e.data || {}, type = typeof d === "string" ? d : d.type;
+  if (type === "pv:ready") { sendJunior(sdSettings()); S.sd = { next: d.next || 0, stickers: d.stickers || 0, done: !!d.done }; save(); }
+  else if (type === "pv:progress") { S.sd = { ...(S.sd || {}), next: d.next || 0, stickers: d.stickers || 0, done: !!d.done }; save(); }
+  else if (type === "pv:complete") { S.sd = { ...(S.sd || {}), quiz: { score: d.score, total: d.total } }; save(); }
+  else if (type === "pv:active") R.lastAct = Date.now();
+  else if (type === "pv:close" && R.junior) closeJunior();
+});
 async function startAdventure(skipSys = false) {
   if (!skipSys) { const sys = await pickSystem(); if (!sys) return; }
   if (!S.depth) { const d = await pickDepth(true); if (!d) return; }
@@ -392,7 +427,7 @@ async function playCinematic() {
     $("#ctitle").style.display = c.shot === "title" ? "grid" : "none";
     const ln = lineOf(c.id.toLowerCase().replace("-", ""), c.t, c.sp), txt = T(ln.t);
     cueOxy(ln);
-    $("#csub").innerHTML = `<small>${ln.sp === "oxy" ? "Oxy" : T(UI.narrator)}</small>${esc(txt)}`;
+    $("#csub").innerHTML = `<small>${ln.sp === "oxy" ? (S.lang === "en" ? "Oxy" : "Oksi") : T(UI.narrator)}</small>${esc(txt)}`;
     let ended = false; const t0 = Date.now(), cap = readMs(txt, 11000) + 1500;
     AU.speak(ln.audio, txt, ln.sp, { onStart: () => ln.sp === "oxy" && world?.setTalking(true), onEnd: () => { ended = true; world?.setTalking(false); } });
     if (c.shot === "title") AU.sfx("whoosh");
@@ -406,7 +441,7 @@ async function playCinematic() {
 // ---------- adventure ----------
 async function enterZone(i, beat = 0) {
   const tok = ++R.run;
-  R.zi = i; R.beat = beat; R.ret = null; R.dialog = null; R.cue = null; R.mission = null;
+  R.zi = i; R.beat = beat; R.ret = null; R.dialog = null; R.cue = null; R.mission = null; R.log = [];
   const Z = ZONES[i];
   await fade(true); if (tok !== R.run) return;
   closeModal(); closePanel(); AU.stopVoice();
@@ -420,7 +455,7 @@ async function enterZone(i, beat = 0) {
   save();
   renderHUD();
   await fade(false); if (tok !== R.run) return;
-  world?.react("wave"); AU.sfx("whoosh");
+  world?.react("wave"); AU.sfx("whoosh"); AU.ambience(Z.id);
   runBeat(beat, tok, true);
 }
 async function runBeat(b, tok, first = false) {
@@ -456,7 +491,7 @@ function showDialog(sp0, t0, tok, baseId) {
   const ln = lineOf(baseId, t0, sp0), sp = ln.sp, t = ln.t, audioId = ln.audio;
   cueOxy(ln); // expression & motion cue from the script (A01–A16); binding/transfer poses stay with their events
   return new Promise((res) => {
-    R.dialog = { sp, t, res, tok, full: false, shown: 0 };
+    R.dialog = { sp, t, res, tok, full: false, shown: 0, audioId }; (R.log ||= []).push({ sp, t }); if (R.log.length > 60) R.log.shift();
     R.lastAct = Date.now();
     paintDialog();
     const text = T(t);
@@ -470,15 +505,23 @@ function paintDialog(noType = false) {
   if (!box) return;
   if (!d) { box.style.display = "none"; return; }
   box.style.display = "flex";
-  const who = d.sp === "oxy" ? "Oxy" : d.sp === "ery" ? "Ery" : T(UI.narrator);
+  const who = d.sp === "oxy" ? (S.lang === "en" ? "Oxy" : "Oksi") : d.sp === "ery" ? "Ery" : T(UI.narrator);
   const ex = { neutral: 0, curious: 1, delighted: 2, focused: 3, surprised: 4, concerned: 5 }[world?.expr] ?? 1;
   const pt = d.sp === "oxy" ? `<div class="pt" style="background-position:${(ex % 4) * 33.333}% ${Math.floor(ex / 4) * 33.333}%"></div>` : `<div class="pt ${d.sp === "ery" ? "ery" : "nar"}"></div>`;
   box.innerHTML = `${pt}<div class="dtxt"><div class="who ${d.sp === "oxy" ? "oxy" : ""}">${esc(who)}${d.sp === "ery" ? `<span class="chip c">cameo</span>` : ""}</div><p id="dline"></p></div>
-    <div class="dact"><button class="btn pri" id="dnext">${T(UI.next)} ${I("chev", 18)}</button></div>`;
+    <div class="dact"><button class="btn ico ghost" id="drep" aria-label="${T(L("Putar ulang suara", "Replay voice"))}" title="${T(L("Putar ulang", "Replay"))}">${I("vol", 18)}</button><button class="btn ico ghost" id="dlog" aria-label="${T(L("Transkrip", "Transcript"))}" title="${T(L("Transkrip", "Transcript"))}">${I("book", 18)}</button><button class="btn pri" id="dnext">${T(UI.next)} ${I("chev", 18)}</button></div>`;
   const text = T(d.t), p = $("#dline");
   if (S.reduced || noType || d.full) { p.textContent = text; d.full = true; }
   else { let i = d.shown || 0; const step = () => { if (R.dialog !== d) return; i = Math.min(text.length, i + 2); d.shown = i; p.textContent = text.slice(0, i); if (i < text.length) requestAnimationFrame(step); else d.full = true; }; step(); }
   $("#dnext").onclick = advanceDialog;
+  $("#drep").onclick = () => { AU.unlock(); const was = S.voice; S.voice = true; AU.speak(d.audioId, T(d.t), d.sp, { onEnd: () => world?.setTalking(false) }); S.voice = was; };
+  $("#dlog").onclick = openTranscript;
+}
+function openTranscript() {
+  const who = (sp) => (sp === "oxy" ? (S.lang === "en" ? "Oxy" : "Oksi") : sp === "ery" ? "Ery" : T(UI.narrator));
+  openPanel(() => `<div class="ph"><h3>${T(L("Transkrip", "Transcript"))}</h3><button class="btn ico ghost" data-close aria-label="${T(UI.close)}">${I("x")}</button></div>
+    <p class="dim">${T(L("Baris yang sudah diucapkan di zona ini. Baca ulang kapan saja.", "Lines spoken so far in this zone. Read them again any time."))}</p>
+    <ol class="tlog">${(R.log || []).map((l) => `<li><b>${esc(who(l.sp))}</b> ${esc(T(l.t))}</li>`).join("") || `<li class="dim">—</li>`}</ol>`);
 }
 function advanceDialog() {
   const d = R.dialog; if (!d) return;
@@ -495,6 +538,7 @@ async function missionBeat(Z, tok) {
     if (tok !== R.run) return;
     if (!again) { world?.reveal(Z.reveal || (Z.id === "Z00" ? "flow" : ""), true); return; }
   }
+  if (!Z.hotspots.some((h) => S.discoveries[Z.id + ":" + h.id])) { await observeFirst(Z, tok); if (tok !== R.run) return; }
   world?.setExpression("focused");
   const ev = await openMission(Z, { ctx: "adventure" });
   if (tok !== R.run) return;
@@ -509,7 +553,7 @@ function renderHUD() {
   $("#hud").innerHTML = `<div id="hs"></div><div id="labels"></div>
     <div class="top">
       <button class="btn ico hb" id="pauseB" aria-label="${T(UI.pause)}">${I("pause")}</button>
-      <div class="loc glass"><b>${esc(Z.id)} · ${esc(T(Z.name))}</b><small>${T(X.act)} ${Z.act} · ${esc(Z.code)} ${esc(T(Z.title))}</small></div>
+      <div class="loc glass"><b>${esc(Z.id)} · ${esc(T(Z.name))}</b><small>${T(X.act)} ${Z.act}: ${esc(T(ACTS[Z.act]))}${T(ACTS[Z.act]) === T(Z.title) ? "" : ` · ${esc(T(Z.title))}`}</small></div>
       <span style="flex:1"></span>
       <span class="chip hb hidem">${T(X.scen)}: <b>${esc(T(scn.name))}</b></span>
       <button class="chip y hidem" id="depthB">${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name))}</b></button>
@@ -518,20 +562,23 @@ function renderHUD() {
       ${langSeg()}
     </div>
     <div id="toolbar">
+      <button class="btn sm" id="scanB">${I("search", 18)} <span>${T(L("Pindai", "Scan"))}</span></button>
       <button class="btn sm" id="studyB">${I("book", 18)} <span>${T(X.study)}</span></button>
       <button class="btn sm" data-go="atlas">${I("atlas", 18)} <span>${T(X.nav.atlas)}</span></button>
       ${Z.sim ? `<button class="btn sm" data-go="lab">${I("lab", 18)} <span>${T(X.nav.lab)}</span></button>` : ""}
     </div>
     <nav id="minimap" class="glass" aria-label="${T(UI.map)}"><ol>${ZONES.map((z, i) => `<li class="${i === R.zi ? "cur" : ""} ${S.adv.completed.includes(z.id) ? "done" : ""}"><button data-mz="${i}"><i></i><span><b>${z.id}</b> ${esc(T(z.name))}</span></button></li>`).join("")}</ol>
-      <p class="dim" style="margin:8px 4px 0">${T(L("Ketuk zona untuk membukanya di Atlas (Oxy tidak dipindah).", "Tap a zone to open it in the Atlas (Oxy isn’t moved)."))}</p></nav>
+      <p class="dim" style="margin:8px 4px 0">${T(L("Ketuk zona untuk membukanya di Atlas (Oksi tidak dipindah).", "Tap a zone to open it in the Atlas (Oxy isn’t moved)."))}</p></nav>
+    <div class="scale glass" aria-label="${T(L("Skala", "Scale"))}">${["Tubuh|Body", "Organ|Organ", "Jaringan|Tissue", "Sel & molekul|Cell & molecule"].map((n, k) => `<span class="${k === SCALE[Z.id] ? "on" : ""}">${esc(n.split("|")[S.lang === "en" ? 1 : 0])}</span>`).join("")}<small>${T(L("ilustrasi diperbesar", "magnified illustration"))}</small></div>
+    ${S.depth === "A" && (Z.id === "Z07" || Z.id === "Z08") ? `<div class="pdata glass"><b>${T(L("Data tekanan parsial (kira-kira)", "Partial pressure data (approx.)"))}</b><table><tr><th></th><th>PO₂</th><th>PCO₂</th></tr><tr><td>${T(L("Udara alveolus", "Alveolar air"))}</td><td>~100</td><td>~40</td></tr><tr><td>${T(L("Darah vena (masuk kapiler)", "Venous blood (entering)"))}</td><td>~40</td><td>~45</td></tr></table><small>mmHg · ${T(L("nilai khas saat istirahat; bisa berbeda", "typical resting values; can vary"))}</small></div>` : ""}
     <div id="dialog" class="glass" role="region" aria-live="polite" style="display:none"></div>`;
   bindCommon($("#hud"));
   $("#pauseB").onclick = openPause;
   $("#depthB").onclick = async () => { await pickDepth(false); if (S.depth === "F") return openJunior(); renderHUD(); paintDialog(true); };
   $("#mapB").onclick = () => { const mm = $("#minimap"); mm.classList.toggle("on"); $("#mapB").setAttribute("aria-expanded", mm.classList.contains("on")); };
   $$("[data-mz]").forEach((b) => (b.onclick = () => openAtlas(+b.dataset.mz)));
-  $("#studyB").onclick = () => openStudy(Z);
-  R.hsEls.clear();
+  $("#studyB").onclick = () => openStudy(Z); $("#scanB").onclick = scanZone;
+  R.hsEls.clear(); mountFlat($("#hud"), Z);
   paintDialog(true);
 }
 function openPause() {
@@ -570,13 +617,23 @@ function oxyReact(kind, lineKey) {
 function confetti(n = 80) {
   if (S.reduced) return;
   const cv = $("#confetti"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ["#CCABD8", "#86E3CE", "#FFDD94", "#FA897B", "#6EC6CA", "#E79796", "#97CADB"];
+  const cols = ["#FF7AA8", "#5AB8F2", "#FFCD3C", "#FF7AA8", "#FFE3EE", "#4A1838"];
   const ps = Array.from({ length: n }, () => ({ x: innerWidth * (0.3 + Math.random() * 0.4), y: innerHeight * 0.55, vx: (Math.random() - 0.5) * 12, vy: -8 - Math.random() * 10, r: 4 + Math.random() * 5, c: pick(cols), a: Math.random() * 6, s: Math.random() < 0.5 }));
   let f = 0; const step = () => { x.clearRect(0, 0, cv.width, cv.height); for (const p of ps) { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.a += 0.15; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; if (p.s) x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); else { x.beginPath(); x.arc(0, 0, p.r * 0.7, 0, 7); x.fill(); } x.restore(); } if (++f < 110) requestAnimationFrame(step); else x.clearRect(0, 0, cv.width, cv.height); };
   step();
 }
 
 // hotspots: projected each frame from the 3D zone; bubble follows Oxy
+function observeFirst(Z, tok) {
+  return new Promise((res) => {
+    const hs = Z.beats.find((b) => b.mission)?.hs || Z.hotspots[0].id; R.cue = hs; R.waitObs = { z: Z.id, res };
+    R.dialog = { sp: "narrator", t: L("Sebelum menjawab, amati dulu: ketuk satu titik bercahaya di sekitarmu.", "Before answering, observe first: tap one glowing point around you."), full: true, res: () => {} }; paintDialog(true);
+    const nx = $("#dnext"); if (nx) { nx.innerHTML = `${I("search", 18)} ${T(L("Pindai", "Scan"))}`; nx.onclick = () => scanZone(); }
+  }).then(() => { R.waitObs = null; R.dialog = null; paintDialog(); });
+}
+// scan: briefly highlights every observation point in view and announces how many (PV-044)
+function scanZone() { const L0 = hsLayer(); if (!L0) return; L0.classList.add("scan"); AU.sfx("hint"); setTimeout(() => L0.classList.remove("scan"), 2600);
+  const Z = zoneForScreen(), left = Z.hotspots.filter((h) => !S.discoveries[Z.id + ":" + h.id]).length; toast(T(L(`${Z.hotspots.length} titik amatan · ${left} belum dibuka`, `${Z.hotspots.length} observation points · ${left} not opened yet`))); }
 function hsLayer() { return R.screen === "hud" ? $("#hs") : R.screen === "atlas" ? $("#ahs") : null; }
 function zoneForScreen() { return R.screen === "hud" ? ZONES[R.zi] : R.screen === "atlas" ? ZONES[R.atlasZ] : null; }
 function tick() {
@@ -608,16 +665,20 @@ function tick() {
   }
 }
 // idle nudge for younger players
-setInterval(() => { if ((R.screen === "hud" || R.screen === "home") && S.depth !== "A" && Date.now() - R.lastAct > 16000 && !R.mission && !R.bubble?.isConnected) { R.lastAct = Date.now(); world?.react("wave"); sayBubble(T(X.tapMe), 3000, null, false); } }, 4000);
+setInterval(() => { if (S.nudges !== false && (R.screen === "hud" || R.screen === "home") && S.depth !== "A" && Date.now() - R.lastAct > 16000 && !R.mission && !R.bubble?.isConnected) { R.lastAct = Date.now(); world?.react("wave"); sayBubble(T(X.tapMe), 3000, null, false); } }, 4000);
 // daily learning time (optional goal)
-setInterval(() => { if (["hud", "lab", "atlas", "review", "cine"].includes(R.screen) && !document.hidden) { const k = todayKey(); S.days[k] = (S.days[k] || 0) + 5; if ((S.days[k] / 5) % 6 === 0) save(); } }, 5000);
+setInterval(() => { if ((R.junior || ["hud", "lab", "atlas", "review", "cine"].includes(R.screen)) && !document.hidden && Date.now() - R.lastAct < 60000) { /* only time with recent input counts */ const k = todayKey(); S.days[k] = (S.days[k] || 0) + 5; if ((S.days[k] / 5) % 6 === 0) save(); } }, 5000);
 
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { R.hidWorld = world?.active; world?.setActive(false); AU.stopVoice(); AU.suspend?.(); if (R.junior) sendJunior({ type: "pv:hidden" }); }
+  else { AU.resume?.(); if (R.hidWorld && !R.junior && !$("#modal").classList.contains("on")) world?.setActive(true); }
+});
 // ---------- side panel ----------
 function ensurePanel() { let p = $("#panel"); if (!p) { p = document.createElement("aside"); p.id = "panel"; p.setAttribute("role", "dialog"); document.body.appendChild(p); } return p; }
 function closePanel() { const p = $("#panel"); if (p) p.classList.remove("on"); R.panelRender = null; }
 function openPanel(render) { const p = ensurePanel(); R.panelRender = () => { p.innerHTML = render(); bindPanel(p); }; R.panelRender(); p.classList.add("on"); setTimeout(() => { const h = p.querySelector("h3"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 30); }
 function bindPanel(p) { bindCommon(p); $$("[data-close]", p).forEach((b) => (b.onclick = closePanel)); R.panelBind?.(p); }
-function discover(Z, H) { const k = Z.id + ":" + H.id; if (!S.discoveries[k]) { S.discoveries[k] = Date.now(); save(); return true; } return false; }
+function discover(Z, H) { if (R.waitObs && R.waitObs.z === Z.id) setTimeout(() => R.waitObs?.res(), 1200); const k = Z.id + ":" + H.id; if (!S.discoveries[k]) { S.discoveries[k] = Date.now(); save(); return true; } return false; }
 function openHotspot(Z, H) {
   if (R.mission) return;
   R.lastAct = Date.now();
@@ -632,7 +693,7 @@ function openHotspot(Z, H) {
   openPanel(() => `<div class="ph"><div style="flex:1"><span class="chip t">${esc(Z.id)} · ${esc(H.id)}</span><h3>${esc(T(H.t))}</h3></div><button class="btn ico" data-read aria-label="${T(X.readAloud)}">${I("vol", 20)}</button><button class="btn ico" data-close aria-label="${T(UI.close)}">${I("x", 20)}</button></div>
     <div class="pb"><p style="font-weight:600">${esc(T(H.b))}</p>
       ${H.diagram ? diagram(H.diagram, T, { animate: !S.reduced, bound: hb }) : ""}
-      ${H.diagram === "hb" ? `<div class="row"><button class="btn sm soft" data-hb="1">${T(X.bind)}</button><button class="btn sm" data-hb="-1">${T(X.release)}</button></div><p class="dim">${T(L("Interaksi pembelajaran, bukan kekuatan Oxy atau kurva disosiasi.", "A learning interaction, not Oxy’s power or a dissociation curve."))}</p>` : ""}
+      ${H.diagram === "hb" ? `<div class="row"><button class="btn sm soft" data-hb="1">${T(X.bind)}</button><button class="btn sm" data-hb="-1">${T(X.release)}</button></div><p class="dim">${T(L("Interaksi pembelajaran, bukan kekuatan Oksi atau kurva disosiasi.", "A learning interaction, not Oxy’s power or a dissociation curve."))}</p>` : ""}
       ${H.diagram === "glottis" ? `<div class="seg">${[["breath", X.breath], ["swallow", X.swallow], ["phonation", X.voiceM]].map(([k, t]) => `<button data-gl="${k}" aria-pressed="${gl === k}">${T(t)}</button>`).join("")}</div><p class="dim">${T(L("Mode ini mengubah lipatan vokal pada adegan 3D sebagai observasi terpisah.", "This changes the vocal folds in the 3D scene as a separate observation."))}</p>` : ""}
       <p class="dim">✓ ${T(X.discovered)}</p></div>`);
 }
@@ -779,11 +840,11 @@ function validate(sim, v) { for (const i of SIMS[sim].inputs) { const x = v[i.k]
 const fmt = (n) => (Math.abs(n) >= 10 ? n.toFixed(1) : n.toFixed(Math.abs(n) < 0.1 && n !== 0 ? 4 : 2)).replace(/\.?0+$/, "") || "0";
 function labVisual(sim, v, res) {
   if (sim === "SIM01") {
-    const d = res.dir, col = d === "in" ? "#7cd4ff" : d === "out" ? "#ffc65a" : "#a07f88", y = 64 + v.palv * -8;
+    const d = res.dir, col = d === "in" ? "#5AB8F2" : d === "out" ? "#FFCD3C" : "#a07f88", y = 64 + v.palv * -8;
     return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#12050a"/>
       <path d="M200 20 v60" stroke="#e7b8c0" stroke-width="14" stroke-linecap="round"/>
       <path d="M110 ${200 - v.palv * 6} C70 90 170 80 190 110 L190 ${210 - v.palv * 4} Z M290 ${200 - v.palv * 6} C330 90 230 80 210 110 L210 ${210 - v.palv * 4} Z" fill="#c0304a" opacity=".9"/>
-      <path d="M70 ${236 - v.palv * 8} Q200 ${186 - v.palv * 8} 330 ${236 - v.palv * 8}" stroke="#ffc65a" stroke-width="6" fill="none"/>
+      <path d="M70 ${236 - v.palv * 8} Q200 ${186 - v.palv * 8} 330 ${236 - v.palv * 8}" stroke="#FFCD3C" stroke-width="6" fill="none"/>
       ${d !== "none" ? `<g color="${col}" stroke="${col}" stroke-width="6"><path d="${d === "in" ? "M260 20 L218 60" : "M218 60 L260 20"}" marker-end="url(#ah)"/></g>` : ""}
       <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
       <text x="300" y="${y}" fill="#f6dbe2" font-size="14" font-family="Lexend">${d === "in" ? T(L("udara masuk", "air flows in")) : d === "out" ? T(L("udara keluar", "air flows out")) : T(L("aliran netto nol", "zero net flow"))}</text>
@@ -793,7 +854,7 @@ function labVisual(sim, v, res) {
     const r = v.r;
     return `<svg viewBox="0 0 400 300" class="dgm" style="margin:0;height:300px"><rect width="400" height="300" fill="#12050a"/>
       <g transform="translate(110,140)"><circle r="80" fill="#a52a3f"/><circle r="50" fill="#12050a"/><text y="118" text-anchor="middle" fill="#d9b3bc" font-size="13" font-family="Lexend">baseline r₀</text></g>
-      <g transform="translate(290,140)"><circle r="80" fill="#a52a3f"/><circle r="${Math.max(6, 50 * r)}" fill="#12050a" stroke="#7cd4ff" stroke-width="2"/><text y="118" text-anchor="middle" fill="#9fdcff" font-size="13" font-family="Lexend">r = ${fmt(r)} r₀</text></g></svg>`;
+      <g transform="translate(290,140)"><circle r="80" fill="#a52a3f"/><circle r="${Math.max(6, 50 * r)}" fill="#12050a" stroke="#5AB8F2" stroke-width="2"/><text y="118" text-anchor="middle" fill="#9fdcff" font-size="13" font-family="Lexend">r = ${fmt(r)} r₀</text></g></svg>`;
   }
   if (sim === "SIM04") return diagram("hb", T, { bound: Math.max(0, Math.min(4, Math.round(4 * Math.min(1, res.main) * 0.999 + 0.0001))) }).replace('class="dgm"', 'class="dgm" style="margin:0;height:300px"');
   return `<canvas id="labcv" width="800" height="600"></canvas>`;
@@ -808,16 +869,16 @@ function labAnim() {
     x.fillStyle = "#12050a"; x.fillRect(0, 0, W, H);
     x.fillStyle = "#1c2a3a"; x.fillRect(0, 0, W, mid - th); x.fillStyle = "#5a0a18"; x.fillRect(0, mid + th, W, H);
     x.fillStyle = "#3a0a14"; x.fillRect(0, mid - th, W, th * 2);
-    x.fillStyle = "#f2b9c4"; x.fillRect(W / 2 - win / 2, mid - th, win, th * 0.66); x.fillStyle = "#ffc65a"; x.fillRect(W / 2 - win / 2, mid - th * 0.33, win, th * 0.66); x.fillStyle = "#d8566c"; x.fillRect(W / 2 - win / 2, mid + th * 0.33, win, th * 0.67);
+    x.fillStyle = "#f2b9c4"; x.fillRect(W / 2 - win / 2, mid - th, win, th * 0.66); x.fillStyle = "#FFCD3C"; x.fillRect(W / 2 - win / 2, mid - th * 0.33, win, th * 0.66); x.fillStyle = "#d8566c"; x.fillRect(W / 2 - win / 2, mid + th * 0.33, win, th * 0.67);
     for (const p of parts) {
       p.x += (Math.random() - 0.5) * 6; p.y += (Math.random() - 0.5) * 6 + (S.reduced ? 0 : J * 1.6);
       const inWin = Math.abs(p.x - W / 2) < win / 2;
       if (!inWin && Math.abs(p.y - mid) < th + 4) p.y += p.y < mid ? -8 : 8;
       if (p.y < 0) p.y = H - 2; if (p.y > H) p.y = 2; if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
-      x.fillStyle = "#7cd4ff"; x.beginPath(); x.arc(p.x, p.y, 4, 0, 7); x.fill();
+      x.fillStyle = "#5AB8F2"; x.beginPath(); x.arc(p.x, p.y, 4, 0, 7); x.fill();
     }
     x.font = "600 26px Lexend"; x.fillStyle = "#f6dbe2"; x.fillText(T(L("alveolus", "alveolus")), 20, 40); x.fillText(T(L("darah", "blood")), 20, H - 20);
-    if (J !== 0) { x.strokeStyle = "#7cd4ff"; x.fillStyle = "#7cd4ff"; x.lineWidth = 8; const y0 = J > 0 ? 90 : H - 90, y1 = J > 0 ? H - 90 : 90; x.beginPath(); x.moveTo(W - 80, y0); x.lineTo(W - 80, y1); x.stroke(); x.beginPath(); x.moveTo(W - 100, y1 - 26 * Math.sign(J)); x.lineTo(W - 60, y1 - 26 * Math.sign(J)); x.lineTo(W - 80, y1); x.fill(); x.fillText("O₂ " + T(L("netto", "net")), W - 210, y0 + (J > 0 ? -30 : 50)); }
+    if (J !== 0) { x.strokeStyle = "#5AB8F2"; x.fillStyle = "#5AB8F2"; x.lineWidth = 8; const y0 = J > 0 ? 90 : H - 90, y1 = J > 0 ? H - 90 : 90; x.beginPath(); x.moveTo(W - 80, y0); x.lineTo(W - 80, y1); x.stroke(); x.beginPath(); x.moveTo(W - 100, y1 - 26 * Math.sign(J)); x.lineTo(W - 60, y1 - 26 * Math.sign(J)); x.lineTo(W - 80, y1); x.fill(); x.fillText("O₂ " + T(L("netto", "net")), W - 210, y0 + (J > 0 ? -30 : 50)); }
     if (!S.reduced) requestAnimationFrame(step);
   };
   step();
@@ -845,7 +906,7 @@ function renderLab() {
       </div>
     </div>
     <div class="card" style="margin-top:18px"><div class="row spread"><h3>${T(X.runs)}</h3><div class="row"><button class="btn sm" id="csvB" ${runs.length ? "" : "disabled"}>${T(X.copyCsv)}</button><button class="btn sm" id="clrB" ${runs.length ? "" : "disabled"}>${T(X.clear)}</button></div></div>
-      ${runs.length ? `<div style="display:grid;gap:8px;margin:12px 0"><div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">baseline</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(base.main) / maxAbs) * 100}%;background:#a07f88"></i></div><b style="width:60px;text-align:right">${fmt(base.main)}</b></div>${runs.slice(-8).map((r, i) => `<div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">run ${runs.length - Math.min(8, runs.length) + i + 1}</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(r.main) / maxAbs) * 100}%;${r.main < 0 ? "background:linear-gradient(90deg,#ffc65a,#ffe2a8)" : ""}"></i></div><b style="width:60px;text-align:right">${fmt(r.main)}</b></div>`).join("")}</div>
+      ${runs.length ? `<div style="display:grid;gap:8px;margin:12px 0"><div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">baseline</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(base.main) / maxAbs) * 100}%;background:#a07f88"></i></div><b style="width:60px;text-align:right">${fmt(base.main)}</b></div>${runs.slice(-8).map((r, i) => `<div class="row" style="flex-wrap:nowrap"><span class="dim" style="width:90px">run ${runs.length - Math.min(8, runs.length) + i + 1}</span><div class="bar" style="flex:1"><i style="width:${(Math.abs(r.main) / maxAbs) * 100}%;${r.main < 0 ? "background:linear-gradient(90deg,#FFCD3C,#ffe2a8)" : ""}"></i></div><b style="width:60px;text-align:right">${fmt(r.main)}</b></div>`).join("")}</div>
       <div class="scroll"><table><thead><tr><th>#</th><th>${T(L("Input", "Inputs"))}</th><th>${T(L("Output", "Outputs"))}</th><th>${T(L("Hipotesis", "Hypothesis"))}</th><th>${T(L("Skenario", "Scenario"))}</th></tr></thead><tbody>
       ${runs.map((r, i) => `<tr><td>${i + 1}</td><td>${Object.entries(r.inputs).map(([k, n]) => `${esc(k)}=${fmt(n)}`).join(", ")}</td><td>${Object.entries(r.outputs).map(([k, n]) => `${esc(k)}=${fmt(n)}`).join(", ")}</td><td>${r.hyp ? `<span class="st ${r.hypOk ? "understood" : "needs_review"}">${T(r.hypOk ? X.hypOk : X.hypNo)}</span>` : "—"}</td><td>${esc(r.scenario)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">${T(X.noRuns)}</p>`}
     </div>`);
@@ -884,13 +945,11 @@ function refreshLab() {
   const rb = $("#runB"); if (rb) rb.disabled = !(ok && (R.labMode === "free" || R.hyp));
 }
 
-// ---------- review ----------
-
 // ---------- atlas ----------
 function openAtlas(zi, hsId) {
   if (R.screen === "hud") R.ret = { zone: R.zi, beat: R.beat };
   R.run++; R.dialog = null; closeModal(); AU.stopVoice();
-  R.atlasZ = zi ?? 0; R.atlasS = 0.3;
+  if (!hsId) closePanel(); R.atlasZ = zi ?? 0; R.atlasS = 0.3;
   show("atlas"); renderAtlas();
   world?.setStyle(depthLevel()); world?.loadZone(ZONES[R.atlasZ].id, { mode: "atlas", s: R.atlasS, scenario: S.scenario });
   if (hsId) { const Z = ZONES[R.atlasZ], H = Z.hotspots.find((h) => h.id === hsId); if (H) setTimeout(() => openHotspot(Z, H), 200); }
@@ -907,7 +966,19 @@ function renderAtlas() {
   const rb = $("#retB"); if (rb) rb.onclick = () => { const r = R.ret; enterZone(r.zone, r.beat); };
   R.hsEls.clear();
   $("#studyA").onclick = () => openStudy(Z);
+  mountFlat($("#atlasStage"), Z);
 }
+
+// ---------- view without 3D: the same zone as a picture + a list of things to observe (PV-076) ----------
+const flat = () => !world || S.no3d;
+function flatView(Z) {
+  const H0 = Z.hotspots.find((h) => h.diagram);
+  return `<div class="flat card"><div class="fhead"><span class="zid" style="background:${ZCOL[ZONES.indexOf(Z)]}">${esc(Z.id)}</span><div><b>${esc(T(Z.name))}</b><small>${esc(T(Z.title))}</small></div><span class="chip">${T(L("Tampilan tanpa 3D", "View without 3D"))}</span></div>
+    ${H0 ? diagram(H0.diagram, T, { animate: false, bound: 2 }) : `<div class="thumb" style="${zoneThumb(ZONES.indexOf(Z))};height:120px;border-radius:18px"></div>`}
+    <p class="dim">${T(L("Ketuk untuk mengamati:", "Tap to observe:"))}</p>
+    <div class="flist">${Z.hotspots.map((h) => `<button class="btn sm" data-fh="${h.id}">${S.discoveries[Z.id + ":" + h.id] ? "✓ " : ""}${esc(T(h.t))}</button>`).join("")}</div></div>`;
+}
+function mountFlat(host, Z) { if (!host || !flat()) return; host.insertAdjacentHTML("afterbegin", flatView(Z)); $$("[data-fh]", host).forEach((b) => (b.onclick = () => openHotspot(Z, Z.hotspots.find((h) => h.id === b.dataset.fh)))); if (world && S.no3d) world.setActive(false); }
 
 // ---------- review ----------
 function renderReview() {
@@ -993,7 +1064,7 @@ window.__voiceScript = voiceScript;
 
 // ---------- delete progress ----------
 function wipeJourney() { const d = defaults(); S.adv = d.adv; S.missions = {}; S.evidence = []; S.discoveries = {}; S.cinematicSeen = false; save(); }
-function wipeAll() { try { localStorage.removeItem(KEY); } catch {} const keep = { lang: S.lang, theme: S.theme, themeSet: S.themeSet }; S = Object.assign(defaults(), keep); save(); }
+function wipeAll() { try { localStorage.removeItem(KEY); localStorage.removeItem("physioverse.sd.v1"); } catch {} const keep = { lang: S.lang, theme: S.theme, themeSet: S.themeSet }; S = Object.assign(defaults(), keep); save(); }
 function openWipe(back) {
   world?.setActive(false); AU.stopVoice();
   let pick = null;
@@ -1012,6 +1083,72 @@ function openWipe(back) {
     <div class="row spread" style="margin-top:14px"><span></span><button class="btn pri" data-x>${T(UI.close)}</button></div>`);
 }
 
+// ---------- comfort presets (PV-077) ----------
+const PRESETS = {
+  focus: { name: L("Ramah fokus", "Focus-friendly"), desc: L("Gerak dikurangi, musik lebih pelan, tanpa ajakan tiba-tiba.", "Less motion, quieter music, no sudden prompts."), set: { reduced: true, musicVol: 0.25, nudges: false } },
+  read: { name: L("Mudah dibaca", "Enhanced readability"), desc: L("Teks lebih besar dan kontras lebih tinggi.", "Larger text and higher contrast."), set: { textScale: 1.2, hc: true } },
+  simple: { name: L("Kontrol sederhana", "Simplified controls"), desc: L("Tanpa tarik kamera; cukup ketuk tombol besar.", "No camera dragging; just tap big buttons."), set: { simple: true, dragSens: 0 } },
+};
+function applyPreset(k) { const p = PRESETS[k]; if (!p) return; const on = (S.presets ||= []).includes(k);
+  if (on) { S.presets = S.presets.filter((x) => x !== k); const d = defaults(); Object.keys(p.set).forEach((key) => (S[key] = key === "reduced" ? matchMedia("(prefers-reduced-motion: reduce)").matches : d[key] ?? (key === "textScale" ? 1 : key === "musicVol" ? 0.5 : key === "dragSens" ? 1 : key === "nudges" ? true : false))); }
+  else { S.presets.push(k); Object.assign(S, p.set); }
+  save(); applyPrefs(); }
+const presetRow = () => `<div class="cards presets">${Object.entries(PRESETS).map(([k, p]) => `<button class="pick" data-preset="${k}" aria-pressed="${(S.presets || []).includes(k)}"><b>${T(p.name)}</b><span>${T(p.desc)}</span></button>`).join("")}</div>`;
+function bindPresets(root, after) { $$("[data-preset]", root).forEach((b) => (b.onclick = () => { applyPreset(b.dataset.preset); after?.(); })); }
+
+// ---------- first-time onboarding (PV-013): meet Oksi → pick a level → language & comfort → start; can be skipped ----------
+function onboarding() {
+  return new Promise((res) => {
+    let step = 0; const finish = (go) => { S.onboarded = true; save(); closeModal(); res(go); };
+    R.modalDismiss = () => finish(false);
+    R.modalBind = () => {
+      const d = $("#dlg");
+      $("[data-skip]", d)?.addEventListener("click", () => finish(false));
+      $("[data-next]", d)?.addEventListener("click", () => { step++; R.modalRender(); $("#dlg button")?.focus(); });
+      $("[data-prev]", d)?.addEventListener("click", () => { step--; R.modalRender(); });
+      $$("[data-depth]", d).forEach((b) => (b.onclick = () => { if (S.depth && S.depth !== b.dataset.depth) switchGrade(S.depth, b.dataset.depth); S.depth = b.dataset.depth; save(); applyPrefs(); step++; R.modalRender(); }));
+      bindPresets(d, () => R.modalRender());
+      $("[data-start]", d)?.addEventListener("click", () => finish(true));
+    };
+    const dots = () => `<div class="obdots" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+    openModal(() => {
+      const skip = `<button class="btn ghost sm" data-skip>${T(L("Lewati", "Skip"))}</button>`;
+      if (step === 0) return `${dots()}<div class="ob1">${ART.oxy()}<div><h2>${T(L("Halo! Aku Oksi.", "Hi! I'm Oxy."))}</h2><p class="muted">${T(L("Aku molekul oksigen. Ayo ikuti perjalananku dari udara sampai ke darah — kamu yang memimpin.", "I'm an oxygen molecule. Follow my journey from the air into the blood — you lead the way."))}</p></div></div><div class="row spread">${skip}<button class="btn pri" data-next>${T(L("Lanjut", "Next"))} ${I("arrow", 18)}</button></div>`;
+      if (step === 1) return `${dots()}<h2>${T(X.pickDepth)}</h2><p class="muted">${T(L("Pilih yang sesuai jenjangmu. Bisa diganti kapan saja di Pengaturan; progres tiap jenjang disimpan terpisah.", "Choose your school level. You can change it any time in Settings; each level keeps its own progress."))}</p>
+        <div class="cards">${DEPTHS.map((dd, i) => `<button class="pick" data-depth="${dd.id}" aria-pressed="${S.depth === dd.id}"><span class="chip ${["m", "t", "l"][i]}">${T(X.depthLook[i])}</span><b>${T(dd.name)}</b><span>${T(dd.desc)}</span></button>`).join("")}</div>
+        <div class="row spread"><button class="btn ghost sm" data-prev>${T(UI.back)}</button>${skip}</div>`;
+      if (step === 2) return `${dots()}<h2>${T(L("Bahasa & kenyamanan", "Language & comfort"))}</h2><div class="row spread" style="margin:12px 0"><span>${T(UI.lang)}</span>${langSeg()}</div><p class="muted">${T(L("Pilih bantuan yang cocok (boleh lebih dari satu, boleh tidak sama sekali):", "Pick any helpers you like (more than one, or none):"))}</p>${presetRow()}
+        <div class="row spread"><button class="btn ghost sm" data-prev>${T(UI.back)}</button><button class="btn pri" data-next>${T(L("Lanjut", "Next"))} ${I("arrow", 18)}</button></div>`;
+      return `${dots()}<div class="ob1">${ART.oxy()}<div><h2>${T(L("Siap!", "All set!"))}</h2><p class="muted">${T(S.depth === "F" ? L("Mode SD: cerita 2D bersama Oksi, dengan 7 titik dan stiker Buku Tubuhku.", "Primary mode: a 2D story with Oxy, 7 stops and My Body Book stickers.") : L("Petualangan 3D: amati, prediksi, lalu jelaskan di setiap zona.", "3D adventure: observe, predict, then explain in each zone."))}</p></div></div>
+        <div class="row spread"><button class="btn ghost sm" data-prev>${T(UI.back)}</button><span class="row"><button class="btn" data-skip>${T(L("Lihat beranda", "See the home page"))}</button><button class="btn pri" data-start>${I("play", 18)} ${T(L("Mulai", "Start"))}</button></span></div>`;
+    });
+  });
+}
+
+// ---------- backup: export / import progress as text (PV-085) ----------
+function openBackup(back) {
+  const pack = () => { let sd = null; try { sd = JSON.parse(localStorage.getItem("physioverse.sd.v1") || "null"); } catch {} return JSON.stringify({ app: "physioverse", v: 1, main: S, sd }); };
+  let msg = "";
+  R.modalDismiss = () => { closeModal(); back?.(); };
+  R.modalBind = () => {
+    const d = $("#dlg");
+    $("[data-copy]", d).onclick = async () => { const ta = $("#bkOut", d); ta.select(); try { await navigator.clipboard.writeText(ta.value); toast(T(X.copied)); } catch { toast(T(L("Pilih teks lalu salin manual.", "Select the text and copy it yourself."))); } };
+    $("[data-imp]", d).onclick = () => {
+      try { const v = JSON.parse($("#bkIn", d).value); if (v?.app !== "physioverse" || !v.main?.adv) throw 0;
+        S = Object.assign(defaults(), v.main); save(); if (v.sd) localStorage.setItem("physioverse.sd.v1", JSON.stringify(v.sd));
+        window.__app.S = S; applyPrefs(); closeModal(); toast(T(L("Progres dipulihkan.", "Progress restored."))); goHome(); }
+      catch { msg = T(L("Teks cadangan tidak valid. Tidak ada yang diubah.", "That backup text isn't valid. Nothing was changed.")); R.modalRender(); }
+    };
+    $("[data-x]", d).onclick = R.modalDismiss;
+  };
+  openModal(() => `<h2>${T(L("Cadangkan progres", "Back up progress"))}</h2><p class="muted">${T(L("Progres hanya ada di browser ini. Salin teks ini untuk memindahkannya ke perangkat lain.", "Progress lives only in this browser. Copy this text to move it to another device."))}</p>
+    <label for="bkOut" class="dim">${T(L("Teks cadanganmu", "Your backup text"))}</label><textarea id="bkOut" readonly rows="3" class="bk">${esc(pack())}</textarea>
+    <div class="row"><button class="btn sm" data-copy>${T(L("Salin", "Copy"))}</button></div>
+    <label for="bkIn" class="dim" style="margin-top:12px;display:block">${T(L("Pulihkan: tempel teks cadangan di sini", "Restore: paste backup text here"))}</label><textarea id="bkIn" rows="3" class="bk"></textarea>
+    ${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ""}
+    <div class="row spread" style="margin-top:12px"><button class="btn sm" data-imp>${T(L("Pulihkan", "Restore"))}</button><button class="btn pri" data-x>${T(UI.close)}</button></div>`);
+}
+
 // ---------- settings ----------
 function openSettings() {
   const wasHud = R.screen === "hud";
@@ -1021,13 +1158,19 @@ function openSettings() {
     $$("[data-q]", d).forEach((b) => (b.onclick = () => { S.quality = b.dataset.q; save(); world?.setQuality(S.quality); if (world?.zone && R.screen !== "hud") world.loadZone(world.zone.id, { mode: world.mode, s: world.s, scenario: S.scenario }); R.modalRender(); }));
     $$("[data-th]", d).forEach((b) => (b.onclick = () => { S.theme = b.dataset.th; S.themeSet = true; save(); applyPrefs(); rerender(); }));
     $$("[data-rm]", d).forEach((b) => (b.onclick = () => { S.reduced = b.dataset.rm === "1"; save(); applyPrefs(); R.modalRender(); }));
-    $$("[data-tg]", d).forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.tg.split(":"); S[k] = v === "1"; save(); AU.unlock(); AU.applyVolumes(); if (k === "voice" && !S[k]) AU.stopVoice(); if (k === "music") AU.music(S.music ? AU.musicTrack || "home" : null); R.modalRender(); }));
+    $$("[data-tg]", d).forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.tg.split(":"); S[k] = v === "1"; save(); AU.unlock(); AU.applyVolumes(); if ((k === "voice" && !S[k]) || (k === "muteAll" && S[k])) AU.stopVoice(); if (k === "music") AU.music(S.music ? AU.musicTrack || "home" : null); R.modalRender(); }));
     $$("[data-vol]", d).forEach((r) => (r.oninput = () => { S[r.dataset.vol] = +r.value; save(); AU.applyVolumes(); }));
     $("[data-dp]", d).onclick = async () => { closeModal(); await pickDepth(false); openSettings(); };
     $("[data-name]", d).onchange = (e) => { S.name = e.target.value.trim().slice(0, 24); save(); };
     $("[data-script]", d).onclick = async () => { try { await navigator.clipboard.writeText(voiceScript()); toast(T(X.copied)); } catch { toast(T(X.copyFail)); } };
     $("[data-testv]", d).onclick = () => { AU.unlock(); AU.speak("z00_b0", T(ZONES[0].beats[0].t), "oxy"); };
     $("[data-reset]", d).onclick = () => { closeModal(); openWipe(() => openSettings()); };
+    $("[data-backup]", d).onclick = () => { closeModal(); openBackup(() => openSettings()); };
+    $$("[data-ts]", d).forEach((b) => (b.onclick = () => { S.textScale = +b.dataset.ts; save(); applyPrefs(); R.modalRender(); }));
+    $$("[data-vr]", d).forEach((b) => (b.onclick = () => { S.voiceRate = +b.dataset.vr; save(); R.modalRender(); }));
+    $$("[data-n3]", d).forEach((b) => (b.onclick = () => { S.no3d = b.dataset.n3 === "1"; save(); if (!S.no3d && ["hud", "home", "atlas"].includes(R.screen)) world?.setActive(true); R.modalRender(); }));
+    $$("[data-hc]", d).forEach((b) => (b.onclick = () => { S.hc = b.dataset.hc === "1"; save(); applyPrefs(); R.modalRender(); }));
+    bindPresets(d, () => R.modalRender());
     $("[data-x]", d).onclick = R.modalDismiss;
   };
   const seg = (attr, cur, opts) => `<div class="seg">${opts.map(([v, t]) => `<button data-${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${T(t)}</button>`).join("")}</div>`;
@@ -1039,17 +1182,24 @@ function openSettings() {
       <div class="row spread"><span>${T(X.theme)}</span>${seg("th", S.theme, [["light", X.light], ["dark", X.dark]])}</div>
       <div class="row spread"><span>${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</b> <span class="dim">(${T(X.depthLook[depthLevel()])})</span></span><button class="btn sm" data-dp>✎</button></div>
       <div class="row spread"><span>${T(X.motion)}</span>${seg("rm", S.reduced ? 1 : 0, [[1, X.on], [0, X.off]])}</div>
+      <div class="row spread"><span>${T(L("Ukuran teks", "Text size"))}</span>${seg("ts", S.textScale || 1, [[1, L("Normal", "Normal")], [1.15, L("Besar", "Large")], [1.3, L("Sangat besar", "Extra large")]])}</div>
+      <div class="row spread"><span>${T(L("Kontras tinggi", "High contrast"))}</span>${seg("hc", S.hc ? 1 : 0, [[1, X.on], [0, X.off]])}</div>
+      <div class="row spread"><span>${T(L("Tampilan tanpa 3D", "View without 3D"))} <span class="dim">${world ? "" : T(L("(3D tidak tersedia di perangkat ini)", "(3D isn't available on this device)"))}</span></span>${seg("n3", flat() ? 1 : 0, [[1, X.on], [0, X.off]])}</div>
+      <div><span>${T(L("Bantuan cepat", "Quick helpers"))}</span>${presetRow()}</div>
       <div class="row spread"><span>${T(X.quality)}</span>${seg("q", S.quality, [["low", X.low], ["med", X.med], ["high", X.high]])}</div>
       <div class="card" style="box-shadow:none;display:grid;gap:10px">
         <div class="vol"><span>${I("vol", 18)} ${T(X.music)}</span>${tg("music")}<input type="range" min="0" max="1" step="0.05" value="${S.musicVol}" data-vol="musicVol" aria-label="${T(X.music)}"></div>
         <div class="vol"><span>${T(X.voice)}</span>${tg("voice")}<input type="range" min="0" max="1" step="0.05" value="${S.voiceVol}" data-vol="voiceVol" aria-label="${T(X.voice)}"></div>
-        <div class="row spread"><span>${T(X.sfx)}</span>${tg("sfx")}</div>
+        <div class="vol"><span>${T(X.sfx)}</span>${tg("sfx")}<input type="range" min="0" max="1" step="0.05" value="${S.sfxVol ?? 0.35}" data-vol="sfxVol" aria-label="${T(X.sfx)}"></div>
+        <div class="vol"><span>${T(L("Suasana", "Ambience"))}</span>${tg("amb")}<input type="range" min="0" max="1" step="0.05" value="${S.ambVol ?? 0.22}" data-vol="ambVol" aria-label="${T(L("Suasana", "Ambience"))}"></div>
+        <div class="row spread"><span>${T(L("Kecepatan suara", "Speech speed"))}</span>${seg("vr", S.voiceRate || 1, [[0.85, L("Pelan", "Slow")], [1, L("Normal", "Normal")], [1.15, L("Cepat", "Fast")]])}</div>
+        <div class="row spread"><span>${T(L("Bisukan semua", "Mute all"))}</span>${tg("muteAll")}</div>
         <p class="dim" style="margin:0">${T(X.voiceSrc)}: <b>${T(AU.hasVoiceFiles(S.lang) ? X.voiceEL : X.voiceTTS)}</b></p>
         <div class="row"><button class="btn sm" data-testv>${I("vol", 18)} ${T(L("Tes suara", "Test voice"))}</button><button class="btn sm soft" data-script>${T(X.scriptCopy)}</button></div>
       </div>
     </div>
     <p class="dim">${T(X.privacy)} ${T(L("Subtitle selalu tampil; audio bukan satu-satunya sumber informasi.", "Subtitles always show; audio is never the only source of information."))}</p>
-    <div class="row spread" style="margin-top:12px"><button class="btn sm danger" data-reset>${I("trash", 16)} ${T(X.resetP)}</button><button class="btn pri" data-x>${T(UI.close)}</button></div>`);
+    <div class="row spread" style="margin-top:12px"><button class="btn sm" data-backup>${T(L("Cadangkan / pulihkan", "Back up / restore"))}</button><button class="btn sm danger" data-reset>${I("trash", 16)} ${T(X.resetP)}</button><button class="btn pri" data-x>${T(UI.close)}</button></div>`);
 }
 
 // ---------- input ----------
@@ -1063,7 +1213,7 @@ addEventListener("pointerdown", (e) => {
 });
 addEventListener("pointermove", (e) => {
   if (!world) return;
-  if (drag) { world.drag(e.clientX - drag.x, e.clientY - drag.y); drag = { x: e.clientX, y: e.clientY }; }
+  if (drag) { const k = S.dragSens ?? 1; if (k) world.drag((e.clientX - drag.x) * k, (e.clientY - drag.y) * k); drag = { x: e.clientX, y: e.clientY }; }
   if (R.screen === "hud" || R.screen === "home") {
     const p = world.oxyScreen(), r = world.canvas.getBoundingClientRect();
     world.lookToward((e.clientX - r.left - p.x) / 320, -(e.clientY - r.top - p.y) / 260);
@@ -1073,12 +1223,15 @@ addEventListener("pointermove", (e) => {
 addEventListener("pointerup", () => { drag = null; if (world) world.look.dragging = false; });
 addEventListener("keydown", (e) => {
   AU.unlock(); R.lastAct = Date.now();
-  if ($("#modal").classList.contains("on")) { if (e.key === "Escape" && R.modalDismiss) R.modalDismiss(); return; }
+  if ($("#modal").classList.contains("on")) { if (e.key === "Escape" && R.modalDismiss) R.modalDismiss(); if (e.key === "Tab") trapFocus(e, $("#dlg")); return; }
   if (R.screen !== "hud") return;
   if (e.key === "Escape") { if ($("#panel")?.classList.contains("on") && !R.mission) closePanel(); else if (!R.mission) openPause(); return; }
   const tag = (e.target.tagName || "").toLowerCase();
   if ((e.key === "Enter" || e.key === " ") && R.dialog && !R.mission && !["input", "textarea", "select", "button"].includes(tag)) { e.preventDefault(); advanceDialog(); }
   if (e.key.toLowerCase() === "o" && !["input", "textarea"].includes(tag)) tapOxy();
+  if (e.key.toLowerCase() === "s" && !["input", "textarea"].includes(tag)) scanZone();
+  const arr = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] }[e.key];
+  if (arr && world && !["input", "textarea", "select"].includes(tag) && !R.mission) { e.preventDefault(); world.drag(arr[0] * (S.dragSens || 1), arr[1] * (S.dragSens || 1)); }
 });
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "atlas" && R.screen !== "atlas") openAtlas(0); else if (h === "lab" && R.screen !== "lab") openLab(); else if (h === "review" && R.screen !== "review") go("review"); else if (h === "progress" && R.screen !== "progress") go("progress"); });
 new MutationObserver(() => { const v = document.documentElement.getAttribute("data-theme"); if ((v === "dark" || v === "light") && v !== S.theme && !S.themeSet) { S.theme = v; applyPrefs(); rerender(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -1101,6 +1254,8 @@ new MutationObserver(() => { const v = document.documentElement.getAttribute("da
   const h = location.hash.slice(1);
   $("#loading").classList.remove("on");
   if (h === "atlas") openAtlas(0); else if (h === "lab") openLab(); else if (h === "review") go("review"); else if (h === "progress") go("progress"); else goHome();
+  if (bootNote) toast(T(bootNote));
+  if (!S.onboarded && !h && !/[?&]noob/.test(location.search)) { onboarding().then((goNow) => { if (goNow) (S.depth === "F" ? openJunior() : startAdventure(true)); else rerender(); }); }
   window.__app = { get world() { return world; }, S, R, go, enterZone, openMission, openLab, openAtlas, ZONES, tapOxy, AU };
   window.READY = true;
 })();

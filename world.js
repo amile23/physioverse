@@ -261,14 +261,14 @@ function textSprite(text, color = "#fff", scale = 1) {
 const EXPR = { neutral: "OXY-A01_idle", curious: "OXY-A03_curious", delighted: "OXY-A04_delighted", focused: "OXY-A05_focused", surprised: "OXY-A06_surprised", concerned: "OXY-A07_concerned", talk: "OXY-A08_lip_sync_demo", bound: "OXY-A14_binding_pose", plasma: "OXY-A13_plasma_pose", transfer: "OXY-A12_transfer_pose", recap: "OXY-A15_ending_recap", still: "OXY-A16_reduced_motion", airflow: "OXY-A09_airflow_pose", drift: "OXY-A10_drift_pose", observe: "OXY-A11_observe_hold" };
 const LOOPED = new Set(["neutral", "airflow", "drift", "plasma"]);
 function oxyBodyMaterial() {
-  // identity hue kept under red tissue light with a faint cyan fill + rim (character board: avoid washout)
-  const m = new THREE.MeshPhysicalMaterial({ color: "#1f9ad8", emissive: "#0b4a6e", emissiveIntensity: 0.75, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.3, specularIntensity: 0.55, sheen: 0, envMapIntensity: 0.35 });
-  return withRim(m, "#62d2ff", 2.2, 0.5);
+  // Oksi Pink identity (Master Revision Book PV-031); a soft-pink halo rim keeps it readable against pink/red tissue
+  const m = new THREE.MeshPhysicalMaterial({ color: "#FF7AA8", emissive: "#a3335f", emissiveIntensity: 0.6, roughness: 0.45, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.3, specularIntensity: 0.55, sheen: 0.4, sheenColor: new THREE.Color("#FFE3EE"), envMapIntensity: 0.4 });
+  return withRim(m, "#FFF0F6", 2.0, 0.75);
 }
 function fallbackOxy() {
   const g = new THREE.Group(), m = oxyBodyMaterial();
   for (const x of [-0.41, 0.41]) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.5, 48, 32), m); s.position.x = x; g.add(s); }
-  const eyeM = new THREE.MeshPhysicalMaterial({ color: "#172B4D", roughness: 0.2, clearcoat: 1 });
+  const eyeM = new THREE.MeshPhysicalMaterial({ color: "#4A1838", roughness: 0.2, clearcoat: 1 });
   for (const x of [-0.41, 0.41]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 16), eyeM); e.scale.set(0.85, 1.3, 0.5); e.position.set(x, 0.05, 0.47); g.add(e); }
   return g;
 }
@@ -316,7 +316,7 @@ export class World {
     const es = new THREE.Scene();
     es.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: "#1a0508", side: THREE.BackSide })));
     const box = (c, w, h, p, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.copy(p); m.lookAt(0, 0, 0); es.add(m); };
-    box("#fff3e8", 10, 6, V3(-8, 10, 6), 6); box("#ff6f86", 12, 4, V3(10, 2, -6), 2.5); box("#ffd2c2", 5, 5, V3(0, 4, 14), 2.0); box("#ff2a40", 20, 6, V3(0, -12, 0), 0.8); box("#9fdcff", 4, 8, V3(-12, 0, -8), 1.2);
+    box("#fff3e8", 10, 6, V3(-8, 10, 6), 6); box("#ff6f86", 12, 4, V3(10, 2, -6), 2.5); box("#ffd2c2", 5, 5, V3(0, 4, 14), 2.0); box("#ff2a40", 20, 6, V3(0, -12, 0), 0.8); box("#ffd9e8", 4, 8, V3(-12, 0, -8), 1.2);
     const pm = new THREE.PMREMGenerator(this.renderer);
     this.envMap = pm.fromScene(es, 0.03).texture; this.scene.environment = this.envMap; pm.dispose();
   }
@@ -328,9 +328,14 @@ export class World {
       if (!o.isMesh) return;
       const n = (o.material && o.material.name) || "";
       if (n === "blue") o.material = body;
-      else if (n === "navy") { const m = o.material; m.roughness = 0.18; m.metalness = 0; m.envMapIntensity = 1.4; }
+      else if (n === "navy") { const m = o.material; m.color.set("#4A1838"); m.roughness = 0.18; m.metalness = 0; m.envMapIntensity = 1.4; }
       else if (n === "white") { o.material = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }); }
     });
+    // thin plum outline (inverted hull) so pink Oksi stays readable against pink airway tissue (PV-031)
+    const outline = new THREE.MeshBasicMaterial({ color: "#4A1838", side: THREE.BackSide, toneMapped: false });
+    outline.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed += normalize(normal) * 0.022;"); };
+    const hulls = []; gltf.scene.traverse((o) => { if (o.isMesh && o.material === body) hulls.push(o); });
+    for (const o of hulls) { const h = o.clone(); h.material = outline; h.name = "OUTLINE"; h.renderOrder = -1; o.parent.add(h); }
     this.oxyModel = gltf.scene; this.oxyVis.add(gltf.scene);
     const N = (n) => gltf.scene.getObjectByName(n);
     let mouth = N("GEO_MOUTH"); if (mouth && !mouth.morphTargetInfluences) mouth.traverse((o) => { if (o.morphTargetInfluences) mouth = o; });
@@ -566,7 +571,7 @@ function tunnelZone(world, cfg) {
   const ahead = new THREE.PointLight(cfg.glow || "#ff6a5a", cfg.glowI ?? 40, 28, 1.6); group.add(ahead);
   const rimL = new THREE.PointLight(cfg.rimLight || "#ffb3c2", cfg.rimI ?? 6, 8, 1.8); group.add(rimL);
   group.add(new THREE.HemisphereLight(STYLE === 0 ? "#ffd0d8" : "#8a2a38", STYLE === 0 ? "#7a3040" : "#140205", STY().hemi));
-  const bok = bokeh(cfg.bokehN || Math.round(len * 4), V3(len * 0.9, 6, 6), curve.getPointAt(0.5), STYLE === 0 ? ["#86E3CE", "#FFDD94", "#CCABD8", "#FA897B", "#ffffff"] : cfg.bokehColors || ["#ffd6dc", "#ff8fa0", "#fff4ea"], STYLE === 0 ? [0.08, 0.34] : [0.04, 0.26], cfg.seed || 3);
+  const bok = bokeh(cfg.bokehN || Math.round(len * 4), V3(len * 0.9, 6, 6), curve.getPointAt(0.5), STYLE === 0 ? ["#FFE3EE", "#FFCD3C", "#5AB8F2", "#FF7AA8", "#ffffff"] : cfg.bokehColors || ["#ffd6dc", "#ff8fa0", "#fff4ea"], STYLE === 0 ? [0.08, 0.34] : [0.04, 0.26], cfg.seed || 3);
   // keep bokeh inside the lumen by sampling along the path instead
   { const pa = bok.geometry.attributes.position; const R = rng(9); for (let i = 0; i < pa.count; i++) { const t = R(); const a = R() * 6.28; const p = curve.getPointAt(t); const { N, B } = frame(t); const rr = radius(t, a, p) * Math.sqrt(R()) * 0.85; p.addScaledVector(N, Math.cos(a) * rr).addScaledVector(B, Math.sin(a) * rr); pa.setXYZ(i, p.x, p.y, p.z); } pa.needsUpdate = true; }
   group.add(bok);
@@ -610,21 +615,21 @@ const BUILDERS = {
     withRim(bubM, "#ffffff", 2.2, 0.5);
     const bubs = [];
     for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5 + R() * 1.3, 48, 32), bubM); m.position.set(-7 + R() * 16, -3 + R() * 6, -6 - R() * 6); m.userData.ph = R() * 6; group.add(m); bubs.push(m); }
-    const pal = ["#CCABD8", "#86E3CE", "#FFDD94", "#FA897B", "#6EC6CA", "#E79796"];
+    const pal = ["#FF7AA8", "#5AB8F2", "#FFCD3C", "#FFE3EE"];
     const pair = (r, d) => { const a = new THREE.SphereGeometry(r, 28, 18), b = new THREE.SphereGeometry(r, 28, 18); a.translate(-d, 0, 0); b.translate(d, 0, 0); return mergeGeometries([a, b]); };
     const mols = [];
     for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(pair(0.14, 0.11), withRim(new THREE.MeshPhysicalMaterial({ color: pal[i % pal.length], roughness: 0.35, clearcoat: 0.6 }), "#ffffff", 2.4, 0.3)); m.position.set(-6 + R() * 12, -2.6 + R() * 5.2, -1 - R() * 3); m.userData.ph = R() * 6; m.userData.sp = 0.2 + R() * 0.4; group.add(m); mols.push(m); }
     const rbc = new THREE.Mesh(rbcGeometry(0.55), tissueMat("rbc", { repeat: [1, 1], rim: "#ff6a7a", rimS: 0.6, sheen: 0.3 })); rbc.position.set(4.2, -1.6, -2.2); group.add(rbc);
-    group.add(bokeh(120, V3(24, 12, 10), V3(0, 0, -4), ["#ffffff", "#86E3CE", "#FFDD94", "#CCABD8"], [0.15, 0.7], 33));
+    group.add(bokeh(120, V3(24, 12, 10), V3(0, 0, -4), ["#ffffff", "#FFE3EE", "#FFCD3C", "#5AB8F2"], [0.15, 0.7], 33));
     const key = new THREE.DirectionalLight("#fff4ea", 2.6); key.position.set(-4, 6, 8); group.add(key);
-    const fill = new THREE.DirectionalLight("#cfe8ff", 1.2); fill.position.set(6, -2, 4); group.add(fill);
-    const hemi = new THREE.HemisphereLight("#ffffff", "#b9c7e6", 0.9); group.add(hemi);
+    const fill = new THREE.DirectionalLight("#ffe8f1", 1.2); fill.position.set(6, -2, 4); group.add(fill);
+    const hemi = new THREE.HemisphereLight("#ffffff", "#f0d6e2", 0.9); group.add(hemi);
     return {
-      group, bg: "#13233B", bgL: "#d7ecfb", tint: "#0a1424", linear: true, exposure: 0.95, bloom: 0.25, bloomT: 1.2, oxyScale: 1.45, lookLimit: [0.9, 0.4], hsRange: 0,
+      group, bg: "#2A0F22", bgL: "#FFE3EE", tint: "#2A0F22", linear: true, exposure: 0.95, bloom: 0.25, bloomT: 1.2, oxyScale: 1.45, lookLimit: [0.9, 0.4], hsRange: 0,
       oxyPos: (s, t) => { const a = world.camera.aspect; return V3(a > 1.6 ? 1.9 : a > 1.1 ? 1.4 : 0.9, a > 1.1 ? -0.25 : -0.9, 0).add(V3(0, Math.sin(t * 1.2) * 0.12, 0)); },
       camera: () => ({ pos: V3(0, 0.3, 7.2), look: V3(0, 0, 0), stiff: 2 }),
       hotspots: [],
-      onTheme(light) { skyU.uTop.value.set(light ? "#b9def7" : "#1b3557"); skyU.uMid.value.set(light ? "#e4dcfa" : "#2a2450"); skyU.uBot.value.set(light ? "#fde3ec" : "#3a1f35"); bubM.color.set(light ? "#ffd3df" : "#e79796"); bubM.opacity = light ? 0.55 : 0.35; hemi.intensity = light ? 0.9 : 0.5; },
+      onTheme(light) { skyU.uTop.value.set(light ? "#FFF5F9" : "#2A0F22"); skyU.uMid.value.set(light ? "#FFE3EE" : "#35132B"); skyU.uBot.value.set(light ? "#FFD0E1" : "#4A1838"); bubM.color.set(light ? "#ffd3df" : "#e79796"); bubM.opacity = light ? 0.55 : 0.35; hemi.intensity = light ? 0.9 : 0.5; },
       update(dt, time, w) {
         for (const b of bubs) b.position.y += Math.sin(time * 0.4 + b.userData.ph) * dt * 0.08;
         for (const m of mols) { m.rotation.y += dt * m.userData.sp; m.rotation.z += dt * m.userData.sp * 0.5; m.position.y += Math.sin(time * 0.7 + m.userData.ph) * dt * 0.12; }
@@ -662,7 +667,7 @@ const BUILDERS = {
     const tri = () => { const a = sph(0.17), b = sph(0.14), c = sph(0.14); b.translate(-0.27, 0, 0); c.translate(0.27, 0, 0); return mergeGeometries([a, b, c]); };
     const gm = (c) => withRim(new THREE.MeshPhysicalMaterial({ color: c, roughness: STYLE === 0 ? 0.45 : 0.3, clearcoat: STYLE === 0 ? 0.4 : 1, clearcoatRoughness: 0.15, sheen: 0.5, sheenColor: new THREE.Color("#ffffff") }), "#ffe9d6", 2.4, 0.3);
     const kid = STYLE === 0;
-    const kinds = [{ g: pair(0.15, 0.12), m: gm(kid ? "#CCABD8" : "#9b8fb8"), n: 120, lab: "N₂" }, { g: pair(0.14, 0.11), m: gm(kid ? "#86E3CE" : "#5fb3d8"), n: 42, lab: "O₂" }, { g: tri(), m: gm(kid ? "#FFDD94" : "#6f6f78"), n: 8, lab: "CO₂" }, { g: sph(0.13), m: gm(kid ? "#FA897B" : "#c9a1c6"), n: 5, lab: "Ar" }];
+    const kinds = [{ g: pair(0.15, 0.12), m: gm(kid ? "#E8D5E0" : "#9b8fb8"), n: 120, lab: "N₂" }, { g: pair(0.14, 0.11), m: gm(kid ? "#5AB8F2" : "#5AB8F2"), n: 42, lab: "O₂" }, { g: tri(), m: gm(kid ? "#FFCD3C" : "#6f6f78"), n: 8, lab: "CO₂" }, { g: sph(0.13), m: gm(kid ? "#FA897B" : "#c9a1c6"), n: 5, lab: "Ar" }];
     const mols = [];
     for (const k of kinds) {
       const im = new THREE.InstancedMesh(k.g, k.m, k.n); group.add(im); const arr = [];
@@ -679,12 +684,12 @@ const BUILDERS = {
       const m = new THREE.Mesh(new THREE.TubeGeometry(c, 140, 0.025, 6), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(kid ? "#9fe8ff" : "#bfe9ff").multiplyScalar(1.3), transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
       group.add(m); flows.push(m);
     }
-    const bok = bokeh(220, V3(46, 22, 18), V3(0, 0, -3), kid ? ["#86E3CE", "#FFDD94", "#CCABD8", "#ffffff"] : ["#ffd8b0", "#ffffff", "#ffb7a0"], [0.15, 1.1], 8); group.add(bok);
+    const bok = bokeh(220, V3(46, 22, 18), V3(0, 0, -3), kid ? ["#FFE3EE", "#FFCD3C", "#5AB8F2", "#ffffff"] : ["#ffd8b0", "#ffffff", "#ffb7a0"], [0.15, 1.1], 8); group.add(bok);
     const key = new THREE.DirectionalLight("#fff3ea", 2.6); key.position.set(-30, 30, 25); group.add(key);
     const fill = new THREE.PointLight("#ffd9e0", 22, 90, 1.2); fill.position.set(-4, 2, 34); group.add(fill);
-    const rimD = new THREE.DirectionalLight("#9fdcff", 1.4); rimD.position.set(30, 10, -30); group.add(rimD);
+    const rimD = new THREE.DirectionalLight("#ffe8f1", 1.4); rimD.position.set(30, 10, -30); group.add(rimD);
     const camL = new THREE.PointLight("#fff1e6", 8, 10, 1.5); group.add(camL);
-    const hemi = new THREE.HemisphereLight("#8fa0c8", "#3a3040", 0.6); group.add(hemi);
+    const hemi = new THREE.HemisphereLight("#c9a9bd", "#3a3040", 0.6); group.add(hemi);
     const dummy = new THREE.Object3D();
     let phase = 0, flowOn = 0;
     const z = {
@@ -701,9 +706,9 @@ const BUILDERS = {
       hotspots: [{ id: "H01", pos: V3(-5.5, -0.6, -0.4) }, { id: "H02", pos: V3(6, -0.4, -1.2) }, { id: "H03", pos: V3(10, -4.6, -0.6) }],
       labels: [],
       onTheme(light) {
-        skyU.uTop.value.set(light ? "#cfe6fb" : "#160b1e"); skyU.uBot.value.set(light ? "#fde9ef" : "#05020a"); skyU.uSun.value.set(light ? "#fff3d6" : "#ffb878");
+        skyU.uTop.value.set(light ? "#FFE3EE" : "#2A0F22"); skyU.uBot.value.set(light ? "#FFF5F9" : "#12050e"); skyU.uSun.value.set(light ? "#fff3d6" : "#ffb878");
         for (const m of shafts) m.material.opacity = light ? 0.32 : 0.2;
-        hemi.intensity = light ? 1.1 : 0.6; hemi.color.set(light ? "#e6f2ff" : "#8fa0c8");
+        hemi.intensity = light ? 1.1 : 0.6; hemi.color.set(light ? "#fff0f6" : "#c9a9bd");
       },
       reveal(kind, on) { if (kind === "flow") flowOn = on ? 1 : 0; },
       update(dt, time, w) {
@@ -902,12 +907,12 @@ const BUILDERS = {
     let flowT = 0; const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), UP = V3(0, 1, 0);
     group.add(rbc);
     // gas molecules: O2 blue, CO2 amber — random motion always; net drift only after reveal
-    const o2 = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#7cd4ff").multiplyScalar(1.4), toneMapped: false }), 70);
-    const co2 = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc65a").multiplyScalar(1.4), toneMapped: false }), 40);
+    const o2 = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#5AB8F2").multiplyScalar(1.4), toneMapped: false }), 70);
+    const co2 = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#FFCD3C").multiplyScalar(1.4), toneMapped: false }), 40);
     const contact = V3(0.4, -2.2, 2.55); // where the sac meets the capillary
     const gas = (n, inSac) => Array.from({ length: n }, () => ({ p: inSac ? V3((R() - 0.5) * 4, (R() - 0.5) * 4, (R() - 0.5) * 4) : cap.getPointAt(0.3 + R() * 0.4).add(V3((R() - 0.5) * 0.8, (R() - 0.5) * 0.8, (R() - 0.5) * 0.8)), v: V3() }));
     const O = gas(70, true), C = gas(40, false); group.add(o2, co2);
-    const arrO = arrowMesh("#7cd4ff", 1.8, 0.05), arrC = arrowMesh("#ffc65a", 1.8, 0.05);
+    const arrO = arrowMesh("#5AB8F2", 1.8, 0.05), arrC = arrowMesh("#FFCD3C", 1.8, 0.05);
     arrO.position.copy(contact).add(V3(-0.6, 1.5, -0.6)); arrO.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(0.25, -1, 0.35).normalize());
     arrC.position.copy(contact).add(V3(0.8, -1.2, 0.8)); arrC.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-0.25, 1, -0.35).normalize());
     arrO.visible = arrC.visible = false; group.add(arrO, arrC);
@@ -1014,7 +1019,7 @@ const BUILDERS = {
       boundPos: () => cellPos(hostS).add(V3(0, 0.62, 0.5)),
       onBind: () => { bound = true; },
       camera: (s) => { const o = bound ? cellPos(hostS) : oxyPath.getPointAt(clamp(s, 0, 1)); return { pos: V3(o.x * 0.7 - 1.0, 2.8, 7.6), look: V3(o.x * 0.8, 0.3, 0), stiff: 1.6 }; },
-      hotspots: [{ id: "H01", pos: V3(-4, -0.8, 0.8) }, { id: "H02", pos: V3(3.5, -1.2, 1) }, { id: "H03", pos: V3(0.8, 1.2, 1.2) }, { id: "H04", pos: V3(8, 0.4, 1) }],
+      hotspots: [{ id: "H01", pos: V3(-4, -0.8, 0.8) }, { id: "H02", pos: V3(3.5, -1.2, 1) }, { id: "H03", pos: V3(0.8, 1.2, 1.2) }, { id: "H04", pos: V3(8, 0.4, 1) }, { id: "H05", pos: V3(-7, 1.2, 0.6) }],
       reveal() {},
       update(dt, time, w) {
         const hb = heartbeat(time), sp = w.reduced ? 0 : dt * 0.009 * (0.5 + 1.2 * hb);

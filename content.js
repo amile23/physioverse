@@ -26,7 +26,7 @@ export const UI = {
   map: L("Peta", "Map"),
   depth: L("Jenjang", "Level"),
   lang: L("Bahasa", "Language"),
-  oxy: L("Oxy", "Oxy"),
+  oxy: L("Oksi", "Oxy"),
   narrator: L("Narator", "Narrator"),
   ery: L("Ery", "Ery"),
   observe: L("Amati", "Observe"),
@@ -58,7 +58,7 @@ export const SCENARIOS = [
 ];
 
 export const SYSTEMS = [
-  { id: "resp", name: L("Sistem Pernapasan", "Respiratory System"), who: L("Karakter: Oxy (O₂)", "Character: Oxy (O₂)"), ready: true },
+  { id: "resp", name: L("Sistem Pernapasan", "Respiratory System"), who: L("Karakter: Oksi (O₂)", "Character: Oxy (O₂)"), ready: true },
   { id: "circ", name: L("Sistem Peredaran Darah", "Circulatory System"), who: L("Karakter: Ery (eritrosit)", "Character: Ery (red blood cell)"), ready: false },
   { id: "dig", name: L("Sistem Pencernaan", "Digestive System"), who: L("Belum diterbitkan", "Not yet published"), ready: false },
 ];
@@ -66,7 +66,7 @@ export const SYSTEMS = [
 export const CINEMATIC = [
   { id: "OP-01", shot: "room", sp: "narrator", t: L("Bahkan ketika kita diam, tubuh terus bekerja.", "Even when we are still, the body keeps working.") },
   { id: "OP-02", shot: "air", sp: "narrator", t: L("Setiap tarikan napas membawa campuran gas.", "Each breath brings in a mixture of gases.") },
-  { id: "OP-03", shot: "oxy", sp: "oxy", t: L("Aku Oxy, satu molekul oksigen. Ke mana udara akan membawaku?", "I’m Oxy, an oxygen molecule. Where will the air carry me?") },
+  { id: "OP-03", shot: "oxy", sp: "oxy", t: L("Aku Oksi, satu molekul oksigen. Ke mana udara akan membawaku?", "I’m Oxy, an oxygen molecule. Where will the air carry me?") },
   { id: "OP-04", shot: "diaphragm", sp: "narrator", t: L("Perubahan tekanan menggerakkan udara menuju paru-paru.", "A pressure difference moves air towards the lungs.") },
   { id: "OP-05", shot: "title", sp: "oxy", t: L("Mari ikuti perjalanannya.", "Let’s follow the journey.") },
 ];
@@ -79,14 +79,14 @@ export const ZONES = [
     question: L("Ke mana udara akan membawaku?", "Where will the air carry me?"),
     concepts: ["resp.air_composition", "resp.ventilation"], sim: "SIM01",
     beats: [
-      { sp: "oxy", ex: "curious", t: L("Hai! Aku Oxy. Aku bagian kecil dari udara di sekitarmu.", "Hi! I’m Oxy. I’m a tiny part of the air around you.") },
+      { sp: "oxy", ex: "curious", t: L("Hai! Aku Oksi. Aku bagian kecil dari udara di sekitarmu.", "Hi! I’m Oxy. I’m a tiny part of the air around you.") },
       { sp: "narrator", ex: "neutral", hs: "H01", t: L("Udara merupakan campuran berbagai gas, bukan hanya oksigen.", "Air is a mixture of gases, not just oxygen.") },
       { sp: "oxy", ex: "curious", hs: "H03", t: L("Apa yang membuat udara bergerak masuk?", "What makes air move inwards?") },
       { sp: "narrator", ex: "focused", mission: true, t: L("Saat menarik napas, volume rongga dada bertambah dan tekanan di alveolus turun sementara terhadap udara luar. Amati arah alirannya.", "During inhalation, chest volume increases and alveolar pressure briefly falls below atmospheric pressure. Observe the flow.") },
       { sp: "oxy", ex: "delighted", t: L("Aku ikut aliran udara. Kita mulai dari hidung!", "I’m carried by the airflow. We’ll start at the nose!") },
     ],
     hotspots: [
-      { id: "H01", t: L("Komposisi udara", "Air composition"), b: L("Udara kering sebagian besar nitrogen (±78%), oksigen (±21%), argon dan sedikit CO₂. Oxy hanyalah satu molekul di antara banyak molekul lain.", "Dry air is mostly nitrogen (~78%), oxygen (~21%), argon and a little CO₂. Oxy is just one molecule among many.") },
+      { id: "H01", t: L("Komposisi udara", "Air composition"), b: L("Udara kering sebagian besar nitrogen (±78%), oksigen (±21%), argon dan sedikit CO₂. Oksi hanyalah satu molekul di antara banyak molekul lain.", "Dry air is mostly nitrogen (~78%), oxygen (~21%), argon and a little CO₂. Oxy is just one molecule among many.") },
       { id: "H02", t: L("Arah aliran", "Flow direction"), b: L("Udara bergerak dari tekanan total lebih tinggi ke lebih rendah. Saat inspirasi, tekanan alveolus sedikit di bawah tekanan atmosfer.", "Air moves from higher to lower total pressure. During inhalation, alveolar pressure is slightly below atmospheric pressure.") },
       { id: "H03", t: L("Diafragma", "Diaphragm"), b: L("Diafragma berkontraksi dan turun, rongga dada membesar, tekanan di dalam paru turun sementara. Paru tidak memompa udara sendiri.", "The diaphragm contracts and moves down, the chest cavity enlarges and lung pressure briefly falls. The lungs do not pump air by themselves."), diagram: "diaphragm" },
     ],
@@ -105,7 +105,7 @@ export const ZONES = [
     },
   },
   {
-    id: "Z01", code: "RESP-M01", name: L("Rongga hidung", "Nasal cavity"), act: "I", title: L("Siapkan Udara", "Prepare the Air"),
+    id: "Z01", code: "RESP-M01", name: L("Rongga hidung", "Nasal cavity"), act: "II", title: L("Siapkan Udara", "Prepare the Air"),
     question: L("Udara tidak langsung menuju paru-paru.", "Air does not go straight to the lungs."),
     concepts: ["resp.nasal_conditioning", "resp.nasal_structure"],
     beats: [
@@ -124,7 +124,7 @@ export const ZONES = [
     summary: { F: L("Hidung membantu menyaring, menghangatkan, dan melembapkan udara.", "The nose helps filter, warm and humidify air."), I: L("Konka meningkatkan kontak udara dengan mukosa.", "The conchae increase contact with the mucosa."), A: L("Penangkapan partikel dan pertukaran panas serta air merupakan proses yang berbeda.", "Particle capture differs from heat and water exchange.") },
     misconceptions: L("Hidung menyaring semua partikel; mukus menangkap O₂ sebagai debu; konka menghasilkan oksigen.", "The nose filters every particle; mucus traps O₂ like dust; the conchae produce oxygen."),
     hints: [L("Lihat partikel yang berbeda: debu besar vs gas.", "Look at the different particles: large dust vs gas."), L("Rambut ada di depan; konka di dinding samping; mukosa melapisi semuanya.", "Hairs are at the front; conchae on the side wall; mucosa lines everything."), L("Rambut menahan partikel besar, mukosa menghangatkan dan melembapkan, konka memperluas kontak.", "Hairs hold large particles, mucosa warms and humidifies, conchae widen contact.")],
-    explain: L("Struktur hidung mengondisikan udara: sebagian partikel tertahan, udara menjadi lebih hangat dan lembap. Oxy tetap terbawa aliran di lumen.", "Nasal structures condition the air: some particles are trapped, the air gets warmer and moister. Oxy stays in the airflow in the lumen."),
+    explain: L("Struktur hidung mengondisikan udara: sebagian partikel tertahan, udara menjadi lebih hangat dan lembap. Oksi tetap terbawa aliran di lumen.", "Nasal structures condition the air: some particles are trapped, the air gets warmer and moister. Oxy stays in the airflow in the lumen."),
     items: {
       F: [{ id: "M01-F-01", type: "match", prompt: L("Pasangkan struktur dengan fungsinya.", "Match each structure to its function."),
         left: [{ id: "hair", t: L("Rambut vestibula", "Vestibular hairs") }, { id: "muc", t: L("Mukosa", "Mucosa") }, { id: "con", t: L("Konka", "Conchae") }],
@@ -139,7 +139,7 @@ export const ZONES = [
     },
   },
   {
-    id: "Z02", code: "RESP-M02", name: L("Faring", "Pharynx"), act: "I", title: L("Dua Jalur", "Two Pathways"),
+    id: "Z02", code: "RESP-M02", name: L("Faring", "Pharynx"), act: "II", title: L("Dua Jalur", "Two Pathways"),
     question: L("Satu persimpangan, dua fungsi.", "One crossroads, two functions."),
     concepts: ["resp.pharyngeal_route", "resp.air_food_path"],
     beats: [
@@ -153,7 +153,7 @@ export const ZONES = [
       { id: "H01", t: L("Nasofaring", "Nasopharynx"), b: L("Bagian atas faring di belakang rongga hidung; jalur udara.", "Upper pharynx behind the nasal cavity; an air route.") },
       { id: "H02", t: L("Orofaring", "Oropharynx"), b: L("Di belakang rongga mulut; dilalui udara dan makanan pada waktu berbeda.", "Behind the mouth; carries air and food at different times.") },
       { id: "H03", t: L("Laringofaring", "Laryngopharynx"), b: L("Bagian bawah faring; bercabang ke laring (depan) dan esofagus (belakang).", "Lower pharynx; divides into the larynx (front) and oesophagus (back).") },
-      { id: "H04", t: L("Hubungan esofagus", "Link to oesophagus"), b: L("Esofagus membawa makanan ke lambung. Itu bukan rute normal udara, dan Oxy tidak masuk ke sana.", "The oesophagus carries food to the stomach. It is not the normal air route, and Oxy does not enter it."), diagram: "pharynx" },
+      { id: "H04", t: L("Hubungan esofagus", "Link to oesophagus"), b: L("Esofagus membawa makanan ke lambung. Itu bukan rute normal udara, dan Oksi tidak masuk ke sana.", "The oesophagus carries food to the stomach. It is not the normal air route, and Oxy does not enter it."), diagram: "pharynx" },
     ],
     summary: { F: L("Udara dan makanan tidak selalu mengikuti jalan yang sama.", "Air and food do not always follow the same route."), I: L("Nasofaring berada di jalur udara; bagian lain faring juga dilalui makanan.", "The nasopharynx carries air; other pharyngeal regions also carry food."), A: L("Diagram ini menyederhanakan koordinasi kompleks saat menelan.", "This diagram simplifies the complex coordination of swallowing.") },
     misconceptions: L("Faring dan laring sama; udara masuk esofagus sebagai rute normal; semua bagian faring dilalui makanan.", "Pharynx and larynx are the same; air normally enters the oesophagus; every part of the pharynx carries food."),
@@ -173,7 +173,7 @@ export const ZONES = [
     },
   },
   {
-    id: "Z03", code: "RESP-M03", name: L("Laring", "Larynx"), act: "I", title: L("Lindungi Jalan Napas", "Protect the Airway"),
+    id: "Z03", code: "RESP-M03", name: L("Laring", "Larynx"), act: "II", title: L("Lindungi Jalan Napas", "Protect the Airway"),
     question: L("Mengapa jalan napas harus terlindungi?", "Why must the airway be protected?"),
     concepts: ["resp.larynx_protection", "resp.phonation"],
     beats: [
@@ -240,7 +240,7 @@ export const ZONES = [
     },
   },
   {
-    id: "Z05", code: "RESP-M05", name: L("Bronkus", "Bronchi"), act: "II", title: L("Pohon Bercabang", "The Branching Tree"),
+    id: "Z05", code: "RESP-M05", name: L("Bronkus", "Bronchi"), act: "III", title: L("Pohon Bercabang", "The Branching Tree"),
     question: L("Jaringan bercabang, satu lintasan yang diikuti.", "A branching network, one route followed."),
     concepts: ["resp.bronchial_tree", "resp.air_distribution"], sim: "SIM02",
     beats: [
@@ -251,13 +251,13 @@ export const ZONES = [
       { sp: "oxy", ex: "delighted", hs: "H04", t: L("Jalur yang kita ikuti makin kecil.", "The route we’re following is getting smaller.") },
     ],
     hotspots: [
-      { id: "H01", t: L("Karina", "Carina"), b: L("Titik percabangan trakea. Udara terbagi ke kedua paru; Oxy mengikuti satu lintasan representatif dan tidak menggandakan diri.", "The tracheal split. Air is shared between both lungs; Oxy follows one representative route and does not duplicate."), diagram: "tree" },
+      { id: "H01", t: L("Karina", "Carina"), b: L("Titik percabangan trakea. Udara terbagi ke kedua paru; Oksi mengikuti satu lintasan representatif dan tidak menggandakan diri.", "The tracheal split. Air is shared between both lungs; Oxy follows one representative route and does not duplicate."), diagram: "tree" },
       { id: "H02", t: L("Bronkus utama", "Main bronchi"), b: L("Bronkus utama kanan lebih pendek, lebar, dan curam daripada kiri.", "The right main bronchus is shorter, wider and steeper than the left.") },
       { id: "H03", t: L("Bronkus lobar", "Lobar bronchi"), b: L("Kanan 3 (sesuai 3 lobus), kiri 2.", "Right 3 (for 3 lobes), left 2.") },
       { id: "H04", t: L("Bronkus segmental", "Segmental bronchi"), b: L("Melayani segmen bronkopulmonal. Diameter cabang tidak semuanya sama.", "Supply bronchopulmonary segments. Branches are not all the same diameter.") },
     ],
     summary: { F: L("Cabang bronkus membawa udara ke kedua paru.", "Bronchial branches carry air into both lungs."), I: L("Cabang utama, lobar, dan segmental membentuk jaringan distribusi.", "Main, lobar and segmental branches form a distribution network."), A: L("Distribusi aliran bergantung pada sifat jaringan cabang, bukan sekadar ukurannya.", "Flow distribution depends on network properties, not size alone.") },
-    misconceptions: L("Oxy menggandakan diri ketika bercabang; hanya satu paru menerima udara; semua bronkus berdiameter sama.", "Oxy duplicates at a branch; only one lung gets air; all bronchi have the same diameter."),
+    misconceptions: L("Oksi menggandakan diri ketika bercabang; hanya satu paru menerima udara; semua bronkus berdiameter sama.", "Oxy duplicates at a branch; only one lung gets air; all bronchi have the same diameter."),
     hints: [L("Mulai dari cabang induk, lalu anaknya.", "Start at the parent branch, then its children."), L("Trakea → utama → lobar → segmental.", "Trachea → main → lobar → segmental."), L("Untuk paralel identik: 1/R_total = 1/R₁ + 1/R₂.", "For identical parallel branches: 1/R_total = 1/R₁ + 1/R₂.")],
     explain: L("Pohon bronkial membagi udara ke banyak wilayah paru. Cabang paralel bersama-sama menurunkan resistansi total; ukuran satu cabang tidak menentukan seluruh pohon.", "The bronchial tree shares air across many lung regions. Parallel branches together lower total resistance; one branch’s size does not determine the whole tree."),
     items: {
@@ -270,7 +270,7 @@ export const ZONES = [
     },
   },
   {
-    id: "Z06", code: "RESP-M06", name: L("Bronkiolus", "Bronchioles"), act: "II", title: L("Lorong Sempit", "The Narrow Passage"),
+    id: "Z06", code: "RESP-M06", name: L("Bronkiolus", "Bronchioles"), act: "III", title: L("Lorong Sempit", "The Narrow Passage"),
     question: L("Semakin dekat dengan wilayah pertukaran gas.", "Closer to the gas-exchange region."),
     concepts: ["resp.airway_resistance", "resp.conducting_respiratory_boundary"], sim: "SIM02",
     beats: [
@@ -302,7 +302,7 @@ export const ZONES = [
     },
   },
   {
-    id: "Z07", code: "RESP-M07", name: L("Alveolus", "Alveolus"), act: "III", title: L("Melintasi Membran", "Across the Membrane"),
+    id: "Z07", code: "RESP-M07", name: L("Alveolus", "Alveolus"), act: "IV", title: L("Melintasi Membran", "Across the Membrane"),
     question: L("Udara mencapai alveolus, tetapi bagaimana oksigen masuk darah?", "Air reaches the alveolus, but how does oxygen enter the blood?"),
     concepts: ["resp.gas_diffusion", "resp.partial_pressure", "resp.diffusion_factors"], sim: "SIM03",
     beats: [
@@ -339,7 +339,7 @@ export const ZONES = [
     },
   },
   {
-    id: "Z08", code: "RESP-M08", name: L("Kapiler pulmonal", "Pulmonary capillary"), act: "III", title: L("Masuk ke Darah", "Into the Blood"),
+    id: "Z08", code: "RESP-M08", name: L("Kapiler pulmonal", "Pulmonary capillary"), act: "V", title: L("Masuk ke Darah", "Into the Blood"),
     question: L("Perjalanan udara berakhir, perjalanan oksigen berlanjut.", "The air’s journey ends, the oxygen’s journey goes on."),
     concepts: ["resp.oxygen_transport", "resp.ventilation_diffusion_perfusion"], sim: "SIM04",
     beats: [
@@ -355,6 +355,7 @@ export const ZONES = [
       { id: "H02", t: L("Eritrosit", "Red blood cell"), b: L("Sel bikonkaf tanpa inti, berisi jutaan molekul hemoglobin. Darah tetap merah, tidak biru; ronanya sedikit berbeda.", "A biconcave cell without a nucleus, packed with haemoglobin. Blood is always red, never blue; only the shade differs.") },
       { id: "H03", t: L("Hemoglobin", "Haemoglobin"), b: L("Tiap hemoglobin punya empat situs pengikatan. Ikatan O₂ reversibel; O₂ tetap O₂.", "Each haemoglobin has four binding sites. O₂ binding is reversible; O₂ stays O₂."), diagram: "hb" },
       { id: "H04", t: L("Arah perfusi", "Perfusion direction"), b: L("Darah mengalir membawa O₂ menjauh dari alveolus, menjaga gradien tetap ada.", "Flowing blood carries O₂ away from the alveolus, keeping the gradient in place.") },
+      { id: "H05", t: L("CO₂ di darah", "CO₂ in the blood"), b: L("Darah membawa CO₂ dari sel tubuh ke paru-paru. Sebagian besar CO₂ diangkut sebagai bikarbonat di plasma; sebagian kecil terikat pada hemoglobin atau larut. Di paru-paru CO₂ berdifusi ke alveolus.", "Blood carries CO₂ from body cells to the lungs. Most CO₂ travels as bicarbonate in the plasma; smaller amounts are bound to haemoglobin or dissolved. In the lungs CO₂ diffuses into the alveolus.") },
     ],
     summary: { F: L("Sel darah merah membantu membawa oksigen.", "Red blood cells help carry oxygen."), I: L("Sebagian O₂ larut dalam plasma; sebagian besar terikat hemoglobin.", "Some O₂ is dissolved in plasma; most is bound to haemoglobin."), A: L("Tekanan parsial, saturasi dan kandungan oksigen bukan besaran yang sama.", "Partial pressure, saturation and oxygen content are distinct quantities.") },
     misconceptions: L("Darah miskin O₂ tidak memiliki O₂; O₂ berubah menjadi eritrosit; seluruh O₂ selalu terikat Hb; saturasi = kandungan total.", "Oxygen-poor blood has no O₂; O₂ turns into a red cell; all O₂ is always bound to Hb; saturation = total content."),
@@ -400,7 +401,7 @@ export const SIMS = {
 
 // Oxy's tap reactions — short, kid-friendly facts per zone (ID/EN). Audio id: fact_<zone>_<n>
 export const FACTS = {
-  HOME: [L("Halo! Aku Oxy, satu molekul oksigen. Ketuk aku kapan saja!", "Hi! I’m Oxy, one oxygen molecule. Tap me any time!"), L("Siap bernapas bersamaku?", "Ready to breathe with me?"), L("Aku punya dua atom oksigen. Itulah kenapa bentukku dua bulatan!", "I have two oxygen atoms. That’s why I look like two balls!")],
+  HOME: [L("Halo! Aku Oksi, satu molekul oksigen. Ketuk aku kapan saja!", "Hi! I’m Oxy, one oxygen molecule. Tap me any time!"), L("Siap bernapas bersamaku?", "Ready to breathe with me?"), L("Aku punya dua atom oksigen. Itulah kenapa bentukku dua bulatan!", "I have two oxygen atoms. That’s why I look like two balls!")],
   Z00: [L("Udara yang kamu hirup sebagian besar nitrogen, lho!", "Most of the air you breathe is nitrogen!"), L("Saat kamu menarik napas, diafragmamu bergerak turun.", "When you breathe in, your diaphragm moves down.")],
   Z01: [L("Bulu hidung membantu menahan debu yang besar.", "Nose hairs help catch big bits of dust."), L("Hidung membuat udara lebih hangat dan lembap.", "Your nose makes the air warmer and moister.")],
   Z02: [L("Udara dan makanan sama-sama lewat faring, tapi tidak bersamaan.", "Air and food both pass the pharynx, but not at the same time."), L("Aku ikut jalur udara, bukan jalur makanan!", "I follow the airway, not the food pipe!")],
@@ -423,5 +424,8 @@ export const REACT = {
 export const VOICES = {
   oxy: L("Suara anak/remaja ceria, ingin tahu, artikulasi jelas, tidak terlalu bayi", "Bright, curious young voice, clear articulation, not babyish"),
   narrator: L("Narator tenang, hangat, informatif", "Calm, warm, informative narrator"),
-  ery: L("Ramah, sedikit lebih rendah dari Oxy", "Friendly, a little lower than Oxy"),
+  ery: L("Ramah, sedikit lebih rendah dari Oksi", "Friendly, a little lower than Oxy"),
 };
+
+// Five acts (Master Revision Book PV-049)
+export const ACTS = { I: L("Dunia yang Tak Terlihat", "A World Unseen"), II: L("Masuk ke Saluran Napas", "Into the Airways"), III: L("Dunia yang Bercabang", "The Branching World"), IV: L("Melintasi Membran", "Across the Membrane"), V: L("Perjalanan Berlanjut", "A Journey Continues") };
