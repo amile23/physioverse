@@ -261,9 +261,9 @@ function goHome() {
 
 // ---------- little illustrations (inline SVG, palette colours) ----------
 const ART = {
-  kodi: () => `<svg viewBox="0 0 92 56" aria-hidden="true"><defs><radialGradient id="gk" cx=".35" cy=".3"><stop offset="0" stop-color="#f1ecf4"/><stop offset="1" stop-color="#8f81a0"/></radialGradient></defs><circle cx="20" cy="28" r="12" fill="#ece7f1" stroke="#7d6f8d" stroke-width="2"/><circle cx="72" cy="28" r="12" fill="#ece7f1" stroke="#7d6f8d" stroke-width="2"/><circle cx="46" cy="28" r="18" fill="url(#gk)" stroke="#5d4f6d" stroke-width="2"/><circle cx="40" cy="25" r="2.6" fill="#1C2433"/><circle cx="52" cy="25" r="2.6" fill="#1C2433"/><path d="M41 33q5 4 10 0" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
-  oxy: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="go" cx=".35" cy=".3"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".5" stop-color="#1f9ad8"/><stop offset="1" stop-color="#0b6aa0"/></radialGradient></defs><circle cx="28" cy="29" r="20" fill="url(#go)"/><circle cx="52" cy="29" r="20" fill="url(#go)"/><ellipse cx="34" cy="27" rx="2.6" ry="3.6" fill="#1C2433"/><ellipse cx="47" cy="27" rx="2.6" ry="3.6" fill="#1C2433"/><path d="M37 35q3.5 3 7 0" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="34" r="3" fill="#9fdcff" opacity=".55"/><circle cx="51" cy="34" r="3" fill="#9fdcff" opacity=".55"/></svg>`,
-  ery: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><defs><radialGradient id="ge" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb3b8"/><stop offset=".55" stop-color="#e8414f"/><stop offset="1" stop-color="#9b1024"/></radialGradient></defs><ellipse cx="40" cy="29" rx="28" ry="22" fill="url(#ge)"/><ellipse cx="40" cy="30" rx="15" ry="10" fill="#c4202f" opacity=".55"/><ellipse cx="34" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><ellipse cx="46" cy="27" rx="2.6" ry="3.4" fill="#2a0610"/><path d="M36 34q4 3 8 0" stroke="#2a0610" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M22 16q6-6 14-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>`,
+  kodi: () => `<img class="charimg" src="assets/kodi.webp" alt="" draggable="false">`, // player's 2D art (15 Dec 2026)
+  oxy: () => `<img class="charimg" src="assets/oksi.webp" alt="" draggable="false">`, // player's 2D art (15 Dec 2026)
+  ery: () => `<img class="charimg" src="assets/ery.webp" alt="" draggable="false">`, // player's 2D art (15 Dec 2026)
   nar: () => `<svg viewBox="0 0 80 56" aria-hidden="true"><path d="M40 4l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#CCABD8" stroke="#5C4D7D" stroke-width="2" stroke-linejoin="round"/><ellipse cx="35" cy="27" rx="2.3" ry="3.2" fill="#1C2433"/><ellipse cx="45" cy="27" rx="2.3" ry="3.2" fill="#1C2433"/><path d="M37 33q3 2.5 6 0" stroke="#1C2433" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
   heart: () => `<svg class="pdeco" viewBox="0 0 90 70" aria-hidden="true"><path d="M45 62S12 42 12 22a15 15 0 0 1 33-8 15 15 0 0 1 33 8c0 20-33 40-33 40z" fill="#E25B45" opacity=".9"/><path d="M24 22a8 8 0 0 1 9-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 40h14l5-9 6 18 5-11h32" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="12" r="3" fill="#FAC172"/><circle cx="8" cy="10" r="2" fill="#0F8ABE"/></svg>`,
   gift: () => `<svg class="gdeco" viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="92" rx="40" ry="6" fill="#000" opacity=".08"/><rect x="22" y="44" width="76" height="46" rx="8" fill="#8474A1"/><rect x="16" y="32" width="88" height="18" rx="7" fill="#CCABD8"/><rect x="53" y="32" width="14" height="58" fill="#FAC172"/><path d="M60 32c-8-16-26-14-22-4 3 6 22 4 22 4zm0 0c8-16 26-14 22-4-3 6-22 4-22 4z" fill="#FF8357"/><g fill="#fff" opacity=".9"><path d="M38 64a7 7 0 0 0-7 7v4h10v-11z" opacity=".35"/></g><g class="tw"><path d="M100 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FAC172"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#0F8ABE"/><circle cx="108" cy="48" r="3" fill="#0F8ABE"/><circle cx="8" cy="52" r="2.5" fill="#08979D"/></g></svg>`,
@@ -539,7 +539,9 @@ function showDialog(sp0, t0, tok, baseId) {
     paintDialog();
     const text = T(t);
     if (sp === "oxy") world?.setTalking(true);
-    AU.speak(audioId, text, sp, { onStart: () => sp === "oxy" && world?.setTalking(true), onEnd: () => world?.setTalking(false) });
+    if (world) world.eryTalking = sp === "ery"; // Ery's own mouth moves on her lines (Z08)
+    if (sp === "ery" && !S.voice && world) setTimeout(() => { if (world) world.eryTalking = false; }, Math.min(4000, 400 + text.length * 35));
+    AU.speak(audioId, text, sp, { onStart: () => sp === "oxy" && world?.setTalking(true), onEnd: () => { world?.setTalking(false); if (world) world.eryTalking = false; } });
     if (!S.voice && sp === "oxy") setTimeout(() => world?.setTalking(false), Math.min(4000, 400 + text.length * 35));
   });
 }
@@ -1353,7 +1355,7 @@ function ensureWorld(blocking = false) {
     const mod = await import("./world.js");
     const w = new mod.World($("#scene"));
     w.setQuality(S.quality); w.reduced = !!S.reduced; w.setTheme(S.theme); w.setStyle(depthLevel());
-    await w.init("assets/oxy.gltf.json");
+    await w.init("assets/oksi.gltf.json");
     world = w; window.__world = w;
     if (R.screen === "home" && want3D()) { mountCanvas($("#heroStage")); world.setActive(true); } else if (R.screen === "home") world.setActive(false);
     return w;

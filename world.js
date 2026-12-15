@@ -257,6 +257,48 @@ function textSprite(text, color = "#fff", scale = 1) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); s.scale.set(1.2 * scale, 0.6 * scale, 1); return s;
 }
 
+// ---------- character rig: Oksi, Ery, Kodi (player's models, 15 Dec 2026) ----------
+// Each GLB carries 20 face shapes (01_Tenang … 20_Bicara_U) on the face mesh and 20 body clips (01_Melayang … 20_Merayakan_Misi).
+// Face shapes blend smoothly; blink and talking visemes are layered on top; clips only move the character's own node (cosmetic).
+const FACE = ["01_Tenang", "02_Senang", "03_Tertawa", "04_Antusias", "05_Penasaran", "06_Berpikir", "07_Fokus", "08_Percaya_Diri", "09_Kaget", "10_Kagum", "11_Bingung", "12_Khawatir", "13_Sedih", "14_Lega", "15_Mengantuk", "16_Kedip", "17_Mengedip_Sebelah", "18_Bicara_A", "19_Bicara_I", "20_Bicara_U"];
+const CHAR_W = 1.82; // every character is normalised to the old Oksi width so zone scales stay valid
+class CharRig {
+  constructor(gltf, { width = CHAR_W } = {}) {
+    const inner = gltf.scene; const box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const k = width / Math.max(size.x, 1e-3); inner.scale.multiplyScalar(k); inner.position.sub(c.multiplyScalar(k));
+    this.group = new THREE.Group(); this.group.add(inner); this.root = inner;
+    this.faces = []; inner.traverse((o) => { if (o.isMesh && o.morphTargetInfluences && o.morphTargetInfluences.length >= 20) this.faces.push(o); });
+    this.idx = {}; const dict = this.faces[0]?.morphTargetDictionary || {}; FACE.forEach((n, i) => (this.idx[n] = dict[n] ?? i));
+    this.w = new Float32Array(20); this.target = new Float32Array(20); this.target[this.idx["01_Tenang"]] = 1;
+    this.mixer = new THREE.AnimationMixer(inner); this.clips = {}; for (const cl of gltf.animations) this.clips[cl.name] = cl;
+    this.blinkIn = 1.5 + Math.random() * 2; this.time = Math.random() * 10; this.talking = false; this.reduced = false;
+    this.meshes = []; inner.traverse((o) => { if (o.isMesh) this.meshes.push(o); });
+  }
+  clone() { const g = { scene: this.root.clone(true), animations: Object.values(this.clips) }; g.scene.scale.set(1, 1, 1); g.scene.position.set(0, 0, 0); return new CharRig(g, { width: CHAR_W }); }
+  face(name, amount = 1) { this.target.fill(0); const i = this.idx[name]; if (i != null) this.target[i] = amount; }
+  play(name, loop = false) {
+    const cl = this.clips[name]; if (!cl) return;
+    const act = this.mixer.clipAction(cl); if (this.cur === act) return;
+    act.reset(); act.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); act.clampWhenFinished = true;
+    if (this.reduced) { act.time = loop ? 0 : cl.duration; act.paused = loop; }
+    act.play(); if (this.cur) this.cur.crossFadeTo(act, 0.3, false); this.cur = act;
+  }
+  update(dt) {
+    this.time += dt; this.mixer.update(this.reduced ? 0 : dt);
+    for (let i = 0; i < 20; i++) this.w[i] += (this.target[i] - this.w[i]) * Math.min(1, dt * 8);
+    const out = Array.from(this.w);
+    // blink (not in reduced motion)
+    this.blinkIn -= dt; if (this.blinkIn < 0 && !this.reduced) { const p = -this.blinkIn / 0.18; out[this.idx["16_Kedip"]] = Math.max(out[this.idx["16_Kedip"]], Math.sin(Math.min(1, p) * Math.PI)); if (p >= 1) this.blinkIn = 2.2 + Math.random() * 3.5; }
+    // talking: cycle A / I / U visemes while a line is shown
+    this.talkAmp = (this.talkAmp || 0) + ((this.talking && !this.reduced ? 1 : 0) - (this.talkAmp || 0)) * Math.min(1, dt * 10);
+    if (this.talkAmp > 0.01) { const t = this.time * 9; const v = ["18_Bicara_A", "19_Bicara_I", "20_Bicara_U", "18_Bicara_A"][Math.floor(t) % 4]; out[this.idx[v]] = Math.max(out[this.idx[v]], (0.55 + 0.45 * Math.sin(t * 2.1)) * this.talkAmp); }
+    for (const m of this.faces) for (let i = 0; i < 20; i++) m.morphTargetInfluences[i] = out[i];
+  }
+}
+// map story expressions → body clip + face shape (Naskah cue names stay the same)
+const EXPR2 = { neutral: ["01_Melayang", "01_Tenang", true], curious: ["05_Bertanya", "05_Penasaran"], delighted: ["07_Bersorak", "02_Senang"], focused: ["09_Mengamati", "07_Fokus"], surprised: ["06_Terkejut", "09_Kaget"], concerned: ["14_Cemas", "12_Khawatir"], talk: ["03_Bicara_Santai", "01_Tenang"], bound: ["16_Menghela_Lega", "14_Lega"], plasma: ["01_Melayang", "01_Tenang", true], transfer: ["19_Melihat_Ke_Atas", "10_Kagum"], recap: ["20_Merayakan_Misi", "03_Tertawa"], still: [null, "01_Tenang"], airflow: ["01_Melayang", "05_Penasaran", true], drift: ["01_Melayang", "01_Tenang", true], observe: ["09_Mengamati", "07_Fokus"], thinking: ["10_Berpikir", "06_Berpikir"] };
+async function loadGLB(url) { const buf = await (await fetch(url)).arrayBuffer(); return new GLTFLoader().parseAsync(buf, ""); }
+
 // ---------- Oxy ----------
 const EXPR = { neutral: "OXY-A01_idle", curious: "OXY-A03_curious", delighted: "OXY-A04_delighted", focused: "OXY-A05_focused", surprised: "OXY-A06_surprised", concerned: "OXY-A07_concerned", talk: "OXY-A08_lip_sync_demo", bound: "OXY-A14_binding_pose", plasma: "OXY-A13_plasma_pose", transfer: "OXY-A12_transfer_pose", recap: "OXY-A15_ending_recap", still: "OXY-A16_reduced_motion", airflow: "OXY-A09_airflow_pose", drift: "OXY-A10_drift_pose", observe: "OXY-A11_observe_hold" };
 const LOOPED = new Set(["neutral", "airflow", "drift", "plasma"]);
@@ -307,7 +349,10 @@ export class World {
     });
     this.composer.addPass(this.grade);
     this.oxyRoot = new THREE.Group(); this.oxyVis = new THREE.Group(); this.oxyRoot.add(this.oxyVis);
-    try { await this.loadOxy(oxyUrl); } catch (e) { console.warn("Oxy GLB fallback", e); this.oxyVis.add(fallbackOxy()); this.oxyFallback = true; }
+    this.chars = {};
+    const [ok, er, ko] = await Promise.allSettled([this.loadOxy(oxyUrl), loadGLB("assets/ery.gltf.json"), loadGLB("assets/kodi.gltf.json")]);
+    if (ok.status !== "fulfilled") { console.warn("Oxy GLB fallback", ok.reason); this.oxyVis.add(fallbackOxy()); this.oxyFallback = true; }
+    if (er.status === "fulfilled") this.chars.ery = new CharRig(er.value); if (ko.status === "fulfilled") this.chars.kodi = new CharRig(ko.value);
     this.resize(); addEventListener("resize", () => this.resize());
     this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
@@ -321,32 +366,24 @@ export class World {
     this.envMap = pm.fromScene(es, 0.03).texture; this.scene.environment = this.envMap; pm.dispose();
   }
   async loadOxy(url) {
-    const text = await (await fetch(url)).text();
-    const gltf = await new GLTFLoader().parseAsync(text, "");
-    const body = oxyBodyMaterial();
-    gltf.scene.traverse((o) => {
-      if (!o.isMesh) return;
-      const n = (o.material && o.material.name) || "";
-      if (n === "blue") o.material = body;
-      else if (n === "navy") { const m = o.material; m.roughness = 0.18; m.metalness = 0; m.envMapIntensity = 1.4; }
-      else if (n === "white") { o.material = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }); }
-    });
-    // thin navy outline (inverted hull) so Oksi stays readable against red airway tissue (PV-031)
+    const gltf = await loadGLB(url);
+    // keep the artist's materials and satin texture; add a soft cool rim so the blue reads under warm tissue light
+    const bodyMats = new Set();
+    gltf.scene.traverse((o) => { if (!o.isMesh) return; const n = o.material?.name || ""; if (n === "Oxygen blue") { if (!bodyMats.has(o.material)) { withRim(o.material, "#bfe8ff", 2.6, 0.28); o.material.envMapIntensity = 1.0; bodyMats.add(o.material); } } });
+    const rig = new CharRig(gltf);
+    // thin navy outline (inverted hull) on the two oxygen lobes only (PV-031; agreed: navy in 3D)
     const outline = new THREE.MeshBasicMaterial({ color: "#0B3A5C", side: THREE.BackSide, toneMapped: false });
-    outline.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed += normalize(normal) * 0.022;"); };
-    const hulls = []; gltf.scene.traverse((o) => { if (o.isMesh && o.material === body) hulls.push(o); });
-    for (const o of hulls) { const h = o.clone(); h.material = outline; h.name = "OUTLINE"; h.renderOrder = -1; o.parent.add(h); }
-    this.oxyModel = gltf.scene; this.oxyVis.add(gltf.scene);
-    const N = (n) => gltf.scene.getObjectByName(n);
-    let mouth = N("GEO_MOUTH"); if (mouth && !mouth.morphTargetInfluences) mouth.traverse((o) => { if (o.morphTargetInfluences) mouth = o; });
-    this.face = { eyes: [N("CTRL_EYE_L"), N("CTRL_EYE_R")].filter(Boolean), gaze: [N("CTRL_GAZE_L"), N("CTRL_GAZE_R")].filter(Boolean), mouth: mouth?.morphTargetInfluences ? mouth : null };
-    this.oxyMeshes = []; gltf.scene.traverse((o) => { if (o.isMesh) this.oxyMeshes.push(o); });
-    this.mixer = new THREE.AnimationMixer(gltf.scene);
-    this.clips = {}; for (const c of gltf.animations) this.clips[c.name] = c;
+    outline.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed += normalize(normal) * 0.03;"); };
+    const hulls = []; rig.root.traverse((o) => { if (o.isMesh && bodyMats.has(o.material)) hulls.push(o); });
+    for (const o of hulls) { const h = new THREE.Mesh(o.geometry, outline); h.name = "OUTLINE"; h.renderOrder = -1; o.add(h); }
+    rig.group.rotation.y = -0.22; // the face sits on the lobe seam: turn a little more toward the camera than the old model
+    this.oxyRig = rig; this.oxyModel = rig.group; this.oxyVis.add(rig.group);
+    this.face = null; this.oxyMeshes = rig.meshes.slice(); this.mixer = rig.mixer; this.clips = rig.clips;
     this.setExpression("neutral");
   }
   setExpression(name, force = false) {
     this.expr = name;
+    if (this.oxyRig) { const [clip, face, loop] = EXPR2[name] || EXPR2.neutral; this.oxyRig.reduced = this.reduced; this.oxyRig.face(face); if (clip) { if (force && this.oxyRig.cur?.getClip().name === clip) this.oxyRig.cur.reset().play(); else this.oxyRig.play(clip, !!loop); } else if (this.oxyRig.cur) { this.oxyRig.cur.fadeOut(0.3); this.oxyRig.cur = null; } return; }
     if (!this.mixer) return;
     const clip = this.clips[EXPR[name] || EXPR.neutral]; if (!clip) return;
     const act = this.mixer.clipAction(clip);
@@ -364,7 +401,7 @@ export class World {
     const main = codes.filter((c) => c !== "A08" && c !== "A11");
     const c = main[main.length - 1] || (codes.includes("A11") ? "A11" : "A01");
     if (c === "A12" || c === "A14" || this.expr === "bound") return;
-    const name = Object.keys(EXPR).find((k) => EXPR[k].startsWith("OXY-" + c));
+    const name = { A01: "neutral", A02: "curious", A03: "curious", A04: "delighted", A05: "focused", A06: "surprised", A07: "concerned", A09: "airflow", A10: "drift", A11: "observe", A13: "plasma", A15: "recap", A16: "still" }[c] || Object.keys(EXPR).find((k) => EXPR[k].startsWith("OXY-" + c));
     if (name && name !== this.expr) this.setExpression(name, true);
   }
   setStyle(level) { this.style = Math.max(0, Math.min(2, level | 0)); }
@@ -534,7 +571,8 @@ export class World {
       if (tr.t >= 1) { this.travel = null; this.s = tr.to; tr.res(); }
     }
     this.faceBefore();
-    if (this.mixer) this.mixer.update(this.reduced ? 0 : dt);
+    if (this.oxyRig) { this.oxyRig.reduced = this.reduced; this.oxyRig.talking = this.talking; this.oxyRig.update(dt); }
+    else if (this.mixer) this.mixer.update(this.reduced ? 0 : dt);
     this.faceAfter(dt);
     this.zone.update?.(dt, this.time, this);
     if (this.events.length) {
@@ -907,17 +945,17 @@ const BUILDERS = {
     for (let i = 0; i < NR; i++) cells.push({ t: i / NR, ph: R() * 6, tilt: 0.25 + R() * 0.3 });
     let flowT = 0; const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), UP = V3(0, 1, 0);
     group.add(rbc);
-    // gas molecules: O2 blue, CO2 amber — random motion always; net drift only after reveal
+    // gas molecules: O2 blue, CO2 grey-violet (teaching colours) — random motion always; net drift only after reveal
     const o2 = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#7cd4ff").multiplyScalar(1.4), toneMapped: false }), 70);
-    const co2 = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffc65a").multiplyScalar(1.4), toneMapped: false }), 40);
+    const co2 = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#c9b6ea").multiplyScalar(1.2), toneMapped: false }), 40);
     const contact = V3(0.4, -2.2, 2.55); // where the sac meets the capillary
     const gas = (n, inSac) => Array.from({ length: n }, () => ({ p: inSac ? V3((R() - 0.5) * 4, (R() - 0.5) * 4, (R() - 0.5) * 4) : cap.getPointAt(0.3 + R() * 0.4).add(V3((R() - 0.5) * 0.8, (R() - 0.5) * 0.8, (R() - 0.5) * 0.8)), v: V3() }));
     const O = gas(70, true), C = gas(40, false); group.add(o2, co2);
-    const arrO = arrowMesh("#7cd4ff", 1.8, 0.05), arrC = arrowMesh("#ffc65a", 1.8, 0.05);
+    const arrO = arrowMesh("#7cd4ff", 1.8, 0.05), arrC = arrowMesh("#c9b6ea", 1.8, 0.05);
     arrO.position.copy(contact).add(V3(-0.6, 1.5, -0.6)); arrO.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(0.25, -1, 0.35).normalize());
     arrC.position.copy(contact).add(V3(0.8, -1.2, 0.8)); arrC.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-0.25, 1, -0.35).normalize());
     arrO.visible = arrC.visible = false; group.add(arrO, arrC);
-    const labO = textSprite("O₂", "#a9e4ff", 0.9), labC = textSprite("CO₂", "#ffd890", 0.9); labO.position.copy(arrO.position).add(V3(-0.7, 0.9, 0)); labC.position.copy(arrC.position).add(V3(0.9, -0.2, 0)); labO.visible = labC.visible = false; group.add(labO, labC);
+    const labO = textSprite("O₂", "#a9e4ff", 0.9), labC = textSprite("CO₂", "#e0d4f5", 0.9); labO.position.copy(arrO.position).add(V3(-0.7, 0.9, 0)); labC.position.copy(arrC.position).add(V3(0.9, -0.2, 0)); labO.visible = labC.visible = false; group.add(labO, labC);
     let netOn = false, rate = thick ? 0.5 : 1, gradO = 1;
     // lights: warm key upper-left, soft glow within the sac (scattered light), red under-light from blood
     const key = new THREE.DirectionalLight("#ffe6da", 2.6); key.position.set(-6, 9, 8); group.add(key);
@@ -931,6 +969,9 @@ const BUILDERS = {
     const path = new THREE.CatmullRomCurve3([V3(-2.6, 3.6, 1.2), V3(-1.2, 1.4, 0.8), V3(0, 0.2, 0.6), V3(0.4, -1.0, 1.4), contact.clone().add(V3(0, 0.2, -0.3)), cap.getPointAt(0.45)]);
     const dummy = new THREE.Object3D();
     const u7 = (s) => (s <= 0.92 ? clamp(s, 0, 0.92) / 0.92 * 0.62 : 0.62 + clamp((s - 0.92) / 0.08, 0, 1) * 0.38);
+    // Kodi (CO₂) — friendly, not a villain: waits in the capillary next to the membrane
+    const kodi = world.chars?.kodi?.clone(); let kodiFrom = contact.clone().add(V3(0.9, 0.3, 0.9)), kodiTo = contact.clone().add(V3(0.7, 2.5, 0.5)), kodiP = kodiFrom.clone();
+    if (kodi) { kodi.group.scale.setScalar(0.7); kodi.play("01_Melayang", true); group.add(kodi.group); }
     const z = {
       group, bg: "#0c0205", bgL: "#fbe7ee", tint: "#2a0612", fog: new THREE.FogExp2("#0c0205", 0.022), exposure: 1.05, bloom: 0.45, bloomT: 1.0, oxyScale: 1.0, lookLimit: [1.1, 0.6], hsRange: 40,
       transferS: 1,
@@ -943,7 +984,9 @@ const BUILDERS = {
       hotspots: [{ id: "H01", pos: V3(-2.6, 3.4, 1.6) }, { id: "H02", pos: V3(2.4, 1.6, 2.2) }, { id: "H03", pos: contact.clone().add(V3(0.4, 0.4, 0.3)) }, { id: "H04", pos: cap.getPointAt(0.68) }, { id: "H05", pos: V3(-2.2, -0.6, 2.4) }],
       reveal(kind, on) { if (kind === "diffusion") { netOn = on; arrO.visible = arrC.visible = labO.visible = labC.visible = on && gradO !== 0; if (on && gradO < 0) { arrO.rotateZ(Math.PI); } } },
       setParams(p) { if (p.rate != null) rate = p.rate; if (p.grad != null) gradO = p.grad; },
+      onEnter() {},
       update(dt, time, w) {
+        if (kodi) { kodi.reduced = w.reduced; const goal = netOn ? kodiTo : kodiFrom; kodiP.lerp(goal, Math.min(1, dt * (w.reduced ? 10 : 0.5))); kodi.group.position.copy(kodiP).add(V3(0, w.reduced ? 0 : Math.sin(time * 1.4) * 0.06, 0)); kodi.group.lookAt(w.camera.position.x, kodi.group.position.y, w.camera.position.z); kodi.face(netOn ? "04_Antusias" : "05_Penasaran"); kodi.update(dt); }
         const hb = heartbeat(time); if (!w.reduced) flowT += dt * 0.012 * (0.55 + 1.1 * hb);
         cells.forEach((c, i) => { const t = (c.t + flowT) % 1, p = cap.getPointAt(t), tg = cap.getTangentAt(t); dummy.position.copy(p);
           qA.setFromUnitVectors(UP, tg); qB.setFromAxisAngle(V3(1, 0, 0), Math.sin(time * 0.7 + c.ph) * c.tilt); dummy.quaternion.copy(qA).multiply(qB); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); rbc.setMatrixAt(i, dummy.matrix); });
@@ -994,7 +1037,12 @@ const BUILDERS = {
     // back lane (away from the camera) so the flowing cells never pass through the host cell in front
     for (let i = 0; i < NR; i++) cells.push({ t: i / NR + (R() - 0.5) * 0.015, y: (R() - 0.5) * 0.7, z: -0.78, ph: R() * 6, tilt: 0.2 + R() * 0.25, spin: R() * 6 });
     group.add(im);
-    const host = new THREE.Mesh(rbcGeometry(0.85), tissueMat("rbc", rbcOpts)); host.material.sheenColor.set(STYLE === 0 ? "#ffe0e6" : "#ff8a92"); group.add(host);
+    // Ery — the host red blood cell, now the player's character model (biconcave disc + star badge); plain cell as fallback
+    const eryRig = world.chars?.ery?.clone();
+    const host = eryRig ? eryRig.group : new THREE.Mesh(rbcGeometry(0.85), tissueMat("rbc", rbcOpts)); if (!eryRig) host.material.sheenColor.set(STYLE === 0 ? "#ffe0e6" : "#ff8a92");
+    if (eryRig) { host.scale.setScalar(1.3); eryRig.play("01_Melayang", true); eryRig.face("01_Tenang"); }
+    group.add(host);
+    const kodi = world.chars?.kodi?.clone(); let kodiT = 0; if (kodi) { kodi.group.scale.setScalar(0.62); kodi.play("01_Melayang", true); kodi.face("02_Senang"); group.add(kodi.group); }
     const hostS = { t: 0.42, ox: 0.93, oy: -0.5 };
     // small plasma solutes (illustrative)
     const sol = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd27a").multiplyScalar(1.2), toneMapped: false }), 90), sl = [];
@@ -1030,8 +1078,10 @@ const BUILDERS = {
           dummy.rotation.set(Math.PI / 2 + Math.sin(time * 0.5 + c.ph) * c.tilt, Math.sin(time * 0.37 + c.ph) * c.tilt, c.spin + time * 0.05); dummy.scale.setScalar(1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
         im.instanceMatrix.needsUpdate = true;
         if (bound) hostS.t += sp; if (hostS.t > 0.9) hostS.t = 0.3;
-        host.position.copy(cellPos(hostS)); host.rotation.set(1.25 + Math.sin(time * 0.6) * 0.08, 0.15, Math.sin(time * 0.3) * 0.2);
-        host.material.userData.rim.set(bound ? "#ff6a72" : "#ff4a5c").multiplyScalar(0.9);
+        host.position.copy(cellPos(hostS));
+        if (eryRig) { host.lookAt(w.camera.position.x, host.position.y, w.camera.position.z); host.rotateZ(w.reduced ? 0 : Math.sin(time * 0.6) * 0.06); eryRig.reduced = w.reduced; eryRig.talking = !!w.eryTalking; eryRig.face(bound ? "02_Senang" : "01_Tenang"); eryRig.update(dt); }
+        else { host.rotation.set(1.25 + Math.sin(time * 0.6) * 0.08, 0.15, Math.sin(time * 0.3) * 0.2); host.material.userData.rim.set(bound ? "#ff6a72" : "#ff4a5c").multiplyScalar(0.9); }
+        if (kodi) { kodiT = w.reduced ? 0.5 : (kodiT + dt * 0.035) % 1; const a = cellPos({ t: 0.36, ox: 1.3, oy: 0.4 }), b = a.clone().add(V3(-1.6, 3.6, -1.6)); kodi.group.position.lerpVectors(a, b, kodiT); kodi.group.lookAt(w.camera.position.x, kodi.group.position.y, w.camera.position.z); kodi.reduced = w.reduced; kodi.update(dt); }
         sl.forEach((c, i) => { c.t += sp * 1.1; dummy.position.copy(cellPos(c)); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); sol.setMatrixAt(i, dummy.matrix); }); sol.instanceMatrix.needsUpdate = true;
         inL.position.copy(w.oxyRoot.position).add(V3(0, 0.6, 1.4));
       },
