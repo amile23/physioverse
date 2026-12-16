@@ -25,7 +25,9 @@ export function diagram(kind, T, opts = {}) {
           <path d="M250 ${150 + dy * 0.2} C280 60 200 50 170 80 L170 ${160 + dy * 0.3} Z" fill="url(#gTis)" opacity=".92"/>
         </g>
         <path d="M40 ${168 + dy} Q160 ${118 + dy} 280 ${168 + dy}" stroke="#FAC172" stroke-width="6" fill="none" class="${opts.animate ? "dome" : ""}"/>
-        ${txt(160, 206, t("Diafragma turun → volume dada naik → tekanan alveolus turun sementara", "Diaphragm moves down → chest volume up → alveolar pressure briefly falls"), "lb sm")}
+        ${txt(160, 206, p ? t("Diafragma turun → volume dada naik → tekanan alveolus turun sementara", "Diaphragm moves down → chest volume up → alveolar pressure briefly falls") : t("Diafragma naik (relaksasi) → volume dada turun → tekanan alveolus naik sementara", "Diaphragm rises (relaxes) → chest volume down → alveolar pressure briefly rises"), "lb sm")}
+        <g color="${p ? "#3BA4EC" : "#9C7FE0"}" stroke="${p ? "#3BA4EC" : "#9C7FE0"}" stroke-width="4"><path d="${p ? "M186 14 V52" : "M186 52 V14"}" marker-end="url(#ah)"/></g>${txt(196, 34, p ? t("udara masuk", "air in") : t("udara keluar", "air out"), "lb", "start")}
+        ${opts.kpa ? txt(20, 196 - 0, (p ? "P alv ≈ −1" : "P alv ≈ +1") + " cmH₂O " + t("(relatif)", "(relative)"), "lb cyan", "start").replace('y="196"', 'y="186"') : ""}
         ${txt(292, 150, t("diafragma", "diaphragm"), "lb gold", "end")}
         ${txt(160, 14, t("udara luar: tekanan 0 (acuan)", "outside air: pressure 0 (reference)"), "lb sm")}`, t("Diagram diafragma", "Diaphragm diagram"));
     }
@@ -91,7 +93,7 @@ export function diagram(kind, T, opts = {}) {
         ${txt(306, 26, "O₂ " + t("tinggi", "high") + " · CO₂ " + t("rendah", "low"), "lb cyan", "end")}
         ${txt(306, 212, "O₂ " + t("rendah", "low") + " · CO₂ " + t("tinggi", "high"), "lb cyan", "end")}
         ${txt(306, 96 - h / 2 - 6, t("membran respirasi", "respiratory membrane") + (th !== 1 ? ` · ×${th}` : ""), "lb gold", "end")}
-        ${opts.arrows ? `<g color="#0F8ABE" stroke="#0F8ABE" stroke-width="4"><path d="M120 40 V150" marker-end="url(#ah)"/></g><g color="#FAC172" stroke="#FAC172" stroke-width="4"><path d="M200 150 V40" marker-end="url(#ah)"/></g>${txt(130, 62, "O₂", "lb cyan", "start")}${txt(210, 62, "CO₂", "lb gold", "start")}` : ""}`, t("Inset membran respirasi", "Respiratory membrane inset"));
+        ${opts.arrows ? `<g color="#0F8ABE" stroke="#0F8ABE" stroke-width="4"><path d="M120 40 V150" marker-end="url(#ah)"/></g><g color="#9C7FE0" stroke="#9C7FE0" stroke-width="4"><path d="M200 150 V40" marker-end="url(#ah)"/></g>${txt(130, 62, "O₂", "lb cyan", "start")}${txt(210, 62, "CO₂", "lb gold", "start")}` : ""}`, t("Inset membran respirasi", "Respiratory membrane inset"));
     }
     case "hb": {
       const n = opts.bound ?? 0;
