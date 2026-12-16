@@ -1357,6 +1357,8 @@ function ensureWorld(blocking = false) {
     w.setQuality(S.quality); w.reduced = !!S.reduced; w.setTheme(S.theme); w.setStyle(depthLevel());
     await w.init("assets/oksi.gltf.json");
     world = w; window.__world = w;
+    // the world can arrive after the dashboard is already showing: build the home scene now (Oksi + Ery in the hero)
+    if (!w.zone) { w.setStyle(0); w.loadZone("HOME", { mode: "home", s: 0 }); w.setExpression("delighted"); w.react("wave"); }
     if (R.screen === "home" && want3D()) { mountCanvas($("#heroStage")); world.setActive(true); } else if (R.screen === "home") world.setActive(false);
     return w;
   })().catch((err) => { console.warn("3D unavailable", err); R.worldP = null; R.worldErr = String(err?.message || err); throw err; });
