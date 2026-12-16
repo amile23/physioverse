@@ -4,6 +4,10 @@ import { diagram } from "./diagrams.js";
 import { AudioSys } from "./audio.js";
 import { LIB } from "./script3d.js";
 import { initLearn } from "./learn.js";
+import { lvis } from "./lmvis.js";
+import { CORE, ROUTE, OBS, ITEMS, CASEZ, DATAX, CORE_LBL } from "./adv2.js";
+// Adventure revision (Lembar Detail Revisi): new SMP/SMA core missions replace the old per-zone items for those levels
+for (const Z of ZONES) for (const d of ["I", "A"]) if (ITEMS[d][Z.id]) Z.items[d] = ITEMS[d][Z.id];
 
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -118,6 +122,7 @@ const T = (o) => (o == null ? "" : typeof o === "string" ? o : o[S.lang] ?? o.id
 const R = { run: 0, zi: 0, beat: 0, dialog: null, panelRender: null, ret: null, cue: null, mission: null, screen: "loading", hsEls: new Map(), labSim: "SIM03", labMode: "guided", labIn: {}, hyp: null, atlasZ: 0, factI: 0, lastAct: Date.now() };
 let world = null;
 let LRN = null; // Learning Mode controller (learn.js)
+const isCore = (Z, d = S.depth) => d === "F" || !CORE[d] || CORE[d].includes(Z.id);
 const AU = new AudioSys(() => S);
 const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); };
 const depthLevel = () => ({ F: 0, I: 1, A: 2 }[S.depth] ?? 0);
@@ -255,8 +260,9 @@ function go(where) {
   if (where === "learnfresh") return LRN.openLearn({ fresh: true });
   if (where === "settings") return openSettings();
   if (where === "adventure" && S.depth === "F") return openJunior();
-  if (where === "adventure") return S.adv.started && !S.adv.done ? resumeAdventure() : startAdventure();
-  if (where === "start") return startAdventure();
+  if (where === "adventure") return S.adv.started && !S.adv.done ? resumeAdventure() : startAdventure(true);
+  if (where === "start") return startAdventure(true);
+  if (where === "datax") return openDataX();
   if (where === "continue") return resumeAdventure();
   if (where === "atlas") return openAtlas(R.screen === "hud" ? R.zi : R.atlasZ);
   if (where === "lab") return openLab(R.screen === "hud" ? ZONES[R.zi].sim : null);
@@ -311,10 +317,10 @@ function renderHome() {
   const lDesc = { F: L("Cerita 2D terpandu bersama Oksi dan Kodi. Materi lengkap dari udara luar sampai napas keluar, dengan narasi dan demonstrasi.", "A guided 2D story with Oxy and Kodi. Full lessons from outside air to breathing out, with narration and demonstrations."),
     I: L("Petualangan 3D terpandu. Di setiap zona kamu mempelajari struktur, fungsi, dan gangguan, dibantu diagram dan demonstrasi.", "A guided 3D adventure. In every zone you learn structure, function and disorders, with diagrams and demonstrations."),
     A: L("Petualangan 3D sampai tingkat jaringan dan sel: ventilasi, difusi, transportasi gas, dan membaca data.", "A 3D adventure down to tissues and cells: ventilation, diffusion, gas transport and reading data.") }[lv];
-  const aDesc = { F: L("Ikuti Oksi di peta tubuh, main di setiap titik, lalu uji dirimu dengan cek singkat.", "Follow Oxy on the body map, play at every stop, then test yourself with quick checks."),
+  const aDesc = { F: L("Petualangan Oksi dalam tiga adegan: pembuka, peta tubuh dengan tiga penanda, dan pertukaran gas. Lalu tiga cek singkat.", "Oxy's adventure in three scenes: the opening, the body map with three markers, and gas exchange. Then three quick checks."),
     I: L("Misi sebab-akibat di dalam saluran napas: amati, jawab, lalu jelaskan alasannya.", "Cause-and-effect missions inside the airways: observe, answer, then explain why."),
     A: L("Investigasi berbasis kasus: kumpulkan bukti dari zona dan data untuk menjelaskan respons tubuh.", "Case-based investigation: gather evidence from zones and data to explain the body's response.") }[lv];
-  const aProg = sd ? { n: sdN, t: 7, u: L("titik", "stops") } : { n: done, t: 9, u: L("zona", "zones") };
+  const aProg = sd ? { n: sdP.core || 0, t: 3, u: L("adegan inti", "core scenes") } : coreProgress(lv);
   const aStarted = sd ? sdN > 0 || sdP.done : canCont || S.adv.done;
   const bar = (n, t) => `<div class="prog"><div class="bar"><i style="width:${Math.round((n / t) * 100)}%"></i></div><b>${n}/${t}</b></div>`;
   const doors = `<div class="doors">
@@ -323,13 +329,14 @@ function renderHome() {
       <div class="row"><button class="btn pri big" data-go="learn">${I("play", 20)} ${T(lp.done ? L("Buka lagi materi", "Open the lessons again") : lp.started ? L("Lanjutkan belajar", "Continue learning") : L("Mulai belajar", "Start learning"))}</button>${lp.started ? `<button class="btn sm ghost" data-go="learnfresh">${T(L("Dari awal", "From the start"))}</button>` : ""}</div></section>
     <section class="door adv" aria-labelledby="dA"><span class="dico">${I("target", 30)}</span><span class="chip c">${T(L("Uji pemahaman lewat petualangan", "Test yourself through adventure"))}</span>
       <h2 id="dA">Adventure Mode</h2><p>${T(aDesc)}</p>${bar(aProg.n, aProg.t)}<small class="dim">${T(aProg.u)}</small>
-      <div class="row"><button class="btn pri big" ${sd ? 'data-act="sd"' : `data-go="${canCont ? "continue" : "start"}"`}>${I("play", 20)} ${T(aStarted && !(sd ? sdP.done : S.adv.done) ? L("Lanjutkan", "Continue") : L("Mulai", "Start"))}</button></div></section></div>`;
+      <div class="row"><button class="btn pri big" ${sd ? 'data-act="sd"' : `data-go="${canCont ? "continue" : "start"}"`}>${I("play", 20)} ${sma ? T(L("Petualangan Biologi · Kelas XI–XII", "Biology adventure · Grades 11–12")) : T(aStarted && !(sd ? sdP.done : S.adv.done) ? L("Lanjutkan", "Continue") : L("Mulai", "Start"))}</button>
+        ${sma ? `<button class="btn" data-go="datax">${I("chart", 18)} ${T(L("Latihan membaca data · Kelas X", "Data-reading practice · Grade 10"))}${S.dataX ? " ✓" : ""}</button>` : ""}</div></section></div>`;
   const hero = `<section class="hero home2 ${sd ? "sdHero" : ""}" aria-label="${T(UI.chapter)}"><div id="heroStage"></div>${ART.hero()}
       ${sd ? `<div class="sdArt" aria-hidden="true">${ART.oxy()}</div>` : ""}<div class="heroTxt"><p class="greet">${T(g)}, <b>${esc(S.name || T(X.explorer))}</b></p>
       <span class="chip t heroTag">${T(L("Bab 01 · Sistem Pernapasan", "Chapter 01 · Respiratory System"))}</span>
       <h1>${T(L("Napas Pertama", "The First Breath"))}<small>The First Breath</small></h1><p>${T(goalTxt)}</p>
       <div class="row lvrow"><span class="chip y">${T(UI.depth)}: <b>${esc(lvName)}</b> · ${T(fase)}</span><button class="btn sm" data-act="chlevel">${T(L("Ganti jenjang", "Change level"))}</button></div></div></section>`;
-  const tiles = sd ? [["sd", L("Buku Tubuhku", "My Body Book"), L(`${sdP.stickers || 0}/7 stiker · 7 titik organ bisa dijelajahi`, `${sdP.stickers || 0}/7 stickers · explore all 7 organ stops`), "#FAC172", "spark"], ["sd", L("Peta perjalanan", "Journey map"), L("Lihat jalur udara di tubuh", "See the air's path in the body"), "#FF8357", "map"]]
+  const tiles = sd ? [["sd", L("Buku Tubuhku", "My Body Book"), L(`${sdP.stickers || 0}/7 stiker · 7 titik organ bisa dijelajahi kapan saja`, `${sdP.stickers || 0}/7 stickers · explore all 7 organ stops any time`), "#FAC172", "spark"], ["sd", L("Peta perjalanan", "Journey map"), L("Lihat jalur udara di tubuh", "See the air's path in the body"), "#FF8357", "map"]]
     : [["atlas", X.nav.atlas, L("Materi 9 zona, dibuka di halaman yang relevan", "9 zones of material, opened at the right page"), "#018ABE", "atlas"], ["review", X.nav.review, L("Ulangi konsep yang perlu diperbaiki", "Revisit concepts that need work"), "#FAC172", "review"], ["progress", X.nav.progress, L("Progres per mode dan jurnalmu", "Progress per mode and your journal"), "#7EA00E", "chart"]];
   const tileH = `<div class="skills">${tiles.map(([k, t, sub, c, ic]) => `<button class="skill" ${k === "sd" ? 'data-act="sd"' : `data-go="${k}"`}><span class="bub ${c === "#FAC172" ? "dk" : ""}" style="background:${c}">${I(ic)}</span><span><b>${T(t)}</b><span>${esc(T(sub))}</span></span><span class="arr">${I("arrow", 18)}</span></button>`).join("")}</div>`;
   const explore = `<div class="sys" role="list">${X.systems.map(([n, ch, c, ok, ic, icon]) => `<button role="listitem" class="syscard ${ok ? "" : "soon"}" ${ok ? `data-go="learn"` : 'aria-disabled="true" tabindex="-1"'} style="--c:${c}"><span class="em" style="background:${c}22">${I(icon || "lungs", 26)}</span><b>${T(n)}</b><span class="chip ${ok ? "t" : "c"}">${T(ok ? X.open : X.soon)}</span></button>`).join("")}</div>`;
@@ -383,7 +390,7 @@ function intro() {
     R.modalBind = () => {
       $$("[data-scn]", $("#dlg")).forEach((b) => (b.onclick = () => { S.scenario = b.dataset.scn; save(); R.modalRender(); }));
       $("#dlg [data-chdepth]").onclick = async () => { closeModal(); await pickDepth(false); if (S.depth === "F") { res(null); return openJunior(); } intro().then(res); };
-      $("#dlg [data-fresh]").onclick = () => { closeModal(); res("fresh"); };
+      $("#dlg [data-fresh]").onclick = () => { S.scenario = "healthy"; save(); closeModal(); res("fresh"); };
       const r = $("#dlg [data-resume]"); if (r) r.onclick = () => { closeModal(); res("resume"); };
       $("#dlg [data-x]").onclick = R.modalDismiss;
     };
@@ -392,8 +399,9 @@ function intro() {
       return `<div class="row" style="align-items:center;gap:16px;margin-bottom:10px"><div class="pt" style="background-position:33.333% 0;width:76px;height:76px"></div><div><span class="chip t">Chapter 01 · Oxy (O₂)</span><h2 style="margin-top:8px">${T(UI.chapter)}</h2></div></div>
         <p class="muted">${T(L("Oksi adalah nama panggilan untuk satu molekul O₂. Kamu menjadi pengamat aktif: mengikuti lintasannya, membuka struktur, dan menguji penjelasan. Kamu tidak mengendalikan molekul secara fisik.", "Oxy is the nickname for one O₂ molecule. You are an active observer: follow its route, open structures and test explanations. You don’t steer the molecule physically."))}</p>
         <div class="card" style="margin:14px 0;box-shadow:none"><b>${T(X.introGoals)}</b><p class="muted" style="margin:6px 0 0">${T(X.goals)}</p></div>
-        <div class="row spread"><b>${T(UI.scenario)}</b><button class="chip y" data-chdepth>${T(UI.depth)}: <b>${T(DEPTHS.find((d) => d.id === S.depth)?.name)}</b> ✎</button></div>
-        <div class="cards">${SCENARIOS.map((s) => `<button class="pick" data-scn="${s.id}" aria-pressed="${S.scenario === s.id}"><b>${T(s.name)}</b><span>${T(s.desc)}</span></button>`).join("")}</div>
+        <div class="row spread"><b>${T(S.depth === "A" ? L("Kasus pembuka", "Opening case") : L("Tujuan", "Goal"))}</b><button class="chip y" data-chdepth>${T(UI.depth)}: <b>${T(DEPTHS.find((d) => d.id === S.depth)?.name)}</b> ✎</button></div>
+        ${S.depth === "A" ? `<div class="card casec" style="box-shadow:none"><b>${T(L("Mengapa napas dan denyut berubah setelah aktivitas?", "Why do breathing and pulse change after activity?"))}</b><p class="muted" style="margin:6px 0 0">${T(L("Mulai dari kondisi istirahat: 16 napas/menit, 74 denyut/menit (data rekaan). Kumpulkan bukti di paru, alveolus–kapiler, dan jaringan; perbandingan setelah aktivitas muncul di akhir.", "Start at rest: 16 breaths/min, 74 beats/min (made-up data). Gather evidence in the lungs, alveolus–capillary and tissues; the after-activity comparison comes at the end."))}</p></div>`
+          : `<div class="card casec" style="box-shadow:none"><b>${T(L("Bandingkan saluran normal dengan saluran yang menyempit.", "Compare a normal airway with a narrowed one."))}</b><p class="muted" style="margin:6px 0 0">${T(L("Mulai dari kondisi istirahat. Ada 4 misi inti; setiap misi meminta satu pengamatan dan satu alasan. Zona lain bebas dijelajahi.", "Start at rest. There are 4 core missions; each asks for one observation and one reason. The other zones are free to explore."))}</p></div>`}
         <p class="dim">${T(X.rules)} ${T(UI.sliceNote)}</p>
         <div class="row">${can ? `<button class="btn pri" data-resume>${I("play", 20)} ${T(X.resumeAt)} ${esc(z.id)} · ${esc(T(z.name))}</button><button class="btn" data-fresh>${T(X.startFresh)}</button>` : `<button class="btn pri" data-fresh>${I("play", 20)} ${T(UI.start)}</button>`}<button class="btn" data-x>${T(UI.back)}</button></div>`;
     });
@@ -404,6 +412,14 @@ function intro() {
 // (SD keeps its own progress in "physioverse.sd.v1"); settings are pushed to it live.
 const sdSettings = () => ({ type: "pv:settings", lang: S.lang, theme: S.theme === "dark" ? "dark" : "light", reduced: !!S.reduced, textScale: S.textScale || 1, voice: S.voice !== false, rate: S.voiceRate || 1 });
 function sendJunior(msg) { const fr = $("#junior iframe"); try { fr?.contentWindow?.postMessage(msg, location.origin); } catch {} }
+// SMA · Kelas X door: a short data-reading practice that opens straight away (Lembar Detail Revisi)
+function openDataX() { openMission(DATAX, { ctx: "practice", depth: "A" }).then((ev) => { S.dataX = { ev, at: Date.now() }; save(); if (R.screen === "home") renderHome(); }); }
+function coreProgress(d = S.depth) {
+  if (d === "F") return { n: S.sd?.core || 0, t: 3, u: L("adegan inti", "core scenes") };
+  if (d === "I") return { n: CORE.I.filter((z) => ["answered", "needs_review"].includes(S.missions[z]?.assess)).length, t: 4, u: L("misi inti", "core missions") };
+  if (d === "A") return { n: CORE.A.filter((z) => z === "CASE" ? !!S.caseA : ["answered", "needs_review"].includes(S.missions[z]?.assess)).length, t: 4, u: L("tahap kasus", "case stages") };
+  return null;
+}
 function openJunior() {
   world?.setActive(false); AU.stopVoice(); AU.ambience(null); AU.music("adventure");
   let box = $("#junior");
@@ -420,8 +436,8 @@ addEventListener("message", (e) => {
   const fr = $("#junior iframe");
   if (!fr || e.source !== fr.contentWindow || e.origin !== location.origin) return;
   const d = e.data || {}, type = typeof d === "string" ? d : d.type;
-  if (type === "pv:ready") { sendJunior(sdSettings()); S.sd = { next: d.next || 0, stickers: d.stickers || 0, done: !!d.done }; save(); }
-  else if (type === "pv:progress") { S.sd = { ...(S.sd || {}), next: d.next || 0, stickers: d.stickers || 0, done: !!d.done }; save(); }
+  if (type === "pv:ready") { sendJunior(sdSettings()); S.sd = { next: d.next || 0, stickers: d.stickers || 0, done: !!d.done, core: d.core || 0 }; save(); }
+  else if (type === "pv:progress") { S.sd = { ...(S.sd || {}), next: d.next || 0, stickers: d.stickers || 0, done: !!d.done, core: d.core || 0 }; save(); }
   else if (type === "pv:complete") { S.sd = { ...(S.sd || {}), quiz: { score: d.score, total: d.total } }; save(); }
   else if (type === "pv:active") R.lastAct = Date.now();
   else if (type === "pv:close" && R.junior) closeJunior();
@@ -505,7 +521,7 @@ async function runBeat(b, tok, first = false) {
   if (bt.bind) { await world?.playEvent("bind"); if (tok !== R.run) return; AU.sfx("pop"); }
   if (b === 0 && S.scenario !== "healthy" && R.zi === 0) await showDialog("narrator", SCENARIOS.find((s) => s.id === S.scenario).line, tok, "scn_" + S.scenario);
   await showDialog(bt.sp, bt.t, tok, `${Z.id.toLowerCase()}_b${b}`); if (tok !== R.run) return;
-  if (bt.mission) { await missionBeat(Z, tok); if (tok !== R.run) return; }
+  if (bt.mission && isCore(Z)) { await missionBeat(Z, tok); if (tok !== R.run) return; }
   if (bt.transfer) { R.dialog = null; paintDialog(); AU.sfx("whoosh"); await world?.playEvent("transfer"); if (tok !== R.run) return; }
   if (b < Z.beats.length - 1) runBeat(b + 1, tok); else exitZone(tok);
 }
@@ -514,7 +530,18 @@ function exitZone(tok) {
   S.missions[Z.id].narrative = "completed";
   if (!S.adv.completed.includes(Z.id)) S.adv.completed.push(Z.id);
   save();
-  if (R.zi < ZONES.length - 1) enterZone(R.zi + 1, 0); else ending(tok);
+  const rt = ROUTE[S.depth] || ZONES.map((_, i) => i), nx = rt.find((i) => i > R.zi);
+  if (nx !== undefined) enterZone(nx, 0);
+  else if (S.depth === "A" && !S.caseA) runCase(tok);
+  else ending(tok);
+}
+// SMA final mission: compare rest vs after-activity data and give a claim with its limit (3 points)
+async function runCase(tok) {
+  await showDialog("narrator", L("Kembali ke kasus awal: mengapa napas dan denyut berubah setelah aktivitas? Gunakan kedua data.", "Back to the opening case: why do breathing and pulse change after activity? Use both data sets."), tok, "case_intro"); if (tok !== R.run) return;
+  R.dialog = null; paintDialog();
+  const ev = await openMission(CASEZ, { ctx: "adventure", depth: "A" }); if (tok !== R.run) return;
+  if (ev !== "deferred") await reflect(CASEZ);
+  ending(tok);
 }
 async function ending(tok) {
   world?.setExpression("recap");
@@ -583,7 +610,7 @@ async function missionBeat(Z, tok) {
     if (tok !== R.run) return;
     if (!again) { world?.reveal(Z.reveal || (Z.id === "Z00" ? "flow" : ""), true); return; }
   }
-  if (!Z.hotspots.some((h) => S.discoveries[Z.id + ":" + h.id])) { await observeFirst(Z, tok); if (tok !== R.run) return; }
+  if (!OBS[S.depth]?.[Z.id] && !Z.hotspots.some((h) => S.discoveries[Z.id + ":" + h.id])) { await observeFirst(Z, tok); if (tok !== R.run) return; }
   world?.setExpression("focused");
   const ev = await openMission(Z, { ctx: "adventure" });
   if (tok !== R.run) return;
@@ -629,12 +656,12 @@ function renderHUD() {
       ${world && !S.no3d ? `<button class="btn sm" id="resetB" title="${T(L("Kembalikan arah kamera (tombol 0)", "Reset camera direction (key 0)"))}">${I("reset", 18)} <span>${T(L("Atur ulang kamera", "Reset camera"))}</span></button>` : ""}
       <button class="btn sm" id="studyB">${I("book", 18)} <span>${T(X.study)}</span></button>
       <button class="btn sm" data-go="atlas">${I("atlas", 18)} <span>${T(X.nav.atlas)}</span></button>
-      ${Z.sim ? `<button class="btn sm" data-go="lab">${I("lab", 18)} <span>${T(X.nav.lab)}</span></button>` : ""}
+      ${Z.sim && S.depth === "A" ? `<button class="btn sm" data-go="lab">${I("lab", 18)} <span>${T(L("Coba model", "Try the model"))}</span></button>` : ""}
     </div>
     <nav id="minimap" class="glass" aria-label="${T(UI.map)}"><ol>${ZONES.map((z, i) => `<li style="--zc:${ZCOL[i]}" class="${i === R.zi ? "cur" : ""} ${S.adv.completed.includes(z.id) ? "done" : ""}"><button data-mz="${i}"><i></i><span><b>${z.id}</b> ${esc(T(z.name))}</span></button></li>`).join("")}</ol>
       <p class="dim" style="margin:8px 4px 0">${T(L("Ketuk zona untuk membukanya di Atlas (Oksi tidak dipindah).", "Tap a zone to open it in the Atlas (Oxy isn’t moved)."))}</p></nav>
     <div class="scale glass" aria-label="${T(L("Skala", "Scale"))}">${["Tubuh|Body", "Organ|Organ", "Jaringan|Tissue", "Sel & molekul|Cell & molecule"].map((n, k) => `<span class="${k === SCALE[Z.id] ? "on" : ""}">${esc(n.split("|")[S.lang === "en" ? 1 : 0])}</span>`).join("")}<small>${T(L("ilustrasi diperbesar", "magnified illustration"))}</small></div>
-    ${S.depth === "A" && (Z.id === "Z07" || Z.id === "Z08") ? `<div class="pdata glass"><b>${T(L("Data tekanan parsial (kira-kira)", "Partial pressure data (approx.)"))}</b><table><tr><th></th><th>PO₂</th><th>PCO₂</th></tr><tr><td>${T(L("Udara alveolus", "Alveolar air"))}</td><td>~100</td><td>~40</td></tr><tr><td>${T(L("Darah vena (masuk kapiler)", "Venous blood (entering)"))}</td><td>~40</td><td>~45</td></tr></table><small>mmHg · ${T(L("nilai khas saat istirahat; bisa berbeda", "typical resting values; can vary"))}</small></div>` : ""}
+    ${S.depth === "A" && (Z.id === "Z07" || Z.id === "Z08") ? `<details class="pdata glass"><summary><b>${T(L("Kartu angka acuan: tekanan parsial", "Reference card: partial pressures"))}</b></summary><table><tr><th></th><th>PO₂</th><th>PCO₂</th></tr><tr><td>${T(L("Udara alveolus", "Alveolar air"))}</td><td>~100</td><td>~40</td></tr><tr><td>${T(L("Darah vena (masuk kapiler)", "Venous blood (entering)"))}</td><td>~40</td><td>~45</td></tr></table><small>mmHg · ${T(L("nilai khas saat istirahat; bisa berbeda", "typical resting values; can vary"))}</small></details>` : ""}
     <div id="dialog" class="glass" role="region" aria-label="${T(L("Dialog", "Dialogue"))}" style="display:none"></div>`;
   bindCommon($("#hud"));
   $("#pauseB").onclick = openPause;
@@ -654,7 +681,7 @@ function openPause() {
   R.modalBind = () => { $("#dlg [data-resume]").onclick = R.modalDismiss; $("#dlg [data-home]").onclick = () => { save(); toast(T(X.saved)); goHome(); }; $("#dlg [data-wipe0]").onclick = () => { closeModal(); openWipe(() => openPause()); }; };
   openModal(() => `<h2>${T(X.pauseT)}</h2><p class="muted">${esc(ZONES[R.zi].id)} · ${esc(T(ZONES[R.zi].name))} — ${T(L("posisi, langkah cerita, dan kondisi tersimpan.", "position, story step and condition are saved."))}</p>
     <div class="cards"><button class="pick" data-resume><b>${I("play", 20)} ${T(UI.resume)}</b></button><button class="pick" data-go="atlas"><b>${T(X.nav.atlas)}</b><span>${T(L("kembali ke titik yang sama", "returns to the same point"))}</span></button>
-    <button class="pick" data-go="lab"><b>${T(X.nav.lab)}</b><span>${T(L("run terpisah dari cerita", "runs kept apart from the story"))}</span></button><button class="pick" data-act="settings"><b>${T(UI.settings)}</b><span>${T(L("tema, suara, kualitas", "theme, audio, quality"))}</span></button></div>
+    ${S.depth === "A" && ZONES[R.zi].sim ? `<button class="pick" data-go="lab"><b>${T(L("Coba model", "Try the model"))}</b><span>${T(L("ubah satu faktor, lalu kembali ke cerita", "change one factor, then return to the story"))}</span></button>` : ""}<button class="pick" data-act="settings"><b>${T(UI.settings)}</b><span>${T(L("tema, suara, kualitas", "theme, audio, quality"))}</span></button></div>
     <div class="row spread"><button class="btn" data-home>${T(X.saveHome)}</button><button class="btn sm danger" data-wipe0>${I("trash", 16)} ${T(X.wipeJ)}</button></div>`);
 }
 
@@ -782,7 +809,7 @@ function openStudy(Z) {
 function openMission(Z, { ctx = "adventure", depth = S.depth } = {}) {
   return new Promise((res) => {
     const items = Z.items[depth] || Z.items.I;
-    const M = (R.mission = { Z, items, i: 0, depth, ctx, st: items.map((it) => ({ resp: initResp(it), hint: 0, revealed: false, attempts: 0, result: null, order: makeOrder(it) })), res, phase: "ask", skipped: false });
+    const M = (R.mission = { Z, items, i: 0, depth, ctx, st: items.map((it) => ({ resp: initResp(it), hint: 0, revealed: false, attempts: 0, result: null, order: makeOrder(it) })), res, phase: OBS[depth]?.[Z.id] ? "observe" : "ask", obs: OBS[depth]?.[Z.id], demo: {}, skipped: false, pts: 0 });
     const pickers = (p) => {
       const st = M.st[M.i], it = M.items[M.i];
       $$("[data-opt]", p).forEach((b) => (b.onclick = () => { if (M.phase !== "ask") return; const [tier, val] = b.dataset.opt.split(":"); if (it.type === "twotier" || (it.type === "numeric" && tier === "r")) { if (it.type === "numeric") st.resp.reason = val; else st.resp[+tier] = val; } else st.resp = val; R.panelRender(); }));
@@ -792,6 +819,9 @@ function openMission(Z, { ctx = "adventure", depth = S.depth } = {}) {
       const num = $("[data-num]", p); if (num) { num.oninput = () => { st.resp.v = num.value; const c = $("[data-check]", p); if (c) c.disabled = !answered(it, st.resp); }; }
       $$("[data-gl]", p).forEach((b) => (b.onclick = () => world?.setParams({ glottis: b.dataset.gl })));
       const c = $("[data-check]", p); if (c) c.onclick = () => check();
+      const ta = $("[data-toanswer]", p); if (ta) ta.onclick = () => { M.phase = "ask"; R.panelRender(); $("#panel .pb")?.scrollTo?.(0, 0); };
+      $$("[data-ob]", p).forEach((b) => (b.onclick = () => { const v = b.dataset.ov; M.demo[b.dataset.ob] = isNaN(+v) ? v : +v; R.panelRender(); }));
+      $$("[data-evz]", p).forEach((b) => (b.onclick = () => { if (M.phase !== "ask") return; st.resp = b.dataset.evz; R.panelRender(); }));
       const ra = $("[data-read]", p); if (ra) ra.onclick = () => { const it2 = M.items[M.i]; AU.speak(null, [it2.stimulus, it2.prompt, ...(it2.tiers || []).map((t) => t.prompt)].filter(Boolean).map(T).join(" "), "narrator"); };
       const h = $("[data-hint]", p); if (h) h.onclick = () => { oxyReact("hint", "hint"); AU.sfx("hint"); if (st.hint < 3) { st.hint++; if (st.hint === 3) st.revealed = true; if (st.hint === 1 && Z.hotspots[0]) R.cue = (Z.beats.find((b) => b.mission)?.hs) || Z.hotspots[0].id; } R.panelRender(); };
       const sk = $("[data-skip]", p); if (sk) sk.onclick = skip;
@@ -803,6 +833,8 @@ function openMission(Z, { ctx = "adventure", depth = S.depth } = {}) {
     const check = () => {
       const st = M.st[M.i], it = M.items[M.i];
       const r = grade(it, st.resp); st.attempts++; st.result = r; M.phase = "fb";
+      // teacher view: keep "correct choice" and "correct reason" apart for cause-and-effect items
+      ((S.coreRes ||= {})[M.depth] ||= {})[Z.id + (M.items.length > 1 ? ":" + it.id : "")] = it.type === "twotier" ? { choice: !!r.t1, reason: !!r.t2, tries: st.attempts, at: Date.now() } : { correct: !!r.correct, tries: st.attempts, at: Date.now() };
       const kind = r.correct ? (st.hint === 0 && !st.revealed && st.attempts === 1 ? "independent" : "assisted") : "needs_review";
       S.evidence.push({ eventId: uid(), sessionId: S.session, missionId: Z.code, itemId: it.id, itemVersion: "0.1", conceptIds: Z.concepts, depth: M.depth, locale: S.lang, scenario: S.scenario, response: JSON.parse(JSON.stringify(st.resp)), correctness: r.correct, reasonQuality: r.reason, hintLevel: st.hint, revealedBefore: st.revealed, kind, context: ctx, timestamp: new Date().toISOString() });
       save(); R.panelRender(); scrollFb();
@@ -818,6 +850,7 @@ function openMission(Z, { ctx = "adventure", depth = S.depth } = {}) {
       const m = (S.missions[Z.id] ||= { narrative: "not_started", assess: "not_started" });
       const rs = M.st.map((s) => s.result);
       let ev;
+      if (Z.id === "CASE") { S.caseA = { points: M.st.filter((x) => x.result?.correct && x.attempts === 1).length, of: M.items.length, at: Date.now() }; }
       if (M.skipped) { m.assess = "deferred"; ev = "deferred"; }
       else if (rs.every((r) => r && r.correct)) { m.assess = "answered"; ev = M.st.every((s) => s.hint === 0 && !s.revealed && s.attempts === 1) ? "independent" : "assisted"; }
       else { m.assess = "needs_review"; ev = "needs_review"; }
@@ -838,14 +871,14 @@ function makeOrder(it) {
   return [];
 }
 function answered(it, r) {
-  if (it.type === "mcq") return !!r;
+  if (it.type === "mcq" || it.type === "evidence") return !!r;
   if (it.type === "twotier") return r[0] && r[1];
   if (it.type === "match") return it.left.every((l) => r[l.id]);
   if (it.type === "order") return r.length === it.items.length;
   if (it.type === "numeric") { const v = parseFloat(String(r.v).replace(",", ".")); return Number.isFinite(v) && (!it.reason || r.reason); }
 }
 function grade(it, r) {
-  if (it.type === "mcq") return { correct: r === it.key, reason: null };
+  if (it.type === "mcq" || it.type === "evidence") return { correct: r === it.key, reason: null };
   if (it.type === "twotier") { const a = r[0] === it.tiers[0].key, b = r[1] === it.tiers[1].key; return { correct: a && b, t1: a, t2: b, reason: b ? "correct" : "incorrect" }; }
   if (it.type === "match") { const n = it.left.filter((l) => r[l.id] === it.key[l.id]).length; return { correct: n === it.left.length, n, of: it.left.length }; }
   if (it.type === "order") return { correct: it.key.every((k, i) => r[i] === k) };
@@ -856,10 +889,34 @@ const keyL = (i) => "ABCDE"[i];
 function optList(opts, order, sel, tier, phase, key) {
   return `<div class="opts" role="radiogroup">${order.map((id, i) => { const o = opts.find((x) => x.id === id); const on = sel === id; const cls = phase === "fb" && on ? (id === key ? "right" : "wrong") : ""; return `<button class="opt ${cls}" role="radio" aria-checked="${on}" data-opt="${tier}:${id}" ${phase !== "ask" ? "disabled" : ""}><span class="k">${keyL(i)}</span><span>${esc(T(o.t))}</span></button>`; }).join("")}</div>`;
 }
+// "Amati" step of a core mission: one visual (+ tap demo), then "Jawab dan jelaskan"
+function obsVis(spec, demo) {
+  const o = { ...spec.o, ...demo, animate: !S.reduced };
+  const one = (v) => v.startsWith("dg:") ? diagram(v.slice(3), T, { ...o, phase: demo.phase ?? spec.o.phase, T: demo.T ?? spec.o.T }) : lvis(v, T, o);
+  return one(spec.v) + (spec.v2 ? one(spec.v2) : "");
+}
+function obsDemo(spec, demo) {
+  const b = (k, v, t, on) => `<button class="btn sm ${on ? "pri" : ""}" data-ob="${k}" data-ov="${v}" aria-pressed="${!!on}">${T(t)}</button>`;
+  if (spec.demo === "breath") { const ph = demo.phase ?? spec.o.phase; return `<div class="lvctl">${b("phase", 1, L("Tarik napas", "Breathe in"), ph === 1)}${b("phase", 0, L("Embuskan", "Breathe out"), ph === 0)}</div>`; }
+  if (spec.demo === "narrow") return `<div class="lvctl">${b("run", demo.run === 0 ? 1 : 0, demo.run === 0 ? L("Jalankan aliran", "Run the flow") : L("Hentikan aliran", "Stop the flow"), demo.run !== 0)}</div>`;
+  if (spec.demo === "thick") return `<div class="lvctl">${b("T", 1, L("Dinding tipis", "Thin wall"), (demo.T ?? 1) === 1)}${b("T", 2, L("Dinding lebih tebal", "Thicker wall"), demo.T === 2)}</div>`;
+  return "";
+}
 function renderMission(M) {
   const { Z } = M, it = M.items[M.i], st = M.st[M.i];
   const depthName = T(DEPTHS.find((d) => d.id === M.depth)?.name);
-  let body = "";
+  const lbl = CORE_LBL[M.depth]?.[Z.id];
+  if (M.phase === "observe") {
+    const steps = `<ol class="msteps"><li class="on">${T(L("Amati", "Observe"))}</li><li>${T(L("Jawab dan jelaskan", "Answer and explain"))}</li><li>${T(L("Lanjut", "Continue"))}</li></ol>`;
+    return `<div class="ph"><div style="flex:1"><div class="row" style="gap:6px"><span class="chip t">${esc(Z.code)}</span><span class="chip y">${esc(depthName)}</span></div><h3>${esc(T(lbl || Z.name))}</h3></div><button class="btn ico" data-read aria-label="${T(L("Bacakan", "Read aloud"))}">${I("ear")}</button></div>
+      <div class="pb">${steps}<p class="obsn">${esc(T(M.obs.note))}</p>${obsVis(M.obs, M.demo)}${obsDemo(M.obs, M.demo)}</div>
+      <div class="pf"><button class="btn pri" data-toanswer>${T(L("Jawab dan jelaskan", "Answer and explain"))} ▸</button></div>`;
+  }
+  let body = M.obs ? `<ol class="msteps"><li class="done">${T(L("Amati", "Observe"))}</li><li class="on">${T(L("Jawab dan jelaskan", "Answer and explain"))}</li><li class="${M.phase === "fb" ? "on" : ""}">${T(L("Lanjut", "Continue"))}</li></ol>` : "";
+  if (it.point) body += `<span class="chip l">${T(L("Poin", "Point"))}: ${esc(T(it.point))}</span>`;
+  if (it.vis && it.type !== "evidence") body += lvis(it.vis, T, it.o || {});
+  if (M.obs && !it.vis && it.type !== "evidence") body += `<details class="obsre"><summary>${T(L("Lihat lagi pengamatan", "See the observation again"))}</summary>${obsVis(M.obs, M.demo)}</details>`;
+  if (it.type === "evidence") body += `<p class="q">${esc(T(it.prompt))}</p><div class="evw">${lvis(it.vis, T, it.o || {})}${it.zones.map((z) => `<button class="evz ${st.resp === z.id ? (M.phase === "fb" ? (z.id === it.key ? "right" : "wrong") : "on") : ""}" data-evz="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%" aria-label="${esc(T(z.t))}" ${M.phase !== "ask" ? "disabled" : ""}></button>`).join("")}</div>${st.resp ? `<p class="dim">${T(L("Kamu memilih", "You picked"))}: <b>${esc(T(it.zones.find((z) => z.id === st.resp).t))}</b></p>` : ""}`;
   if (it.stimulus) body += `<div class="stim">${esc(T(it.stimulus))}</div>`;
   const dg = it.diagram;
   if (dg) body += diagram(dg, T, { animate: !S.reduced, arrows: dg === "membrane" && M.phase !== "ask", T: Z.id === "Z07" && S.scenario === "thick" ? 2 : 1, bound: M.phase === "ask" ? 0 : 3 });
@@ -880,9 +937,10 @@ function renderMission(M) {
       const fb = it.fb || {};
       if (r.t1 && r.t2) { cls = "ok"; head = T(X.correct); msg = T(fb.both) || ""; } else if (r.t1) { cls = "part"; head = T(X.partial); msg = T(fb.t1 || X.t1ok); } else if (r.t2) { cls = "part"; head = T(X.partial); msg = T(fb.t2 || X.t2ok); } else { msg = T(fb.none || X.bothNo); }
     } else if (it.type === "match") { cls = r.correct ? "ok" : r.n ? "part" : "no"; head = r.correct ? T(X.correct) : `${r.n}/${r.of} ${T(L("pasangan tepat", "pairs right"))}`; }
-    else { cls = r.correct ? "ok" : "no"; head = r.correct ? T(X.correct) : T(X.notYet); }
+    else { cls = r.correct ? "ok" : "no"; head = r.correct ? T(X.correct) : T(X.notYet); if (it.why) msg = T(it.why); }
+    if (Z.id === "CASE" && M.i === M.items.length - 1) msg += ` ${T(L("Poin kasus", "Case points"))}: ${M.st.filter((x) => x.result?.correct && x.attempts === 1).length}/${M.items.length}.`;
     const kind = r.correct ? (st.hint === 0 && !st.revealed && st.attempts === 1 ? "independent" : "assisted") : "needs_review";
-    body += `<div class="fb ${cls}" role="status"><b>${esc(head)}</b>${msg ? esc(msg) + " " : ""}<div style="margin-top:6px">${esc(T(Z.explain))}</div><div style="margin-top:8px"><span class="st ${kind}">${T(X[kind])}</span> <span class="dim">${T(UI.notMastery)}</span></div></div>`;
+    body += `<div class="fb ${cls}" role="status"><b>${esc(head)}</b>${msg ? esc(msg) + " " : ""}${it.fb || it.why ? "" : `<div style="margin-top:6px">${esc(T(Z.explain))}</div>`}<div style="margin-top:8px"><span class="st ${kind}">${T(X[kind])}</span> <span class="dim">${T(UI.notMastery)}</span></div></div>`;
   }
   if (M.phase === "skipped") body += `<div class="fb def" role="status"><b>${T(X.deferred)}</b>${esc(T(Z.explain))}</div>`;
   const canCheck = M.phase === "ask" && answered(it, st.resp);
@@ -892,7 +950,7 @@ function renderMission(M) {
     : M.phase === "fb"
       ? `${st.result.correct ? "" : `<button class="btn soft" data-retry>${I("review", 18)} ${T(UI.retry)}</button>`}<button class="btn pri" data-nextitem>${last ? (M.ctx === "adventure" ? T(UI.resume) + " ▸" : T(X.finish)) : T(X.nextItem) + " ▸"}</button>`
       : `<button class="btn pri" data-finish>${M.ctx === "adventure" ? T(UI.resume) + " ▸" : T(X.finish)}</button>`;
-  return `<div class="ph"><div style="flex:1"><div class="row" style="gap:6px"><span class="chip t">${esc(Z.code)}</span><span class="chip y">${esc(depthName)}</span>${M.items.length > 1 ? `<span class="chip">${T(X.item)} ${M.i + 1} ${T(X.of)} ${M.items.length}</span>` : ""}</div><h3>${T(Z.code === "TUT-00" ? UI.tutorial : UI.mission)}: ${esc(T(Z.title))}</h3></div><button class="btn ico" data-read aria-label="${T(X.readAloud)}">${I("vol", 20)}</button></div>
+  return `<div class="ph"><div style="flex:1"><div class="row" style="gap:6px"><span class="chip t">${esc(Z.code)}</span><span class="chip y">${esc(depthName)}</span>${M.items.length > 1 ? `<span class="chip">${T(X.item)} ${M.i + 1} ${T(X.of)} ${M.items.length}</span>` : ""}</div><h3>${lbl ? `${T(UI.mission)}: ${esc(T(lbl))}` : Z.title ? `${T(Z.code === "TUT-00" ? UI.tutorial : UI.mission)}: ${esc(T(Z.title))}` : esc(T(Z.name))}</h3></div><button class="btn ico" data-read aria-label="${T(X.readAloud)}">${I("vol", 20)}</button></div>
     <div class="pb">${body}</div><div class="pf">${foot}</div>`;
 }
 
@@ -929,7 +987,8 @@ function labVisual(sim, v, res) {
       <g transform="translate(110,140)"><circle r="80" fill="#a52a3f"/><circle r="50" fill="#12050a"/><text y="118" text-anchor="middle" fill="#C9D6E2" font-size="13" font-family="Lexend">baseline r₀</text></g>
       <g transform="translate(290,140)"><circle r="80" fill="#a52a3f"/><circle r="${Math.max(6, 50 * r)}" fill="#12050a" stroke="#0F8ABE" stroke-width="2"/><text y="118" text-anchor="middle" fill="#9fdcff" font-size="13" font-family="Lexend">r = ${fmt(r)} r₀</text></g></svg>`;
   }
-  if (sim === "SIM04") return diagram("hb", T, { bound: Math.max(0, Math.min(4, Math.round(4 * Math.min(1, res.main) * 0.999 + 0.0001))) }).replace('class="dgm"', 'class="dgm" style="margin:0;height:300px"');
+  // Hb fix (Lembar Detail Revisi): capacity sets how many Hb icons there are; saturation sets the share of filled sites per icon.
+  if (sim === "SIM04") return lvis("hbcap", T, { cap: Math.round(v.hb * 100) / 100, sat: Math.round(v.sat * 100) / 100 }).replace('class="dgm lvg"', 'class="dgm lvg" style="margin:0;height:300px"');
   return `<canvas id="labcv" width="800" height="600"></canvas>`;
 }
 function labAnim() {
@@ -1059,17 +1118,19 @@ function mountFlat(host, Z) { if (!host || !flat()) return; host.insertAdjacentH
 
 // ---------- review ----------
 function renderReview() {
-  const due = ZONES.filter((z) => ["deferred", "needs_review"].includes(S.missions[z.id]?.assess));
-  const row = (z) => { const m = S.missions[z.id] || {}; const ev = m.evidence || "none"; return `<tr><td><b>${z.id}</b></td><td>${esc(z.code)} · ${esc(T(z.title))}</td><td><span class="st ${ev}">${T(X[ev === "deferred" ? "deferredS" : ev] || X.none)}</span></td><td><button class="btn sm ${["deferred", "needs_review"].includes(m.assess) ? "pri" : ""}" data-rv="${z.id}">${T(X.doIt)}</button></td></tr>`; };
+  // Lembar Detail Revisi: review only the level's core missions (SMP 4, SMA case series); SD reviews happen in the story's checks
+  const list = [...ZONES, ...(S.depth === "A" ? [CASEZ] : [])].filter((z) => isCore(z) && z.items[S.depth || "I"]);
+  const due = list.filter((z) => ["deferred", "needs_review"].includes(S.missions[z.id]?.assess));
+  const row = (z) => { const m = S.missions[z.id] || {}; const ev = m.evidence || "none"; return `<tr><td><b>${z.id === "CASE" ? "★" : z.id}</b></td><td>${esc(T(CORE_LBL[S.depth]?.[z.id] || z.title || z.name))}</td><td><span class="st ${ev}">${T(X[ev === "deferred" ? "deferredS" : ev] || X.none)}</span></td><td><button class="btn sm ${["deferred", "needs_review"].includes(m.assess) ? "pri" : ""}" data-rv="${z.id}">${T(X.doIt)}</button></td></tr>`; };
   $("#review").innerHTML = shell("review", `<span class="chip y">${T(X.nav.review)}</span><h1 class="ptitle">${T(UI.review)}</h1><p class="muted">${T(X.reviewSub)}</p>
     <div class="row" style="margin:10px 0 18px"><span class="chip">${T(UI.depth)}: <b>${esc(T(DEPTHS.find((d) => d.id === S.depth)?.name) || "—")}</b></span><button class="btn sm" id="rvDepth">✎ ${T(UI.depth)}</button></div>
     <div class="card"><h3>${due.length ? T(L(`${due.length} misi perlu perhatian`, `${due.length} missions need attention`)) : T(X.nothingDue)}</h3>
     ${due.length ? `<div class="scroll"><table><thead><tr><th>${T(X.zone)}</th><th>${T(UI.mission)}</th><th>Status</th><th></th></tr></thead><tbody>${due.map(row).join("")}</tbody></table></div>` : ""}</div>
     <div class="card" style="margin-top:18px"><h3>${T(X.challenge)}</h3><p class="dim">${T(L("Semua misi chapter pada jenjang yang dipilih. Opsi diacak dengan ID tetap.", "Every chapter mission at your chosen depth. Options are shuffled with fixed IDs."))}</p>
-    <div class="scroll"><table><thead><tr><th>${T(X.zone)}</th><th>${T(UI.mission)}</th><th>${T(L("Bukti terakhir", "Latest evidence"))}</th><th></th></tr></thead><tbody>${ZONES.map(row).join("")}</tbody></table></div></div>`);
+    <div class="scroll"><table><thead><tr><th>${T(X.zone)}</th><th>${T(UI.mission)}</th><th>${T(L("Bukti terakhir", "Latest evidence"))}</th><th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div></div>`);
   bindCommon($("#review"));
   $("#rvDepth").onclick = async () => { await pickDepth(false); renderReview(); };
-  $$("[data-rv]").forEach((b) => (b.onclick = async () => { if (!S.depth) { const d = await pickDepth(true); if (!d) return; } const z = ZONES.find((x) => x.id === b.dataset.rv); await openMission(z, { ctx: "review" }); renderReview(); }));
+  $$("[data-rv]").forEach((b) => (b.onclick = async () => { if (!S.depth) { const d = await pickDepth(true); if (!d) return; } const z = list.find((x) => x.id === b.dataset.rv); await openMission(z, { ctx: "review" }); renderReview(); }));
 }
 
 // ---------- progress & journal ----------
@@ -1086,13 +1147,21 @@ function conceptStatus() {
   return out;
 }
 function fourDims() {
-  const totalHs = ZONES.reduce((a, z) => a + z.hotspots.length, 0), disc = Object.keys(S.discoveries).length, done = S.adv.completed.length;
-  const evCount = (k) => ZONES.filter((z) => S.missions[z.id]?.evidence === k).length;
+  // Lembar Detail Revisi: core progress per level (SD 3 scenes in the story, SMP 4 core missions, SMA one case series), kept apart from Atlas visits & enrichment
+  const totalHs = ZONES.reduce((a, z) => a + z.hotspots.length, 0), disc = Object.keys(S.discoveries).length;
+  const cp = coreProgress() || { n: S.adv.completed.length, t: ZONES.length, u: L("zona", "zones") };
+  const lp = LRN ? LRN.learnProgress() : { n: 0, total: 1 };
+  const evCount = (k) => [...ZONES, CASEZ].filter((z) => isCore(z) && S.missions[z.id]?.evidence === k).length;
+  const cr = (S.coreRes || {})[S.depth] || {};
+  const rows = Object.entries(cr).filter(([, v]) => "choice" in v);
   return `<div class="grid4">
-    <div class="card" style="background:var(--tT)"><span class="dim">${T(X.dimStory)}</span><div class="big">${done}<small class="dim" style="font-size:16px">/${ZONES.length}</small></div><div class="bar" style="margin-top:10px"><i style="width:${(done / ZONES.length) * 100}%"></i></div></div>
+    <div class="card" style="background:var(--tC)"><span class="dim">Adventure · ${T(cp.u)}</span><div class="big">${cp.n}<small class="dim" style="font-size:16px">/${cp.t}</small></div><div class="bar" style="margin-top:10px"><i style="width:${(cp.n / cp.t) * 100}%"></i></div></div>
+    <div class="card" style="background:var(--tG)"><span class="dim">Learning · ${T(L("adegan inti", "core scenes"))}</span><div class="big">${lp.n}<small class="dim" style="font-size:16px">/${lp.total}</small></div><div class="bar" style="margin-top:10px"><i style="width:${(lp.n / lp.total) * 100}%"></i></div></div>
     <div class="card" style="background:var(--tM)"><span class="dim">${T(X.dimEvidence)}</span><div class="big">${evCount("independent")}</div><div class="dim">${T(X.independent)} · ${evCount("assisted")} ${T(X.assisted)} · ${evCount("needs_review")} ${T(X.needs_review)} · ${evCount("deferred")} ${T(X.deferredS)}</div></div>
-    <div class="card" style="background:var(--tL)"><span class="dim">${T(X.dimDisc)}</span><div class="big">${disc}<small class="dim" style="font-size:16px">/${totalHs}</small></div><div class="bar" style="margin-top:10px"><i style="width:${(disc / totalHs) * 100}%"></i></div></div>
-    <div class="card" style="background:var(--tY)"><span class="dim">${T(X.dimExp)}</span><div class="big">${S.runs.length}</div><div class="dim">run · SIM-01–04</div></div></div>`;
+    <div class="card" style="background:var(--tL)"><span class="dim">${T(L("Penemuan (eksplorasi, di luar progres inti)", "Discoveries (exploration, outside core progress)"))}</span><div class="big">${disc}<small class="dim" style="font-size:16px">/${totalHs}</small></div><div class="bar" style="margin-top:10px"><i style="width:${(disc / totalHs) * 100}%"></i></div></div></div>
+    ${rows.length ? `<div class="card" style="margin-top:14px"><h3>${T(L("Sebab-akibat: pilihan dan alasan", "Cause and effect: choice and reason"))}</h3><p class="dim">${T(L("Untuk guru: pilihan benar dan alasan benar dicatat terpisah (percobaan pertama yang tercatat terakhir).", "For teachers: correct choice and correct reason are recorded separately."))}</p>
+      <table class="ctab"><tr><th>${T(L("Misi", "Mission"))}</th><th>${T(L("Pilihan", "Choice"))}</th><th>${T(L("Alasan", "Reason"))}</th></tr>${rows.map(([k, v]) => `<tr><td>${esc(T(CORE_LBL[S.depth]?.[k.split(":")[0]] || L(k, k)))}</td><td>${v.choice ? "✓" : "✗"}</td><td>${v.reason ? "✓" : "✗"}</td></tr>`).join("")}</table></div>` : ""}
+    ${S.depth === "A" && S.caseA ? `<div class="card" style="margin-top:14px"><h3>${T(L("Misi akhir kasus", "Final case mission"))}</h3><div class="big">${S.caseA.points}<small class="dim" style="font-size:16px">/${S.caseA.of} ${T(L("poin", "points"))}</small></div><p class="dim">${T(L("Membaca kedua data · mengaitkan ventilasi–pertukaran gas–transport · batas simpulan", "Reading both data sets · linking ventilation–gas exchange–transport · limits of the conclusion"))}</p></div>` : ""}`;
 }
 function renderProgress() {
   const cs = conceptStatus(), totalHs = ZONES.reduce((a, z) => a + z.hotspots.length, 0), disc = Object.keys(S.discoveries).length, done = S.adv.completed.length;

@@ -29,7 +29,7 @@ export function diagram(kind, T, opts = {}) {
         <g color="${p ? "#3BA4EC" : "#9C7FE0"}" stroke="${p ? "#3BA4EC" : "#9C7FE0"}" stroke-width="4"><path d="${p ? "M186 14 V52" : "M186 52 V14"}" marker-end="url(#ah)"/></g>${txt(196, 34, p ? t("udara masuk", "air in") : t("udara keluar", "air out"), "lb", "start")}
         ${opts.kpa ? txt(20, 196 - 0, (p ? "P alv ≈ −1" : "P alv ≈ +1") + " cmH₂O " + t("(relatif)", "(relative)"), "lb cyan", "start").replace('y="196"', 'y="186"') : ""}
         ${txt(292, 150, t("diafragma", "diaphragm"), "lb gold", "end")}
-        ${txt(160, 14, t("udara luar: tekanan 0 (acuan)", "outside air: pressure 0 (reference)"), "lb sm")}`, t("Diagram diafragma", "Diaphragm diagram"));
+        ${opts.qual ? txt(160, 190, p ? t("tekanan di paru lebih RENDAH dari udara luar", "pressure in the lungs LOWER than outside") : t("tekanan di paru lebih TINGGI dari udara luar", "pressure in the lungs HIGHER than outside"), "lb cyan") + txt(160, 14, t("udara luar", "outside air"), "lb sm") : txt(160, 14, t("udara luar: tekanan 0 (acuan)", "outside air: pressure 0 (reference)"), "lb sm")}`, t("Diagram diafragma", "Diaphragm diagram"));
     }
     case "pharynx":
       return svg("0 0 320 240", `
@@ -93,7 +93,7 @@ export function diagram(kind, T, opts = {}) {
         ${txt(306, 26, "O₂ " + t("tinggi", "high") + " · CO₂ " + t("rendah", "low"), "lb cyan", "end")}
         ${txt(306, 212, "O₂ " + t("rendah", "low") + " · CO₂ " + t("tinggi", "high"), "lb cyan", "end")}
         ${txt(306, 96 - h / 2 - 6, t("membran respirasi", "respiratory membrane") + (th !== 1 ? ` · ×${th}` : ""), "lb gold", "end")}
-        ${opts.arrows ? `<g color="#0F8ABE" stroke="#0F8ABE" stroke-width="4"><path d="M120 40 V150" marker-end="url(#ah)"/></g><g color="#9C7FE0" stroke="#9C7FE0" stroke-width="4"><path d="M200 150 V40" marker-end="url(#ah)"/></g>${txt(130, 62, "O₂", "lb cyan", "start")}${txt(210, 62, "CO₂", "lb gold", "start")}` : ""}`, t("Inset membran respirasi", "Respiratory membrane inset"));
+        ${opts.arrows ? `<g color="#0F8ABE" stroke="#0F8ABE" stroke-width="4"><path d="M120 40 V150" marker-end="url(#ah)"/></g><g color="#9C7FE0" stroke="#9C7FE0" stroke-width="4"><path d="M200 150 V40" marker-end="url(#ah)"/></g>${txt(130, 62, "O₂", "lb cyan", "start")}${txt(210, 62, "CO₂", "lb vio", "start")}` : ""}`, t("Inset membran respirasi", "Respiratory membrane inset"));
     }
     case "hb": {
       const n = opts.bound ?? 0;

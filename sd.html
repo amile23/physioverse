@@ -121,6 +121,14 @@ details.more summary{cursor:pointer;font-weight:800;min-height:32px;display:flex
 .lbl{font:800 14px Nunito,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:#1C2433}
 .rm .bob,.rm .float,.rm .pulse{animation:none}
 @media (prefers-reduced-motion:reduce){.bob,.float,.pulse{animation:none}}
+.order.pics button{display:grid;justify-items:center;gap:4px;padding:10px;min-width:120px}.order.pics svg{width:56px;height:56px}.order.pics button.hint{outline:4px solid #FAC172;animation:glow 1.2s ease-in-out infinite}
+.qmap{border-radius:16px;overflow:hidden;margin:8px 0;border:2px solid var(--line)}.qmap svg{display:block;width:100%;height:auto}
+.qmap .hot circle{fill:rgba(255,255,255,.28);stroke:#fff;stroke-width:16;stroke-dasharray:30 20}.qmap .hot.hint circle{stroke:#FAC172;stroke-width:30;stroke-dasharray:none;animation:glow 1.2s ease-in-out infinite}
+.qmap .hot.ok circle{stroke:#7EA00E;stroke-width:30;stroke-dasharray:none}.qmap .hot.no circle{stroke:#FF8357;stroke-width:30;stroke-dasharray:none}
+.qmap .hot button{width:100%;height:100%;border-radius:50%;background:transparent;border:0;cursor:pointer;padding:0;min-height:0}
+.q2{margin:12px 0 6px}.qpic{width:100%;max-width:420px;height:auto;display:block;margin:6px 0 10px}
+details.extra{margin:14px 0;text-align:left}details.extra summary{cursor:pointer;font-weight:800}details.extra p{margin:8px 0}
+@keyframes glow{50%{opacity:.55}}
 </style>
 </head>
 <body>
@@ -186,11 +194,11 @@ details.more summary{cursor:pointer;font-weight:800;min-height:32px;display:flex
   <svg id="alv" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="alvT"><title id="alvT"></title>
    <defs><linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#8f7fc4"/><stop offset=".5" stop-color="#9A4A6E"/><stop offset="1" stop-color="#e2333f"/></linearGradient>
    <marker id="ahB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1F9AD8"/></marker>
-   <marker id="ahY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D99A45"/></marker></defs>
+   <marker id="ahY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9C7FE0"/></marker></defs>
    <rect x="182" y="-5" width="36" height="50" fill="#cfe8fb" stroke="#0F8ABE" stroke-width="3"/>
    <circle cx="200" cy="125" r="92" fill="#FBE4DF" stroke="#E79796" stroke-width="3"/>
    <path d="M-10 236 C80 236 110 262 200 262 C290 262 320 236 410 236" fill="none" stroke="url(#cap)" stroke-width="38" stroke-linecap="round"/>
-   <g id="netArrows" opacity="0"><path d="M150 150 V222" stroke="#1F9AD8" stroke-width="6" marker-end="url(#ahB)"/><path d="M250 228 V156" stroke="#D99A45" stroke-width="6" marker-end="url(#ahY)"/></g>
+   <g id="netArrows"><path id="arrO2" opacity="0" d="M150 150 V222" stroke="#1F9AD8" stroke-width="6" marker-end="url(#ahB)"/><path id="arrCO2" opacity="0" d="M250 228 V156" stroke="#9C7FE0" stroke-width="6" marker-end="url(#ahY)"/></g>
    <text class="lbl" x="200" y="22" text-anchor="middle" font-size="13" id="aL1"></text>
    <text class="lbl" x="128" y="95" font-size="15" id="aL2"></text>
    <text class="lbl" x="392" y="206" font-size="12" text-anchor="end" id="aL3"></text>
@@ -223,14 +231,14 @@ const TX = {
  back: { id: '← Kembali ke PhysioVerse', en: '← Back to PhysioVerse' }, home: { id: 'Judul', en: 'Title' },
  skip: { id: 'Lewati', en: 'Skip' }, prev: { id: '← Kembali', en: '← Back' }, next: { id: 'Lanjut', en: 'Next' }, go: { id: 'Ayo mulai!', en: "Let's go!" },
  listen: { id: '🔊 Dengarkan', en: '🔊 Listen' }, stop: { id: '■ Berhenti', en: '■ Stop' },
- journey: { id: 'Perjalanan Oksi', en: "Oxy's journey" }, auto: { id: 'Jalan otomatis', en: 'Auto-move' },
- moveIn: { id: 'Gerakkan Oksi', en: 'Move Oxy' }, moveOut: { id: 'Antar Kodi keluar', en: 'Take Kodi out' }, pause: { id: 'Berhenti', en: 'Pause' },
+ journey: { id: 'Perjalanan Oksi', en: "Oxy's journey" }, auto: { id: 'Putar otomatis', en: 'Autoplay' },
+ moveIn: { id: 'Ikuti Oksi', en: 'Follow Oxy' }, moveOut: { id: 'Antar Kodi keluar', en: 'Take Kodi out' }, pause: { id: 'Jeda', en: 'Pause' },
  moveNote: { id: 'Tombol ini menggerakkan Oksi di peta. Kamu tidak perlu menahan napas.', en: "This button moves Oxy on the map. You don't need to hold your breath." },
  nextPt: { id: 'Titik berikutnya', en: 'Next stop' }, of: { id: 'dari', en: 'of' },
  tipIn: { id: 'Inspirasi: diafragma berkontraksi dan mendatar, rongga dada membesar, udara masuk.', en: 'Inhaling: the diaphragm contracts and flattens, the chest gets bigger, air flows in.' },
  tipOut: { id: 'Ekspirasi: diafragma melemas dan melengkung ke atas, rongga dada mengecil, udara keluar.', en: 'Exhaling: the diaphragm relaxes and domes upward, the chest gets smaller, air flows out.' },
  guideH: { id: 'Ayo jalan!', en: "Let's move!" },
- guideP: { id: 'Ketuk tombol biru <b>Gerakkan Oksi</b> (atau tekan Spasi). Ketuk lagi untuk berhenti. Oksi mengikuti garis kuning menuju titik', en: 'Tap the blue <b>Move Oxy</b> button (or press Space). Tap again to pause. Oxy follows the yellow line to' },
+ guideP: { id: 'Ketuk <b>Ikuti Oksi</b> sekali (atau tekan Spasi): Oksi bergerak sampai penanda berikutnya. Ketuk <b>Jeda</b> untuk berhenti. Penanda berikutnya:', en: 'Tap <b>Follow Oxy</b> once (or press Space): Oxy moves to the next marker. Tap <b>Pause</b> to stop. Next marker:' },
  diaNote: { id: 'Lihat garis merah di bawah paru-paru — itu diafragma. Perhatikan gerakannya saat udara masuk.', en: 'See the red line under the lungs — that is the diaphragm. Watch how it moves as air flows in.' },
  play: { id: 'Main sebentar', en: 'Quick activity' }, learn: { id: 'Belajar', en: 'Learn' },
  more: { id: 'Baca selengkapnya', en: 'Read more' }, didyou: { id: 'Tahukah kamu?', en: 'Did you know?' },
@@ -270,7 +278,16 @@ const TX = {
  ready: { id: 'Siap hembuskan napas', en: 'Ready to breathe out' },
 };
 /* opening scenes — science per Master Revision Book PV-059/060 (no "every cell", no breath-holding numbers, no single breathing rate) */
+const KID = (x, y, run) => `<g transform="translate(${x} ${y})" stroke-linecap="round"><circle cy="-46" r="20" fill="#F3C9A8" stroke="#9A6A4A" stroke-width="2.5"/><path d="M-20 -54 q20 -26 40 0" fill="#5A3A28"/><circle cx="-7" cy="-46" r="2.6" fill="#1C2433"/><circle cx="7" cy="-46" r="2.6" fill="#1C2433"/><path d="M-6 -36 q6 5 12 0" stroke="#9A4A4A" stroke-width="2.4" fill="none"/>${run ? '<path d="M-16 -60 q-6 6 -2 12" stroke="#7FC3EE" stroke-width="3" fill="none"/><path d="M18 -62 q6 6 2 12" stroke="#7FC3EE" stroke-width="3" fill="none"/>' : ''}<rect x="-18" y="-24" width="36" height="44" rx="12" fill="${run ? '#FF8357' : '#54C0CC'}"/>${run ? '<path d="M-16 -14 L-34 -28 M16 -14 L32 -30" stroke="#F3C9A8" stroke-width="8"/><path d="M-8 20 L-22 50 M8 20 L18 50" stroke="#38507A" stroke-width="10"/>' : '<path d="M-16 -12 L-26 10 M16 -12 L26 10" stroke="#F3C9A8" stroke-width="8"/><path d="M-10 20 L-10 30 L26 30 L26 52 M10 20 L10 30" stroke="#38507A" stroke-width="10" fill="none"/>'}</g>`;
+const WAVE = (x, y, n) => { let d = `M${x} ${y}`; for (let i = 0; i < n * 2; i++) d += ` q${60 / n / 2} ${i % 2 ? 7 : -7} ${60 / n} 0`; return `<path d="${d}" stroke="#1F9AD8" stroke-width="3" fill="none" stroke-dasharray="5 6" class="flow"/>`; };
 const OPEN = [
+ { t: { id: 'Halo, aku Oksi, si oksigen! Aku ikut udara masuk lewat hidungmu. Ayo lihat ke mana aku pergi.', en: "Hi, I'm Oxy, the oxygen! I come in with the air through your nose. Let's see where I go." },
+  s: () => `<rect width="400" height="240" fill="#E1EEF6"/><rect x="40" y="168" width="140" height="14" rx="7" fill="#C9B79C"/><rect x="58" y="182" width="10" height="40" fill="#C9B79C"/><rect x="150" y="182" width="10" height="40" fill="#C9B79C"/>${KID(120, 150, false)}${WAVE(90, 214, 2)}${T(120, 234, L({ id: 'sedang duduk: napas tenang', en: 'sitting: calm breathing' }), 13)}${U(250, 60, 120)}` },
+ { t: { id: 'Setelah bermain, napasmu jadi lebih cepat. Ikuti aku dari hidung sampai ke paru-paru!', en: 'After playing, you breathe faster. Follow me from the nose to the lungs!' },
+  s: () => `<rect width="400" height="240" fill="#FFF3D9"/><circle cx="320" cy="200" r="22" fill="#FAC172" stroke="#D99A45" stroke-width="3"/><path d="M302 190 q18 10 36 0 M320 178 v44" stroke="#D99A45" stroke-width="2" fill="none"/>${KID(190, 150, true)}${WAVE(160, 214, 5)}${T(190, 234, L({ id: 'selesai bermain: napas lebih cepat', en: 'done playing: faster breathing' }), 13)}${U(40, 40, 96)}` },
+];
+// old opening pages (molecule, atoms, gas %, cells, rates, two phases) are kept as extra reading in My Body Book
+const EXTRA = [
  { t: { id: 'Halo! Aku Oksi, sebuah molekul oksigen (O₂) — dua atom oksigen yang bergandengan. Aku melayang di udara di sekitarmu. Tidak terlihat, tapi selalu ada!', en: 'Hi! I’m Oxy, an oxygen molecule (O₂) — two oxygen atoms holding hands. I float in the air around you. You can’t see me, but I’m always there!' },
   s: () => `<rect width="400" height="240" fill="#E1EEF6"/><circle cx="200" cy="120" r="80" fill="#fff"/>${pair(40, 50, 0)}${pair(320, 40, -1)}${pair(60, 190, -2)}${pair(330, 180, -3)}${U(130, 70, 140)}` },
  { t: { id: 'Udara yang kamu hirup bukan cuma aku. Isinya kira-kira 78% nitrogen, 21% oksigen, dan sedikit gas lain. Tubuhmu memakai oksigennya.', en: 'The air you breathe isn’t only me. It is about 78% nitrogen, 21% oxygen and a little of other gases. Your body uses the oxygen.' },
@@ -333,7 +350,7 @@ const say = (m) => { $('#live').textContent = ''; setTimeout(() => ($('#live').t
 /* progress (PV-038): checkpoint, phase, stickers, quiz attempts — survives refresh and closing the frame */
 let P = load();
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.v === 1) return v; } catch {} return { v: 1, next: 0, phase: 'new', stickers: [], quiz: { attempts: 0, first: null, best: null, last: null }, done: false }; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} post('pv:progress', { next: P.next, phase: P.phase, stickers: P.stickers.length, done: P.done }); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} post('pv:progress', { next: P.next, phase: P.phase, stickers: P.stickers.length, done: P.done, core: P.core || 0 }); }
 /* parent bridge (PV-080/083): same-origin messages only */
 const inFrame = window.parent !== window;
 function post(type, data = {}) { if (inFrame) try { window.parent.postMessage({ type, ...data }, location.origin); } catch {} }
@@ -378,7 +395,7 @@ let rerender = () => {};
 /* ================= title ================= */
 $('#start').onclick = () => { if (P.phase === 'new' || P.done) { if (P.done) resetProgress(); show('open'); oi = 0; openScene(); } else startGame(true); };
 $('#restart').onclick = () => { resetProgress(); show('open'); oi = 0; openScene(); };
-function resetProgress() { P = { v: 1, next: 0, phase: 'new', stickers: P.stickers, quiz: P.quiz, done: false }; save(); staticText(); } // stickers & quiz history are kept
+function resetProgress() { P = { v: 1, next: 0, phase: 'new', stickers: P.stickers, quiz: P.quiz, done: false, core: 0 }; save(); staticText(); } // stickers & quiz history are kept
 const backPV = () => { speakStop(); stopMove(); if (inFrame) post('pv:close'); else location.href = 'index.html'; };
 $('#backPV').onclick = backPV; $('#openBook').onclick = () => openBook('title'); $('#bookB').onclick = () => openBook('game');
 $('#homeB').onclick = () => { stopMove(); show('title'); staticText(); };
@@ -393,9 +410,9 @@ function openScene() {
  $('#onext').textContent = oi === OPEN.length - 1 ? t('go') : t('next'); $('#oback').disabled = oi === 0; $('#onext').focus({ preventScroll: true });
 }
 rerender = () => { if ($('#open').classList.contains('on')) openScene(); else if ($('#game').classList.contains('on')) redrawPanel(); else if ($('#quiz').classList.contains('on')) askQ(); else if ($('#book').classList.contains('on')) openBook(bookFrom); };
-$('#onext').onclick = () => { if ($('#dtext').textContent.length < full.length) { clearInterval(typer); $('#dtext').textContent = full; return; } oi++; if (oi >= OPEN.length) { P.phase = 'in'; P.next = 0; save(); startGame(false); } else openScene(); };
+$('#onext').onclick = () => { if ($('#dtext').textContent.length < full.length) { clearInterval(typer); $('#dtext').textContent = full; return; } oi++; if (oi >= OPEN.length) { P.phase = 'in'; P.next = 0; setCore(1); startGame(false); } else openScene(); };
 $('#oback').onclick = () => { if (oi > 0) { oi--; openScene(); } };
-$('#skip').onclick = () => { P.phase = 'in'; P.next = 0; save(); startGame(false); };
+$('#skip').onclick = () => { P.phase = 'in'; P.next = 0; setCore(1); startGame(false); };
 $('#speakO').onclick = (e) => speak(L(OPEN[oi].t), e.currentTarget);
 /* ================= map & route ================= */
 // the illustration's own dotted airway (1671×941): nose → pharynx → larynx → trachea → right main bronchus → bronchiole → alveolus
@@ -410,7 +427,16 @@ $('#cps').innerHTML = CP.map((c, i) => `<g id="cp${i}" transform="translate(${c.
 const map = $('#map'), hero = $('#hero'), move = $('#move'), panel = $('#panel');
 let raf = 0, s = 0, moving = false, paused = false, state = 'in', dia = 0, firstMove = true, last = 0, view = { kind: 'guide' };
 const cam = { cx: MW / 2, cy: MH / 2, h: MH };
+// Lembar Detail Revisi: three core markers (nose → airway to the lungs → tiny air sacs); all 7 stops stay explorable in My Body Book
+const MK = [0, 3, 6];
+const MKT = [{ n: { id: 'Hidung', en: 'Nose' }, p: { id: 'Udara masuk lewat hidung. Rambut halus dan lendir menangkap sebagian debu.', en: 'Air comes in through the nose. Fine hairs and mucus trap some dust.' } },
+ { n: { id: 'Saluran menuju paru-paru', en: 'The airway to the lungs' }, p: { id: 'Udara turun lewat batang tenggorok, lalu bercabang ke paru-paru kanan dan kiri.', en: 'Air goes down the windpipe, then branches into the right and left lungs.' } },
+ { n: { id: 'Kantong udara kecil', en: 'Tiny air sacs' }, p: { id: 'Di ujung cabang ada kantong udara kecil (alveolus). Di sinilah oksigen masuk ke darah.', en: 'At the ends of the branches are tiny air sacs (alveoli). This is where oxygen goes into the blood.' } }];
+let exploring = null, autoT = 0;
+const nextMark = () => MK.find((m) => m >= P.next);
+function setCore(n) { P.core = Math.max(P.core || 0, n); save(); }
 function startGame(resume) {
+ exploring = null; $('#gameBar')?.classList.remove('exp');
  clearInterval(typer); show('game'); staticText(); cancelAnimationFrame(raf);
  state = P.phase === 'out' ? 'out' : P.phase === 'alv' ? 'alv' : 'in';
  const hu = $('#heroUse'); hu.setAttribute('href', state === 'out' ? '#kodi' : '#oksi'); hu.setAttribute('x', state === 'out' ? '-24' : '-22'); hu.setAttribute('width', state === 'out' ? '48' : '44');
@@ -420,7 +446,7 @@ function startGame(resume) {
  drawProg(); if (P.phase === 'done') { state = 'done'; move.hidden = true; view = { kind: 'done' }; redrawPanel(); } else if (state === 'alv') alveolus(); else if (state === 'out') exhaleStart(); else { view = { kind: 'guide' }; redrawPanel(); }
  raf = requestAnimationFrame((tt) => { last = tt; raf = requestAnimationFrame(loop); });
 }
-function drawProg() { const n = state === 'in' ? P.next : 7; $('#prog').innerHTML = CP.map((_, i) => `<i style="--c:${CPC[i]}" class="${i < n ? 'done' : ''}"></i>`).join(''); $('#prog').setAttribute('aria-label', `${n} ${t('of')} 7`); }
+function drawProg() { const n = state === 'in' ? MK.filter((m) => m < P.next).length : 3; $('#prog').innerHTML = MK.map((m, i) => `<i style="--c:${CPC[m]}" class="${i < n ? 'done' : ''}"></i>`).join(''); $('#prog').setAttribute('aria-label', `${n} ${t('of')} 3`); }
 function setMoveLabel() { $('#moveT').textContent = moving ? t('pause') : state === 'out' ? t('moveOut') : t('moveIn'); $('#moveIc').setAttribute('d', moving ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'); move.setAttribute('aria-pressed', String(moving)); move.classList.toggle('go', moving); }
 function startMove() { if (paused || (state !== 'in' && state !== 'out')) return; moving = true; setMoveLabel(); post('pv:active'); if (firstMove) { firstMove = false; tip(state === 'in' ? t('tipIn') : t('tipOut')); } }
 function stopMove() { moving = false; setMoveLabel(); }
@@ -431,24 +457,35 @@ function tip(m, ms = 4600) { const e = $('#tip'); e.textContent = m; e.classList
 function loop(tt) {
  const dt = Math.min(0.05, (tt - last) / 1000); last = tt;
  if (!$('#game').classList.contains('on')) { raf = 0; return; }
- if (state === 'in' && moving && !paused) { s += 75 * dt; if (P.next < CP.length && s >= cpLen[P.next]) { s = cpLen[P.next]; arrive(P.next); } }
+ if (state === 'in' && moving && !paused) { s += 75 * dt; const m = nextMark(); if (m !== undefined && s >= cpLen[m]) { s = cpLen[m]; P.next = m + 1; save(); arriveMark(m); } else { const k = CP.findIndex((_, i) => i >= P.next && s >= cpLen[i] && !MK.includes(i)); if (k >= 0) { P.next = k + 1; } } }
  if (state === 'out' && moving && !paused) { s -= 110 * dt; if (s <= 0) { s = 0; exhaled(); } }
  const p = route.getPointAtLength(Math.max(0, Math.min(LEN, s))); hero.setAttribute('transform', `translate(${p.x} ${p.y})`);
  const target = moving && state === 'in' ? 1 : moving && state === 'out' ? -0.3 : 0; dia += (target - dia) * Math.min(1, dt * 4);
  $('#diaP').setAttribute('d', `M590 862 Q805 ${768 + dia * 52} 1020 862`);
- const zoomed = state === 'out' || !firstMove || P.next > 0; const tx = zoomed ? p.x : MW / 2, ty = zoomed ? p.y : MH / 2, th = zoomed ? (state === 'out' ? 520 : 420) : MH;
+ const zoomed = false; const tx = zoomed ? p.x : MW / 2, ty = zoomed ? p.y : MH / 2, th = zoomed ? (state === 'out' ? 520 : 420) : MH;
  const k = RM ? 1 : 1 - Math.exp(-dt * 3); cam.cx += (tx - cam.cx) * k; cam.cy += (ty - cam.cy) * k; cam.h += (th - cam.h) * k;
  const ar = map.clientWidth / Math.max(1, map.clientHeight); let h = cam.h, w = h * ar; if (w < 300) { w = 300; h = w / ar; }
+ if (!zoomed) { if (ar < MW / MH) { w = MW; h = MW / ar; } else { h = MH; w = MH * ar; } } // whole map always visible (phones too)
  const cx = w < MW ? Math.max(w / 2, Math.min(MW - w / 2, cam.cx)) : MW / 2, cy = h < MH ? Math.max(h / 2, Math.min(MH - h / 2, cam.cy)) : MH / 2;
  map.setAttribute('viewBox', `${cx - w / 2} ${cy - h / 2} ${w} ${h}`);
  raf = requestAnimationFrame(loop);
+}
+function arriveMark(m) { paused = true; stopMove(); view = { kind: 'mark', i: m }; redrawPanel(); say(L(MKT[MK.indexOf(m)].n)); }
+function follow(m) { clearTimeout(autoT); speakStop(); if (m === 6) { P.phase = 'alv'; setCore(2); alveolus(); return; } paused = false; view = { kind: 'guide' }; redrawPanel(); startMove(); }
+function markPanel(m) {
+ const k = MK.indexOf(m), M = MKT[k];
+ panel.innerHTML = `<span class="k" style="--c:${CPC[m]}">${L({ id: 'Penanda', en: 'Marker' })} ${k + 1} ${t('of')} 3</span><h3>${esc(L(M.n))}</h3><p>${esc(L(M.p))}</p>
+  <div class="act"><button class="ghost small" id="mkL">${t('listen')}</button><button class="ghost small" id="mkPlay">${L({ id: 'Main di sini (pilihan)', en: 'Play here (optional)' })}</button><button class="sky" id="mkGo">${m === 6 ? L({ id: 'Lihat pertukaran gas', en: 'See the gas exchange' }) : t('moveIn')} ▸</button></div>`;
+ $('#mkL').onclick = (e) => speak(L(M.n) + '. ' + L(M.p), e.currentTarget); $('#mkGo').onclick = () => follow(m); $('#mkPlay').onclick = () => { clearTimeout(autoT); view = { kind: 'act', i: m, st: {} }; redrawPanel(); };
+ $('#mkGo').focus({ preventScroll: true }); clearTimeout(autoT); if ($('#auto').checked) autoT = setTimeout(() => view.kind === 'mark' && view.i === m && follow(m), 5000);
 }
 function arrive(i) { paused = true; stopMove(); view = { kind: 'act', i, st: {} }; redrawPanel(); say(L(CP[i].n)); }
 /* ================= panel views ================= */
 const kTag = (i) => `<span class="k" style="--c:${CPC[i]}">${L({ id: 'Titik', en: 'Stop' })} ${i + 1} ${t('of')} 7 · ${L(CP[i].n)}</span>`;
 function redrawPanel() {
  const v = view;
- if (v.kind === 'guide') { const c = CP[Math.min(P.next, 6)]; panel.innerHTML = `<span class="k">${t('nextPt')}: ${P.next + 1} ${t('of')} 7</span><h3>${t('guideH')}</h3><p>${t('guideP')} <b>${esc(L(c.n))}</b>.</p><p class="small">${t('moveNote')}</p><p class="small">${t('diaNote')}</p>`; if ($('#auto').checked && P.next < 7) setTimeout(startMove, 400); return; }
+ if (v.kind === 'guide') { const m = nextMark() ?? 6, c = { n: MKT[MK.indexOf(m)].n }; panel.innerHTML = `<span class="k">${L({ id: 'Penanda berikutnya', en: 'Next marker' })}: ${MK.indexOf(m) + 1} ${t('of')} 3</span><h3>${t('guideH')}</h3><p>${t('guideP')} <b>${esc(L(c.n))}</b>.</p><p class="small">${t('moveNote')}</p><p class="small">${t('diaNote')}</p>`; if ($('#auto').checked && P.next < 7 && !exploring) setTimeout(startMove, 400); return; }
+ if (v.kind === 'mark') return markPanel(v.i);
  if (v.kind === 'act') return activity(v.i);
  if (v.kind === 'card') return card(v.i);
  if (v.kind === 'alv') return alvPanel(v.step);
@@ -498,75 +535,93 @@ function activity(i) {
  $$('[data-s]', panel).forEach((b) => (b.onclick = () => { st.cur = b.dataset.s; activity(i); $(`[data-s="${st.cur}"]`, panel)?.focus(); }));
  $$('[data-o]', panel).forEach((b) => (b.onclick = () => { const j = +b.dataset.o; st.ans[st.k] = { pick: j, right: !!A.steps[st.k].opts[j].ok }; activity(i); ($('#toCard') || $('#stepN') || $(`[data-o="${j}"]`, panel))?.focus(); }));
  const sn = $('#stepN'); if (sn) sn.onclick = () => { st.k++; activity(i); $('[data-o]', panel)?.focus(); };
- const tc = $('#toCard'); if (tc) tc.onclick = () => { if (i === 6) { learned(6); P.next = 7; P.phase = 'alv'; save(); alveolus(); } else { view = { kind: 'card', i }; redrawPanel(); } };
+ const tc = $('#toCard'); if (tc) tc.onclick = () => { if (exploring != null) { view = { kind: 'card', i }; redrawPanel(); return; } if (i === 6) { learned(6); P.next = 7; P.phase = 'alv'; save(); alveolus(); } else { view = { kind: 'card', i }; redrawPanel(); } };
 }
 function learned(i) { if (!P.stickers.includes(i)) { P.stickers.push(i); }  $('#pr' + i).style.display = 'none'; }
 function card(i) {
- const c = CP[i]; learned(i); P.next = Math.max(P.next, i + 1); save(); drawProg();
+ const c = CP[i]; learned(i); if (exploring == null) { P.next = Math.max(P.next, i + 1); drawProg(); } save();
  panel.innerHTML = `${kTag(i)}<h3>${esc(L(c.n))}</h3><p>${esc(L(c.short))}</p><details class="more"><summary>${t('more')}</summary><p>${esc(L(c.more))}</p></details>
  <div class="sticker">${ICON(c.icon)}<span>${t('sticker')} ${esc(L(c.n))}</span></div>
  <div class="act"><button class="ghost small" id="rd">${t('listen')}</button><button class="sky" id="cont">${t('contIn')}</button></div>`;
  panel.scrollTop = 0; $('#rd').onclick = (e) => speak(L(c.short) + ' ' + L(c.more), e.currentTarget);
- $('#cont').onclick = () => { speakStop(); paused = false; view = { kind: 'guide' }; redrawPanel(); }; $('#cont').focus({ preventScroll: true });
+ $('#cont').onclick = () => { speakStop(); if (exploring != null) { exploring = null; openBook('title'); return; } paused = false; view = { kind: 'guide' }; redrawPanel(); }; $('#cont').focus({ preventScroll: true });
 }
 /* ================= alveolus & exhale ================= */
 const at = (el, x, y) => el.setAttribute('transform', `translate(${x} ${y})`);
 function tween(el, a, b, ms, done) { const t0 = performance.now(); const f = (tt) => { let k = Math.min(1, (tt - t0) / (RM ? 1 : ms)); k = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; at(el, a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); if (k < 1) requestAnimationFrame(f); else done && done(); }; requestAnimationFrame(f); }
-function alveolus() { state = 'alv'; stopMove(); move.hidden = true; $('#alv').classList.add('on'); at($('#rbc'), 200, 262); at($('#aO'), 200, 140); at($('#aK'), 208, 258); $('#netArrows').setAttribute('opacity', '0'); view = { kind: 'alv', step: 1 }; redrawPanel(); drawProg(); }
+function alveolus() { state = 'alv'; stopMove(); move.hidden = true; $('#alv').classList.add('on'); at($('#rbc'), 200, 262); at($('#aO'), 200, 140); at($('#aK'), 208, 258); $('#netArrows').setAttribute('opacity', '1'); view = { kind: 'alv', step: 1 }; redrawPanel(); drawProg(); }
 function alvPanel(step) {
- if (step === 1) { panel.innerHTML = `<span class="k">${t('alv1H')}</span><h3>${t('alv1H')}</h3><p>${t('alv1P')}</p><div class="act"><button class="sky" id="a1">${t('watch')}</button></div>`; $('#a1').onclick = () => { $('#a1').disabled = true; $('#netArrows').setAttribute('opacity', '1'); tween($('#aO'), [200, 140], [196, 250], 1600); tween($('#aK'), [208, 258], [214, 130], 1600, () => { view = { kind: 'alv', step: 2 }; redrawPanel(); }); }; $('#a1').focus({ preventScroll: true }); return; }
- if (step === 2) { panel.innerHTML = `<span class="k">${t('alv1H')}</span><h3>${t('alv2H')}</h3><p>${t('alv2P')}</p><div class="act"><button class="ghost small" id="rd">${t('listen')}</button><button class="sky" id="a2">${t('ride')}</button></div>`; $('#rd').onclick = (e) => speak(t('alv2P'), e.currentTarget); $('#a2').onclick = () => { $('#a2').disabled = true; tween($('#rbc'), [200, 262], [440, 236], 1800); tween($('#aO'), [196, 250], [436, 224], 1800, () => { view = { kind: 'alv', step: 3 }; redrawPanel(); }); }; $('#a2').focus({ preventScroll: true }); return; }
- panel.innerHTML = `<span class="k">${t('alv1H')}</span><h3>${t('alv3H')}</h3><p>${t('alv3P')}</p><div class="act"><button class="sky" id="a3">${t('ready')}</button></div>`;
- $('#a3').onclick = () => { P.phase = 'out'; save(); exhaleStart(); }; $('#a3').focus({ preventScroll: true });
+ const O = $('#arrO2'), K = $('#arrCO2');
+ if (step === 1) { O.setAttribute('opacity', '0'); K.setAttribute('opacity', '0'); panel.innerHTML = `<span class="k">${t('alv1H')}</span><h3>${L({ id: 'Kantong udara kecil', en: 'A tiny air sac' })}</h3><p>${L({ id: 'Dinding kantong udara sangat tipis. Di bawahnya ada pembuluh darah kecil.', en: 'The air sac wall is very thin. Under it are tiny blood vessels.' })}</p><div class="act"><button class="sky" id="a1">${t('watch')} ▸</button></div>`; $('#a1').onclick = () => { $('#a1').disabled = true; O.setAttribute('opacity', '1'); tween($('#aO'), [200, 140], [196, 250], 1600, () => { view = { kind: 'alv', step: 2 }; redrawPanel(); }); }; $('#a1').focus({ preventScroll: true }); return; }
+ if (step === 2) { O.setAttribute('opacity', '1'); K.setAttribute('opacity', '0'); const tx2 = L({ id: 'Oksigen masuk ke darah.', en: 'Oxygen goes into the blood.' }); panel.innerHTML = `<span class="k">${t('alv1H')}</span><h3>${tx2}</h3><p class="small">${L({ id: 'Panah biru = oksigen (Oksi).', en: 'Blue arrow = oxygen (Oxy).' })}</p><div class="act"><button class="ghost small" id="rd">${t('listen')}</button><button class="sky" id="a2">${t('next')} ▸</button></div>`; $('#rd').onclick = (e) => speak(tx2, e.currentTarget); $('#a2').onclick = () => { $('#a2').disabled = true; O.setAttribute('opacity', '0.35'); K.setAttribute('opacity', '1'); tween($('#rbc'), [200, 262], [440, 236], 1800); tween($('#aO'), [196, 250], [436, 224], 1800); tween($('#aK'), [208, 258], [214, 130], 1600, () => { view = { kind: 'alv', step: 3 }; redrawPanel(); }); }; $('#a2').focus({ preventScroll: true }); setTimeout(() => speak(tx2), 200); return; }
+ K.setAttribute('opacity', '1'); const tx3 = L({ id: 'Karbon dioksida bergerak dari darah ke kantong udara. Saat kita mengembuskan napas, karbon dioksida ikut keluar.', en: 'Carbon dioxide moves from the blood into the air sac. When we breathe out, carbon dioxide goes out too.' });
+ panel.innerHTML = `<span class="k">${t('alv1H')}</span><h3>${L({ id: 'Giliran Kodi', en: "Kodi's turn" })}</h3><p>${tx3}</p><p class="small">${L({ id: 'Panah ungu = karbon dioksida (Kodi, CO₂).', en: 'Violet arrow = carbon dioxide (Kodi, CO₂).' })}</p><div class="act"><button class="ghost small" id="rd3">${t('listen')}</button><button class="sky" id="a3">${L({ id: 'Embuskan napas', en: 'Breathe out' })} ▸</button></div>`;
+ $('#rd3').onclick = (e) => speak(tx3, e.currentTarget); $('#a3').onclick = () => { P.phase = 'out'; save(); exhaleStart(); }; $('#a3').focus({ preventScroll: true }); setTimeout(() => speak(tx3), 200);
 }
 function exhaleStart() { state = 'out'; paused = false; firstMove = true; s = cpLen[CP.length - 1]; $('#alv').classList.remove('on'); move.hidden = false; const hu = $('#heroUse'); hu.setAttribute('href', '#kodi'); hu.setAttribute('x', '-24'); hu.setAttribute('width', '48'); view = { kind: 'out' }; redrawPanel(); setMoveLabel(); drawProg(); }
 function outPanel() { panel.innerHTML = `<span class="k">${L({ id: 'Ekspirasi', en: 'Exhaling' })}</span><h3>${t('exitH')}</h3><p>${t('exitP')}</p><p class="small">${t('tipOut')}</p>`; if ($('#auto').checked) setTimeout(startMove, 400); }
-function exhaled() { stopMove(); state = 'done'; P.phase = 'done'; P.done = true; save(); move.hidden = true; view = { kind: 'done' }; redrawPanel(); post('pv:journey'); }
+function exhaled() { stopMove(); state = 'done'; P.phase = 'done'; P.done = true; setCore(3); move.hidden = true; view = { kind: 'done' }; redrawPanel(); post('pv:journey'); }
 function donePanel() { panel.innerHTML = `<span class="k">${L({ id: 'Perjalanan selesai', en: 'Journey complete' })}</span><h3>${t('doneH')}</h3><p>${t('doneP')}</p><div class="act"><button class="ghost" id="again">${t('again')}</button><button id="toQuiz">${t('toQuiz')}</button></div>`; $('#again').onclick = () => { resetProgress(); P.phase = 'in'; save(); startGame(false); }; $('#toQuiz').onclick = startQuiz; $('#toQuiz').focus({ preventScroll: true }); }
-/* ================= quiz (PV-038): five core questions + one ordering question; first attempt kept separately ================= */
-const QS = [
- { q: { id: 'Bagian yang menyaring debu dengan rambut dan lendir adalah…', en: 'Which part filters dust with hairs and mucus?' }, a: [{ id: 'Hidung', en: 'Nose' }, { id: 'Trakea', en: 'Trachea' }, { id: 'Alveolus', en: 'Alveolus' }, { id: 'Diafragma', en: 'Diaphragm' }], e: { id: 'Rambut hidung dan lendir menangkap debu dan kuman sebelum udara masuk lebih dalam.', en: 'Nose hairs and mucus catch dust and germs before air goes deeper.' } },
- { q: { id: 'Saat kita menelan, bagian apa yang menutup jalan napas?', en: 'When we swallow, what closes over the airway?' }, a: [{ id: 'Epiglotis', en: 'Epiglottis' }, { id: 'Bronkus', en: 'Bronchus' }, { id: 'Pita suara saja', en: 'Only the vocal cords' }, { id: 'Alveolus', en: 'Alveolus' }], e: { id: 'Laring terangkat dan epiglotis menutup jalan napas, bersama kerja banyak otot menelan.', en: 'The larynx moves up and the epiglottis covers the airway, with many swallowing muscles working together.' } },
- { q: { id: 'Trakea tetap terbuka karena ada…', en: 'The trachea stays open because of…' }, a: [{ id: 'Cincin tulang rawan berbentuk C', en: 'C-shaped rings of cartilage' }, { id: 'Otot jantung', en: 'Heart muscle' }, { id: 'Rambut hidung', en: 'Nose hairs' }, { id: 'Pita suara', en: 'Vocal cords' }], e: { id: 'Cincin tulang rawan berbentuk C menjaga trakea tetap terbuka.', en: 'C-shaped cartilage rings hold the trachea open.' } },
- { q: { id: 'Pertukaran oksigen dan karbon dioksida terjadi di…', en: 'Oxygen and carbon dioxide are exchanged in the…' }, a: [{ id: 'Alveolus', en: 'Alveoli' }, { id: 'Faring', en: 'Pharynx' }, { id: 'Trakea', en: 'Trachea' }, { id: 'Hidung', en: 'Nose' }], e: { id: 'Dinding alveolus dan kapiler sangat tipis, jadi gas mudah berpindah.', en: 'The alveolus and capillary walls are very thin, so gases move across easily.' } },
- { q: { id: 'Gas sisa yang dibuang saat menghembuskan napas adalah…', en: 'Which leftover gas do we get rid of when we breathe out?' }, a: [{ id: 'Karbon dioksida', en: 'Carbon dioxide' }, { id: 'Oksigen', en: 'Oxygen' }, { id: 'Hidrogen', en: 'Hydrogen' }, { id: 'Helium', en: 'Helium' }], e: { id: 'Karbon dioksida adalah sisa kerja sel tubuh yang dibuang lewat ekspirasi.', en: 'Carbon dioxide is left over from the work of body cells and leaves when we breathe out.' } },
- { order: true },
-];
+/* ================= three short checks (Lembar Detail Revisi): order 3 pictures · point at the air sac + what enters the blood · smoke action + reason.
+   Map can be viewed, questions can be heard, retry allowed; a wrong answer highlights a hint on the picture with one sentence. ================= */
+const QS = [{ k: 'order' }, { k: 'sac' }, { k: 'smoke' }];
 let qi = 0, score = 0, qState = null;
 const shuf = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
+const Q3 = [{ id: 0, n: { id: 'Hidung', en: 'Nose' }, ic: 'nose' }, { id: 1, n: { id: 'Saluran menuju paru-paru', en: 'Airway to the lungs' }, ic: 'trachea' }, { id: 2, n: { id: 'Kantong udara kecil', en: 'Tiny air sacs' }, ic: 'alveolus' }];
+const QTXT = {
+ order: { id: 'Urutkan tiga gambar: ke mana udara pergi lebih dulu?', en: 'Put the three pictures in order: where does air go first?' },
+ sac: { id: 'Tunjuk kantong udara kecil (alveolus) di peta.', en: 'Point to the tiny air sacs (alveoli) on the map.' }, sac2: { id: 'Apa yang masuk ke darah di kantong udara kecil?', en: 'What goes into the blood at the tiny air sacs?' },
+ smoke: { id: 'Ada asap rokok di dekatmu. Apa yang kamu lakukan?', en: 'There is cigarette smoke near you. What do you do?' }, smoke2: { id: 'Mengapa?', en: 'Why?' } };
 function startQuiz() { qi = 0; score = 0; qState = null; P.quiz.attempts++; save(); show('quiz'); askQ(); }
+function mapImg() { return $('#map image')?.getAttribute('href') || ''; }
 function askQ() {
- const q = QS[qi], last = qi === QS.length - 1;
- if (q.order) {
-  qState ||= { pool: shuf(CP.map((_, i) => i)), seq: [], wrong: false };
-  const st = qState, doneQ = st.seq.length === 7;
-  $('#qcard').innerHTML = `<span class="chip">${t('qOf')} ${qi + 1} ${t('of')} ${QS.length}</span><h2>${t('orderQ')}</h2>
-   <div class="seq" aria-label="${esc(t('orderQ'))}">${st.seq.map((i) => `<span style="--c:${CPC[i]};${i === 4 || i === 5 ? 'color:#fff' : ''}">${esc(L(CP[i].n))}</span>`).join('')}</div>
-   <div class="order">${st.pool.map((i) => `<button data-p="${i}" class="${st.seq.includes(i) ? 'done' : ''}" ${st.seq.includes(i) || doneQ ? 'disabled' : ''}>${esc(L(CP[i].n))}</button>`).join('')}</div>
-   <p id="qfb" role="status">${doneQ ? `<b>${t('right')}</b> ${L({ id: 'Hidung → faring → laring → trakea → bronkus → bronkiolus → alveolus.', en: 'Nose → pharynx → larynx → trachea → bronchus → bronchiole → alveolus.' })}` : st.wrong ? `<b>${t('tryAgain')}</b> ${L({ id: 'Petunjuk: udara masuk dari luar tubuh dulu.', en: 'Hint: air comes in from outside the body first.' })}` : ''}</p>
-   <div class="row" style="justify-content:space-between"><button class="ghost small" id="qr">${t('reset')}</button><button class="sky" id="qn" ${doneQ ? '' : 'disabled'}>${t('qRes')}</button></div>`;
-  $$('[data-p]').forEach((b) => (b.onclick = () => { const i = +b.dataset.p; if (i === st.seq.length) { st.seq.push(i); st.wrong = false; if (st.seq.length === 7 && !st.miss) score++; } else { st.wrong = true; st.miss = true; } askQ(); (document.querySelector('[data-p]:not([disabled])') || $('#qn'))?.focus(); }));
-  $('#qr').onclick = () => { st.seq = []; st.wrong = false; askQ(); };
-  $('#qn').onclick = () => { qState = null; result(); };
-  return;
+ const q = QS[qi], last = qi === QS.length - 1; qState ||= { tries: 0, ok: false };
+ const st = qState, head = `<div class="row" style="justify-content:space-between"><span class="chip">${t('qOf')} ${qi + 1} ${t('of')} ${QS.length}</span><span class="row"><button class="ghost small" id="qHear">${t('listen')}</button><button class="ghost small" id="qMap" aria-expanded="${!!st.map}">${L({ id: '🗺 Lihat peta', en: '🗺 See the map' })}</button></span></div>`;
+ const mapBox = (hot, hint) => `<div class="qmap"><svg viewBox="0 0 1671 941" role="img" aria-label="${esc(L({ id: 'Peta tubuh', en: 'Body map' }))}"><image href="${mapImg()}" width="1671" height="941"/>${hot ? [[632, 268, 0], [790, 508, 1], [958, 748, 2]].map(([x, y, k]) => `<g class="hot ${st.pick === k ? (k === 2 ? 'ok' : 'no') : ''} ${hint && k === 2 ? 'hint' : ''}"><circle cx="${x}" cy="${y}" r="70"/><foreignObject x="${x - 70}" y="${y - 70}" width="140" height="140"><button data-hot="${k}" aria-label="${esc(L(Q3[k].n))}" ${st.ok ? 'disabled' : ''}></button></foreignObject></g>`).join('') : ''}</svg></div>`;
+ let body = '', fb = '', can = false, speakTxt = '';
+ if (q.k === 'order') {
+  st.pool ||= shuf([0, 1, 2]); st.seq ||= [];
+  speakTxt = L(QTXT.order);
+  body = `<h2>${esc(L(QTXT.order))}</h2><div class="seq">${st.seq.map((i) => `<span style="--c:${CPC[MK[i]]}">${esc(L(Q3[i].n))}</span>`).join('') || `<span class="small">${L({ id: 'Ketuk gambar sesuai urutan.', en: 'Tap the pictures in order.' })}</span>`}</div>
+   <div class="order pics">${st.pool.map((i) => `<button data-p="${i}" class="${st.seq.includes(i) ? 'done' : ''} ${st.hint === i ? 'hint' : ''}" ${st.seq.includes(i) || st.ok ? 'disabled' : ''}>${ICON(Q3[i].ic)}<b>${esc(L(Q3[i].n))}</b></button>`).join('')}</div>`;
+  if (st.ok) fb = `<b>${t('right')}</b> ${L({ id: 'Hidung → saluran menuju paru-paru → kantong udara kecil.', en: 'Nose → airway to the lungs → tiny air sacs.' })}`;
+  else if (st.wrong) fb = `<b>${t('tryAgain')}</b> ${L({ id: 'Udara masuk dari luar tubuh dulu, lewat hidung. Gambar yang bersinar adalah langkah berikutnya.', en: 'Air comes in from outside first, through the nose. The glowing picture is the next step.' })}`;
+  can = st.ok;
+ } else if (q.k === 'sac') {
+  speakTxt = L(QTXT.sac) + ' ' + L(QTXT.sac2);
+  const g = st.pick === 2;
+  body = `<h2>${esc(L(QTXT.sac))}</h2>${mapBox(true, st.pick != null && !g)}
+   ${g ? `<p class="q2"><b>${esc(L(QTXT.sac2))}</b></p><div class="choices">${[[0, { id: 'Oksigen', en: 'Oxygen' }], [1, { id: 'Debu', en: 'Dust' }], [2, { id: 'Makanan', en: 'Food' }]].map(([k, l], n) => `<button data-o2="${k}" class="${st.pick2 === k ? (k === 0 ? 'ok' : 'no') : ''}" ${st.ok ? 'disabled' : ''}><span class="mk">${String.fromCharCode(65 + n)}</span>${esc(L(l))}</button>`).join('')}</div>` : ''}`;
+  if (st.pick != null && !g) fb = `<b>${t('tryAgain')}</b> ${L({ id: 'Kantong udara kecil ada di ujung cabang paru-paru — lihat lingkaran yang bersinar.', en: 'The tiny air sacs are at the ends of the lung branches — look at the glowing circle.' })}`;
+  if (g && st.pick2 != null) fb = st.pick2 === 0 ? `<b>${t('right')}</b> ${L({ id: 'Di kantong udara kecil (alveolus), oksigen masuk ke darah.', en: 'In the tiny air sacs (alveoli), oxygen goes into the blood.' })}` : `<b>${t('tryAgain')}</b> ${L({ id: 'Yang masuk ke darah di sini adalah gas yang dibawa Oksi: oksigen.', en: 'What enters the blood here is the gas Oxy carries: oxygen.' })}`;
+  can = st.ok;
+ } else {
+  speakTxt = L(QTXT.smoke) + ' ' + L(QTXT.smoke2);
+  const A = [[0, { id: 'Pindah bersama orang dewasa ke tempat yang udaranya lebih bersih', en: 'Move with an adult to a place with cleaner air' }], [1, { id: 'Tetap bermain di dekat asap', en: 'Keep playing near the smoke' }], [2, { id: 'Menahan napas lama-lama', en: 'Hold your breath for a long time' }]];
+  const B = [[0, { id: 'Supaya lebih sedikit asap yang terhirup', en: 'So that less smoke is breathed in' }], [1, { id: 'Supaya asapnya hilang sendiri', en: 'So the smoke disappears by itself' }], [2, { id: 'Karena asap baik untuk paru-paru', en: 'Because smoke is good for the lungs' }]];
+  body = `<h2>${esc(L(QTXT.smoke))}</h2><svg class="qpic" viewBox="0 0 300 90" aria-hidden="true"><rect width="300" height="90" rx="14" fill="#EEF0F4"/><rect x="30" y="52" width="70" height="9" rx="4" fill="#fff" stroke="#999"/><rect x="100" y="52" width="12" height="9" fill="#E59A4B"/><path d="M112 48 q10 -16 0 -30 q-10 -14 4 -26" stroke="#99A3AD" stroke-width="7" fill="none" opacity=".8"/><path d="M170 60 H260" stroke="#7EC88A" stroke-width="5" marker-end="url(#ahG)"/><text x="215" y="40" font-size="13" text-anchor="middle" font-weight="800" fill="#4A6304">${esc(L({ id: 'udara bersih', en: 'clean air' }))}</text><defs><marker id="ahG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7EC88A"/></marker></defs></svg>
+   <div class="choices">${A.map(([k, l], n) => `<button data-a="${k}" class="${st.a === k ? (k === 0 ? 'ok' : 'no') : ''}" ${st.ok ? 'disabled' : ''}><span class="mk">${String.fromCharCode(65 + n)}</span>${esc(L(l))}</button>`).join('')}</div>
+   ${st.a === 0 ? `<p class="q2"><b>${esc(L(QTXT.smoke2))}</b></p><div class="choices">${B.map(([k, l], n) => `<button data-b="${k}" class="${st.b === k ? (k === 0 ? 'ok' : 'no') : ''}" ${st.ok ? 'disabled' : ''}><span class="mk">${String.fromCharCode(65 + n)}</span>${esc(L(l))}</button>`).join('')}</div>` : ''}`;
+  if (st.a != null && st.a !== 0) fb = `<b>${t('tryAgain')}</b> ${L({ id: 'Lihat panah hijau: menjauh ke udara bersih bersama orang dewasa adalah pilihan aman.', en: 'See the green arrow: moving to clean air with an adult is the safe choice.' })}`;
+  if (st.a === 0 && st.b != null) fb = st.b === 0 ? `<b>${t('right')}</b> ${L({ id: 'Pindah ke udara bersih membuat lebih sedikit asap yang terhirup.', en: 'Moving to clean air means less smoke is breathed in.' })}` : `<b>${t('tryAgain')}</b> ${L({ id: 'Asap tidak hilang sendiri dan tidak baik untuk paru-paru; menjauh berarti lebih sedikit asap terhirup.', en: "Smoke doesn't vanish by itself and isn't good for the lungs; moving away means breathing in less smoke." })}`;
+  can = st.ok;
  }
- const opts = q._o || (q._o = shuf(q.a.map((_, j) => j)));
- $('#qcard').innerHTML = `<span class="chip">${t('qOf')} ${qi + 1} ${t('of')} ${QS.length}</span><h2>${esc(L(q.q))}</h2>
-  <div class="choices">${opts.map((j, n) => `<button data-o="${j}"><span class="mk" aria-hidden="true">${String.fromCharCode(65 + n)}</span>${esc(L(q.a[j]))}</button>`).join('')}</div>
-  <p id="qfb" role="status"></p><div class="row" style="justify-content:flex-end"><button id="qn" class="sky" disabled>${last ? t('qRes') : t('qNext')}</button></div>`;
- $$('.choices button', $('#qcard')).forEach((b) => (b.onclick = () => {
-  const ok = +b.dataset.o === 0; if (ok) score++;
-  $$('.choices button', $('#qcard')).forEach((x) => { x.disabled = true; x.style.opacity = 1; if (+x.dataset.o === 0) { x.classList.add('ok'); $('.mk', x).textContent = '✓'; } });
-  if (!ok) { b.classList.add('no'); $('.mk', b).textContent = '✗'; }
-  $('#qfb').innerHTML = `<b>${ok ? t('right') : L({ id: 'Belum tepat.', en: 'Not quite.' })}</b> ${esc(L(q.e))}`; $('#qn').disabled = false; $('#qn').focus();
- }));
- $('#qn').onclick = () => { qi++; askQ(); };
+ $('#qcard').innerHTML = `${head}${st.map && q.k !== 'sac' ? mapBox(false) : ''}${body}<p id="qfb" role="status">${fb}</p>
+  <div class="row" style="justify-content:space-between"><button class="ghost small" id="qr">${L({ id: 'Coba lagi', en: 'Try again' })}</button><button class="sky" id="qn" ${can ? '' : 'disabled'}>${last ? t('qRes') : t('qNext')}</button></div>`;
+ const done = (ok) => { if (ok) { st.ok = true; if (st.tries === 0) score++; } else st.tries++; askQ(); $('#qn')?.focus(); };
+ $('#qHear').onclick = (e) => speak(speakTxt, e.currentTarget); $('#qMap').onclick = () => { st.map = !st.map; askQ(); };
+ $('#qr').onclick = () => { const keep = { tries: st.tries }; qState = { ...keep, ok: false }; if (q.k === 'order') qState.pool = shuf([0, 1, 2]); askQ(); };
+ $$('[data-p]').forEach((b) => (b.onclick = () => { const i = +b.dataset.p; if (i === st.seq.length) { st.seq.push(i); st.wrong = false; st.hint = null; if (st.seq.length === 3) return done(true); askQ(); } else { st.wrong = true; st.hint = st.seq.length; done(false); } }));
+ $$('[data-hot]').forEach((b) => (b.onclick = () => { st.pick = +b.dataset.hot; if (st.pick !== 2) st.tries++; askQ(); }));
+ $$('[data-o2]').forEach((b) => (b.onclick = () => { st.pick2 = +b.dataset.o2; done(st.pick2 === 0); }));
+ $$('[data-a]').forEach((b) => (b.onclick = () => { st.a = +b.dataset.a; if (st.a !== 0) st.tries++; askQ(); }));
+ $$('[data-b]').forEach((b) => (b.onclick = () => { st.b = +b.dataset.b; done(st.b === 0); }));
+ $('#qn').onclick = () => { qState = null; if (last) result(); else { qi++; askQ(); } };
 }
 function result() {
- const total = QS.length, first = !P.quiz.first, r = score / total, st = r >= 0.85 ? 3 : r >= 0.5 ? 2 : 1;
+ const total = QS.length, first = !P.quiz.first, st = Math.max(1, score);
  const rec = { score, total, at: new Date().toISOString() }; if (first) P.quiz.first = rec; P.quiz.last = rec; if (!P.quiz.best || score > P.quiz.best.score) P.quiz.best = rec; save();
  post('pv:complete', { score, total, first });
- QS.forEach((q) => delete q._o);
  const star = (on) => `<svg width="56" height="56" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="${on ? '#FAC172' : 'none'}" stroke="#D99A45" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
  $('#qcard').innerHTML = `<div style="text-align:center"><svg width="150" height="105" viewBox="0 0 150 105" aria-hidden="true"><use href="#oksi" x="5" y="0" width="140" height="100"/></svg>
   <h2>${t('score')} ${score} ${t('of')} ${total}</h2><p class="small">${first ? t('firstTry') : t('tries') + P.quiz.attempts}</p><div class="stars" role="img" aria-label="${st}/3">${[0, 1, 2].map((i) => star(i < st)).join('')}</div>
@@ -579,9 +634,23 @@ function result() {
 let bookFrom = 'title';
 function openBook(from) {
  bookFrom = from; stopMove(); show('book');
- $('#bcard').innerHTML = `<h2>📖 ${t('bookH')}</h2><p class="small">${t('bookP')}</p><div class="bookgrid">${CP.map((c, i) => { const got = P.stickers.includes(i); return `<div class="bk ${got ? '' : 'lock'}" style="--c:${got ? CPC[i] : 'var(--line)'}">${got ? ICON(c.icon) : ICON('lock')}<b>${got ? esc(L(c.n)) : t('locked')}</b>${got ? `<p>${esc(L(c.one))}</p><button class="ghost small" data-rd="${i}" style="margin-top:6px">${t('listen')}</button>` : ''}</div>`; }).join('')}</div><div class="row"><button class="sky" id="bkClose">${t('close')}</button></div>`;
+ const EXR = [...EXTRA.slice(0, 6).map((o) => o.t), { id: 'Epiglotis: saat menelan, laring terangkat dan epiglotis menutup jalan napas, sehingga makanan tidak masuk ke paru-paru.', en: 'Epiglottis: when you swallow, the larynx rises and the epiglottis covers the airway so food does not go into the lungs.' },
+  { id: 'Trakea tetap terbuka karena ada cincin tulang rawan berbentuk huruf C.', en: 'The trachea stays open thanks to C-shaped rings of cartilage.' },
+  { id: 'Difusi: gas berpindah dari tempat yang banyak ke tempat yang sedikit. Oksigen dan karbon dioksida bergerak berlawanan arah di alveolus.', en: 'Diffusion: gas moves from where there is more to where there is less. Oxygen and carbon dioxide move in opposite directions in the alveoli.' },
+  { id: 'Urutan tujuh nama: hidung → faring → laring → trakea → bronkus → bronkiolus → alveolus.', en: 'The seven names in order: nose → pharynx → larynx → trachea → bronchus → bronchiole → alveolus.' }];
+ $('#bcard').innerHTML = `<h2>📖 ${t('bookH')}</h2><p class="small">${L({ id: 'Semua tujuh titik bisa dijelajahi kapan saja. Stiker didapat setelah bermain di titiknya. Tidak menambah syarat tamat.', en: 'All seven stops can be explored any time. A sticker comes after playing at its stop. It never adds to what you must finish.' })}</p>
+  <div class="bookgrid">${CP.map((c, i) => { const got = P.stickers.includes(i); return `<div class="bk ${got ? '' : 'lock'}" style="--c:${got ? CPC[i] : 'var(--line)'}">${got ? ICON(c.icon) : ICON('lock')}<b>${esc(L(c.n))}</b>${got ? `<p>${esc(L(c.one))}</p>` : ''}<div class="row" style="justify-content:center;margin-top:6px">${got ? `<button class="ghost small" data-rd="${i}">${t('listen')}</button>` : ''}<button class="small ${got ? 'ghost' : 'sky'}" data-ex="${i}">${L({ id: 'Jelajahi', en: 'Explore' })}</button></div></div>`; }).join('')}</div>
+  <details class="extra"><summary>${L({ id: 'Bacaan tambahan', en: 'Extra reading' })}</summary>${EXR.map((x) => `<p>${esc(L(x))} <button class="ghost small" data-xr="${esc(L(x))}">🔊</button></p>`).join('')}</details>
+  <div class="row"><button class="sky" id="bkClose">${t('close')}</button></div>`;
  $$('[data-rd]').forEach((b) => (b.onclick = () => speak(L(CP[+b.dataset.rd].n) + '. ' + L(CP[+b.dataset.rd].short), b)));
+ $$('[data-xr]').forEach((b) => (b.onclick = () => speak(b.dataset.xr, b)));
+ $$('[data-ex]').forEach((b) => (b.onclick = () => explore(+b.dataset.ex)));
  $('#bkClose').onclick = () => { speakStop(); if (bookFrom === 'game') startGame(true); else if (bookFrom === 'quiz') { show('quiz'); result(); } else { show('title'); staticText(); } }; $('#bkClose').focus();
+}
+function explore(i) {
+ speakStop(); show('game'); staticText(); cancelAnimationFrame(raf); exploring = i; state = 'explore'; paused = true; moving = false; move.hidden = true; $('#alv').classList.remove('on');
+ s = cpLen[i]; const hu = $('#heroUse'); hu.setAttribute('href', '#oksi'); hu.setAttribute('x', '-22'); hu.setAttribute('width', '44');
+ view = { kind: 'act', i, st: {} }; redrawPanel(); raf = requestAnimationFrame((tt) => { last = tt; raf = requestAnimationFrame(loop); });
 }
 function ICON(k) {
  // sticker frame = the organ's journey colour; the drawing inside keeps natural tones (skin, rose tissue, blue airways like the map)
@@ -602,7 +671,7 @@ function ICON(k) {
 /* ================= boot ================= */
 { const M = readMain(); applySettings({ lang: M.lang || 'id', theme: M.theme, reduced: !!M.reduced, textScale: M.textScale, voice: M.voice !== false, rate: M.voiceRate, auto: !!M.sdAuto }); }
 document.body.classList.toggle('rm', RM); document.documentElement.lang = lang; staticText();
-post('pv:ready', { next: P.next, phase: P.phase, stickers: P.stickers.length, done: P.done });
+post('pv:ready', { next: P.next, phase: P.phase, stickers: P.stickers.length, done: P.done, core: P.core || 0 });
 }
 </script>
 </body>

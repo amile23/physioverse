@@ -650,6 +650,25 @@ body.kid .lmln{font-size:calc(19px*var(--cap,1))}.lmln.on{background:var(--priS)
   .lmav{flex-basis:36px;width:36px;height:36px}.lmav img,.lmav.nar svg{width:34px}
   .lmlist{top:60px}
 }
+
+/* ---------- Adventure revision: Amati → Jawab → Lanjut, evidence taps ---------- */
+.msteps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 10px;flex-wrap:wrap}.msteps li{padding:4px 10px;border-radius:999px;background:var(--tN);font-size:13px;font-weight:800;color:var(--mute)}
+.msteps li.on{background:var(--pri);color:var(--onPri)}.msteps li.done{background:var(--tG);color:var(--okT)}
+.obsn{margin:0 0 10px;font-weight:600}.obsre{margin:8px 0}.obsre summary{cursor:pointer;font-weight:700;color:var(--mute)}
+.evw{position:relative;margin:6px 0 10px}.evw .dgm{margin:0}
+.evz{position:absolute;border:2px dashed rgba(255,255,255,.55);border-radius:10px;background:transparent;cursor:pointer}
+.evz:hover,.evz:focus-visible{background:rgba(250,193,114,.18);border-color:#FAC172}.evz.on{border:3px solid #FAC172;background:rgba(250,193,114,.22)}
+.evz.right{border:3px solid #7EA00E;background:rgba(126,160,14,.25)}.evz.wrong{border:3px solid #FF8357;background:rgba(255,131,87,.22)}
+.casec{margin:8px 0 14px;background:var(--tY)}
+.pdata summary{cursor:pointer;list-style:none}.pdata summary::-webkit-details-marker{display:none}.pdata summary::after{content:" ▾"}
+
+/* dialog fixes (Lembar Detail Revisi: phone + desktop): actions wrap under the text on small screens; the dialog never hides under the mission panel */
+@media (max-width:700px){#dialog{flex-wrap:wrap}#dialog .dtxt{flex:1 1 calc(100% - 70px)}#dialog .dact{max-width:none;flex:1 1 100%;justify-content:flex-end}}
+@media (min-width:701px){body:has(#panel.on) #dialog{left:max(1.6vw,12px);transform:none;width:calc(100vw - min(450px,calc(100vw - 24px)) - 3.2vw - 24px)}}
+@media (max-width:700px){body:has(#panel.on) #dialog{display:none}}
+@media (max-width:700px){.scale{top:130px;bottom:auto;right:14px}}
+.ctab{border-collapse:collapse;width:100%}.ctab th,.ctab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.dgm .vio{fill:#C9B6F2}
 </style>
 </head>
 <body>
