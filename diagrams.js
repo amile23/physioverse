@@ -8,7 +8,20 @@ const defs = `<defs>
   <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
 </defs>`;
 const svg = (vb, body, label) => `<svg viewBox="${vb}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg" class="dgm">${defs}${body}</svg>`;
-const txt = (x, y, s, cls = "lb", anchor = "middle") => `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+// long centred labels wrap onto two lines (they were cut off at the diagram's edge on narrow insets)
+const wrap2 = (s, max) => {
+  if (s.length <= max || /</.test(s)) return null;
+  const mid = s.length / 2, near = (re) => { let b = -1; for (const m of s.matchAll(re)) if (b < 0 || Math.abs(m.index - mid) < Math.abs(b - mid)) b = m.index; return b; };
+  let at = near(/ → /g), cut;
+  if (at >= 0 && Math.abs(at - mid) < s.length * 0.3) cut = at + 2; else { at = near(/ /g); if (at < 0) return null; cut = at; }
+  return [s.slice(0, cut).trim(), s.slice(cut).trim()];
+};
+const txt = (x, y, s, cls = "lb", anchor = "middle") => {
+  const max = /\bsm\b/.test(cls) ? 52 : 44, parts = anchor === "middle" ? wrap2(String(s), max) : null;
+  if (!parts) return `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+  const y0 = y > 110 ? y - 5 : y;
+  return `<text x="${x}" y="${y0}" class="${cls}" text-anchor="${anchor}"><tspan x="${x}">${parts[0]}</tspan><tspan x="${x}" dy="1.15em">${parts[1]}</tspan></text>`;
+};
 
 export function diagram(kind, T, opts = {}) {
   const t = (id, en) => T({ id, en });
@@ -41,7 +54,7 @@ export function diagram(kind, T, opts = {}) {
         <path d="M196 140 L210 150" stroke="#8c4a5a" stroke-width="10"/>
         ${txt(60, 30, t("hidung", "nose"), "lb", "start")}${txt(60, 110, t("mulut", "mouth"), "lb", "start")}
         ${txt(240, 70, t("nasofaring", "nasopharynx"), "lb cyan", "start")}${txt(236, 118, t("orofaring", "oropharynx"), "lb cyan", "start")}${txt(236, 150, t("laringofaring", "laryngopharynx"), "lb cyan", "start")}
-        ${txt(150, 228, t("laring (depan)", "larynx (front)"), "lb sm", "end")}${txt(222, 228, t("esofagus (belakang)", "oesophagus (back)"), "lb sm", "start")}
+        ${txt(150, 228, t("laring (depan)", "larynx (front)"), "lb sm", "end")}${txt(214, 228, t("esofagus (belakang)", "oesophagus (back)"), "lb sm", "start")}
         ${txt(160, 16, t("Potongan sagital sederhana · tidak berskala", "Simple sagittal section · not to scale"), "lb sm")}`, t("Diagram faring", "Pharynx diagram"));
     case "glottis": {
       const fold = (cx, mode) => {

@@ -8,6 +8,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildBoy, nostrilWorld, preloadBoy } from "./boy.js";
+import { loadModel } from "./gltfload.js";
 
 // Visual style follows learning depth: 0 Foundation = soft cartoon for kids, 1 Intermediate = semi-real, 2 Advanced = realistic.
 let STYLE = 1, THEME = "dark";
@@ -297,7 +298,7 @@ class CharRig {
 }
 // map story expressions → body clip + face shape (Naskah cue names stay the same)
 const EXPR2 = { neutral: ["01_Melayang", "01_Tenang", true], curious: ["05_Bertanya", "05_Penasaran"], delighted: ["07_Bersorak", "02_Senang"], focused: ["09_Mengamati", "07_Fokus"], surprised: ["06_Terkejut", "09_Kaget"], concerned: ["14_Cemas", "12_Khawatir"], talk: ["03_Bicara_Santai", "01_Tenang"], bound: ["16_Menghela_Lega", "14_Lega"], plasma: ["01_Melayang", "01_Tenang", true], transfer: ["19_Melihat_Ke_Atas", "10_Kagum"], recap: ["20_Merayakan_Misi", "03_Tertawa"], still: [null, "01_Tenang"], airflow: ["01_Melayang", "05_Penasaran", true], drift: ["01_Melayang", "01_Tenang", true], observe: ["09_Mengamati", "07_Fokus"], thinking: ["10_Berpikir", "06_Berpikir"] };
-async function loadGLB(url) { const buf = await (await fetch(url)).arrayBuffer(); return new GLTFLoader().parseAsync(buf, ""); }
+const loadGLB = (url) => loadModel(url, "");
 
 // ---------- Oxy ----------
 const EXPR = { neutral: "OXY-A01_idle", curious: "OXY-A03_curious", delighted: "OXY-A04_delighted", focused: "OXY-A05_focused", surprised: "OXY-A06_surprised", concerned: "OXY-A07_concerned", talk: "OXY-A08_lip_sync_demo", bound: "OXY-A14_binding_pose", plasma: "OXY-A13_plasma_pose", transfer: "OXY-A12_transfer_pose", recap: "OXY-A15_ending_recap", still: "OXY-A16_reduced_motion", airflow: "OXY-A09_airflow_pose", drift: "OXY-A10_drift_pose", observe: "OXY-A11_observe_hold" };

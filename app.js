@@ -1414,7 +1414,7 @@ const want3D = () => !S.no3d && S.depth !== "F";
 function ensureWorld(blocking = false) {
   if (world) return Promise.resolve(world);
   if (!R.worldP) R.worldP = (async () => {
-    const mod = await import("./world.js");
+    const mod = await import("./world.js" + (R.worldTry ? "?r=" + R.worldTry : ""));
     const w = new mod.World($("#scene"));
     w.setQuality(S.quality); w.reduced = !!S.reduced; w.setTheme(S.theme); w.setStyle(depthLevel());
     await w.init("assets/oksi.gltf.json");
@@ -1430,7 +1430,7 @@ function ensureWorld(blocking = false) {
     $("#ldmsg").textContent = T(L("Dunia 3D gagal dimuat.", "The 3D world couldn't load."));
     $("#lderr").hidden = false;
     return new Promise((res) => {
-      $("#ldRetry").onclick = () => { ld.classList.remove("on", "over"); res(ensureWorld(true)); };
+      $("#ldRetry").onclick = () => { R.worldTry = (R.worldTry || 0) + 1; if (R.worldTry > 2) { location.reload(); return; } ld.classList.remove("on", "over"); res(ensureWorld(true)); };
       $("#ldFlat").onclick = () => { S.no3d = true; save(); ld.classList.remove("on", "over"); res(null); };
       $("#ldHome").onclick = () => { ld.classList.remove("on", "over"); goHome(); res(undefined); };
     });

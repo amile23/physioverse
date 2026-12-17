@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhysioVerse · Napas Pertama</title>
+<meta name="description" content="PhysioVerse: game web edukasi sistem pernapasan. Ikuti Oksi, molekul O₂, dari udara luar sampai ke sel tubuh. Untuk SD, SMP, dan SMA.">
+<meta name="theme-color" content="#0F5C5A">
+<link rel="icon" type="image/webp" href="assets/oksi.webp">
+<link rel="apple-touch-icon" href="assets/oksi.webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PhysioVerse · Napas Pertama">
+<meta property="og:description" content="Game web edukasi sistem pernapasan: belajar lewat petualangan 3D bersama Oksi.">
+<meta property="og:image" content="https://amile23.github.io/physioverse/assets/og.jpg">
+<meta property="og:url" content="https://amile23.github.io/physioverse/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -669,6 +679,12 @@ body.kid .lmln{font-size:calc(19px*var(--cap,1))}.lmln.on{background:var(--priS)
 @media (max-width:700px){.scale{top:130px;bottom:auto;right:14px}}
 .ctab{border-collapse:collapse;width:100%}.ctab th,.ctab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .dgm .vio{fill:#C9B6F2}
+/* ---- QA fixes (uji teknis, Des 2026) ---- */
+[hidden]{display:none!important}
+.home2 .lvrow .chip,.lvrow .chip.y{white-space:normal;display:inline-block;line-height:1.45;border-radius:14px;max-width:100%;text-align:left}
+#cine .sub{background:rgba(12,18,28,.66);border-radius:18px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.lmti{min-width:0}.lmti .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.lmtop{gap:6px}.lmtop>.seg{display:none}.lmti b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13.5px}.lmtop>.btn.sm{padding:.3em .6em}}
 </style>
 </head>
 <body>
@@ -687,6 +703,28 @@ body.kid .lmln{font-size:calc(19px*var(--cap,1))}.lmln.on{background:var(--priS)
 <section id="progress" class="page" aria-label="Progres"></section>
 <section id="recap" class="page" aria-label="Recap"></section>
 <div id="modal" class="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
-<script type="module" src="app.js"></script>
+<script>
+/* Boot watchdog: if a file fails to load (e.g. GitHub Pages 503) the app cannot start.
+   Retry once automatically; after that show a working "reload" button instead of an endless "Menyiapkan…". */
+(function(){
+  var K="pv.bootRetry", done=false;
+  function fail(why){
+    if(done||window.READY)return; done=true;
+    var n=+(sessionStorage.getItem(K)||0);
+    if(n<1){try{sessionStorage.setItem(K,String(n+1));}catch(e){} location.reload(); return;}
+    var en=/^en/i.test((function(){try{return JSON.parse(localStorage.getItem("physioverse.ch01.v1")||"{}").lang||"";}catch(e){return "";}})());
+    var m=document.getElementById("ldmsg"), box=document.getElementById("lderr");
+    if(m)m.textContent=en?"PhysioVerse couldn't finish loading. Check your connection, then reload.":"PhysioVerse belum berhasil dimuat. Periksa koneksi, lalu muat ulang.";
+    var r=document.getElementById("ldRetry"); if(r){r.textContent=en?"Reload":"Muat ulang";r.onclick=function(){try{sessionStorage.setItem(K,"0");}catch(e){} location.reload();};}
+    ["ldFlat","ldHome"].forEach(function(id){var b=document.getElementById(id); if(b)b.hidden=true;});
+    if(box)box.hidden=false;
+    console.warn("PhysioVerse boot failed:",why);
+  }
+  window.__pvBootFail=fail;
+  setTimeout(function(){fail("timeout");},30000);
+  var ok=setInterval(function(){if(window.READY){clearInterval(ok);try{sessionStorage.removeItem(K);}catch(e){}}},500);
+})();
+</script>
+<script type="module" src="app.js" onerror="window.__pvBootFail&&__pvBootFail('module load error')"></script>
 </body>
 </html>

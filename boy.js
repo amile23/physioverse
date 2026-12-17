@@ -2,15 +2,15 @@
 // Model space: faces +Z, bottom of the shirt at y = 0, top of the hair ≈ 1.69.
 // buildBoy() returns a group right away (so the zone can be placed); the model is attached when it has loaded.
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { fetchModel, parseModel } from "./gltfload.js";
 
 const MODEL_URL = "./assets/boy.gltf.json";
 const NECK = new THREE.Vector3(0, 0.56, -0.06); // head pivot (model space)
 export const NOSTRIL_MODEL = new THREE.Vector3(0.035, 0.8, 0.45); // just under the nose tip, where the air goes in
 let textP = null;
-export function preloadBoy() { if (!textP) textP = fetch(MODEL_URL).then((r) => { if (!r.ok) throw new Error("boy " + r.status); return r.text(); }); return textP; }
-// plain GLTFLoader, no WebAssembly decoder (the page's security policy can block WebAssembly)
-async function parseBoy() { const l = new GLTFLoader(); return l.parseAsync(await preloadBoy(), "./assets/"); }
+export function preloadBoy() { if (!textP) textP = fetchModel(MODEL_URL); textP.catch(() => { textP = null; }); return textP; }
+// compact (meshopt) model first, full model as fallback — see gltfload.js
+async function parseBoy() { return parseModel(await preloadBoy(), "./assets/"); }
 
 export function buildBoy(style = 1) {
   const boy = new THREE.Group(); boy.name = "boy";

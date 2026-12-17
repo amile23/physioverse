@@ -108,15 +108,20 @@ export class AudioSys {
     clearInterval(this.seqTimer); this.seqTimer = null;
     if (!track) return;
     if (this.man.music.includes(track)) {
-      // the user's own music file (e.g. the dashboard song); loaded as a blob so the page's media policy allows it
-      this.blobs ||= {};
-      const url = this.blobs[track] || (this.blobs[track] = fetch(`audio/music/${track}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => URL.createObjectURL(b)));
-      url.then((u) => {
-        if (this.musicTrack !== track || this.fileMusic) return; // the screen changed while loading
-        const a = new Audio(u); a.loop = true; a.volume = 0; this.fileMusic = a;
-        a.play().then(() => this.fileTarget())
-          .catch(() => { if (this.fileMusic === a) this.fileMusic = null; if (this.musicTrack === track) this.generated(track); });
-      }).catch(() => { delete this.blobs[track]; if (this.musicTrack === track) this.generated(track); });
+      // the user's own music file (e.g. the dashboard song), streamed: it starts after a few seconds of data instead of
+      // waiting for the whole 2–3 MB file; if streaming is refused (strict media policy) fall back to a blob, then to generated music
+      const start = (src, isBlob) => {
+        if (this.musicTrack !== track || this.fileMusic) return;
+        const a = new Audio(); a.preload = "auto"; a.loop = true; a.volume = 0; a.src = src; this.fileMusic = a;
+        a.play().then(() => this.fileTarget()).catch(() => {
+          if (this.fileMusic === a) this.fileMusic = null; if (this.musicTrack !== track) return;
+          if (isBlob) { this.generated(track); return; }
+          this.blobs ||= {};
+          (this.blobs[track] ||= fetch(`audio/music/${track}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => URL.createObjectURL(b)))
+            .then((u) => start(u, true)).catch(() => { delete this.blobs[track]; if (this.musicTrack === track) this.generated(track); });
+        });
+      };
+      start(`audio/music/${track}.mp3`, false);
       return;
     }
     this.generated(track);
